@@ -477,7 +477,7 @@ async function handleAdmin(request, env, ctx, url) {
   return error(405, 'method_not_allowed');
 }
 
-// Tabbladen krijgen het crème cirkel-icoon; zoekmachines (Google, Bing, DuckDuckGo, Yandex, Baidu, enz.; herkend aan de user-agent) krijgen op dezelfde adressen het donkergroene icoon uit /assets/google/.
+// Tabbladen krijgen het ronde icoon (diepgroene cirkel, crème logo; sinds 30 nov 2026); zoekmachines (Google, Bing, DuckDuckGo, Yandex, Baidu, enz.; herkend aan de user-agent) krijgen op dezelfde adressen het donkergroene icoon uit /assets/google/.
 // Alleen de iconen worden zo geserveerd; zie wrangler.jsonc (run_worker_first) voor de paden.
 const SEARCH_BOT = /bot|crawl|spider|slurp|google|bing|duckduck|yandex|baidu|seznam|qwant|ecosia|favicon/i;
 const FAVICON_PATHS = new Set(['/favicon.ico', '/assets/favicon-32.png', '/assets/favicon-48.png', '/assets/favicon-96.png', '/assets/favicon-192.png']);
