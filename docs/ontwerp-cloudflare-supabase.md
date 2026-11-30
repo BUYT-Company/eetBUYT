@@ -113,7 +113,8 @@ Eén Postgres-functie die de bestelling en alle regels **in één transactie** s
 - Verplichte test na het aanmaken: met de publieke (anon) sleutel de tabellen proberen te lezen. Dat moet niets opleveren.
 
 ### Instellingen bij het aanmaken van het Supabase-project (gekozen 25 sept 2026)
-- Naam "BUYT Website", regio **Central EU (Frankfurt)**.
+- Regio **Central EU (Frankfurt)**. Oorspronkelijk waren er twee projecten ("BUYT Website" en "BUYT Test Website"); live draaide op het testproject. Op 30 nov 2026 is het ongebruikte, gepauzeerde "BUYT Website" verwijderd en is het live project hernoemd.
+- **Het enige project nu: "BUYT Website Database", project-ID `hfaaufsdonsitjfwzvrk`** (organisatie eetBUYT Org, Free plan). Dit is productie: alle bestellingen, aanvragen en de wachtlijst staan hier. Het ID staat als `SUPABASE_URL` in `wrangler.jsonc` en in de dashboardlink in `worker/index.js`; de naam wijzigen raakt de site niet.
 - **Enable Data API: aan** (de Worker gebruikt PostgREST).
 - **Automatically expose new tables: uit.** Geen enkele tabel wordt vanzelf voor `anon` of `authenticated` zichtbaar.
 - **Enable automatic RLS: aan.** Extra vangnet naast de eigen `enable row level security` in de migratie.

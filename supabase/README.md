@@ -2,9 +2,11 @@
 
 De database voor bestellingen en zakelijke aanvragen. Alleen de Worker (`worker/`) praat ermee, met de service-rol. De browser krijgt nooit een Supabase-sleutel.
 
+**Live project:** "BUYT Website Database", project-ID `hfaaufsdonsitjfwzvrk` (EU Frankfurt, organisatie eetBUYT Org). Dit is het enige project en het is productie; er is geen apart testproject meer (stand 30 nov 2026). Nieuwe migraties voer je hier uit.
+
 ## Migratie toepassen
 
-1. Maak een Supabase-project in de regio **EU (Frankfurt)** (eerst een testproject om mee te bouwen).
+1. (Alleen bij een nieuw project.) Maak een Supabase-project in de regio **EU (Frankfurt)**.
 2. Open in het dashboard **SQL Editor**, plak de inhoud van `migrations/0001_init.sql` en voer die uit. Doe dit één keer; een tweede keer geeft "already exists".
 3. Zet 2FA aan op je Supabase-account.
 
