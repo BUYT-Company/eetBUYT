@@ -260,30 +260,39 @@ async function handleRequest(request, env, ctx) {
   return wantsRedirect ? redirect(request, '/bedankt.html?s=aanvraag') : json(200, { ok: true });
 }
 
+// Bronnen die een inschrijving mag meegeven; alles anders telt als 'website'.
+// 'instagram' komt van de losse pagina /nieuwsbrief (link in de Instagram-story).
+const NEWSLETTER_SOURCES = new Set(['website', 'instagram']);
+
 async function handleNewsletter(request, env) {
   const body = await readBody(request);
-  if (body.tooLarge || body.bad || !body.data || typeof body.data !== 'object') return error(400, 'invalid_input');
+  // Zonder JavaScript post de pagina /nieuwsbrief een gewoon formulier: dan sturen we terug naar die pagina.
+  const wantsRedirect = body.form === true;
+  const reject = (status, code, text) => (wantsRedirect ? formPage(status, text) : error(status, code));
+
+  if (body.tooLarge || body.bad || !body.data || typeof body.data !== 'object') return reject(400, 'invalid_input', 'Je inschrijving kon niet worden verwerkt.');
   const data = body.data;
 
-  if (data['bot-field']) return error(400, 'invalid_input');
+  if (data['bot-field']) return reject(400, 'invalid_input', 'Je inschrijving kon niet worden verwerkt.');
   if (!(await verifyTurnstile(env, turnstileToken(data), request.headers.get('CF-Connecting-IP')))) {
-    return error(400, 'turnstile_failed');
+    return reject(400, 'turnstile_failed', 'De controle tegen spam is niet gelukt. Probeer het opnieuw.');
   }
 
   const email = typeof data.email === 'string' ? data.email.trim() : '';
-  if (!isValidEmail(email)) return error(400, 'invalid_input');
+  if (!isValidEmail(email)) return reject(400, 'invalid_input', 'Dit e-mailadres klopt niet. Probeer het opnieuw.');
+  const source = NEWSLETTER_SOURCES.has(data.source) ? data.source : 'website';
 
   try {
-    await insert(env, 'newsletter_signups', { email, source: 'website' });
+    await insert(env, 'newsletter_signups', { email, source });
   } catch (e) {
     // 409 = dit adres stond er al in: voor de bezoeker is dat hetzelfde als net ingeschreven.
     if (!(e instanceof SupabaseError && e.status === 409)) {
       console.error('newsletter_failed', e instanceof SupabaseError ? e.status : 'unknown');
-      return error(500, 'server_error');
+      return reject(500, 'server_error', 'Je inschrijving is niet gelukt. Probeer het later opnieuw.');
     }
   }
 
-  return json(200, { ok: true });
+  return wantsRedirect ? redirect(request, '/nieuwsbrief?ingeschreven=1') : json(200, { ok: true });
 }
 
 // Wachtlijst: een e-mailadres (en thuis of zakelijk) in waitlist_signups. Staat het nieuwsbriefvakje aan, dan komt het adres

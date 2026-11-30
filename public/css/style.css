@@ -2035,3 +2035,95 @@ body .wg__tab, body .wg__more:not(.btn) { font-size: .95rem; }
   .footer__brandlogo::after { display: none; }
   .footer__brandlogo img { display: block; width: auto; height: 2.8em; }
 }
+
+/* Losse nieuwsbriefpagina (nieuwsbrief.html, link in de Instagram-story).
+   Groene hero met limoen label, roomkleurig paneel en koraal knop; dezelfde balk als de bedankpagina. */
+.news-body { background: var(--green); }
+.news-page { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 72px); background: var(--green); color: var(--cream); overflow: hidden; }
+.news { position: relative; z-index: 1; max-width: 36rem; padding-block: clamp(36px, 8vw, 88px) clamp(64px, 10vw, 120px); display: grid; justify-items: center; gap: 14px; text-align: center; }
+.news__label { margin: 0; padding: .45rem .95rem; border-radius: 999px; background: var(--lime); color: var(--ink); font: 700 .78rem/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.news__title { margin: 6px 0 0; color: var(--cream); font-size: clamp(2.5rem, 10vw, 4.2rem); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+.news__title em { color: var(--lime); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q12.5 1 25 6T50 6T75 6T100 6' fill='none' stroke='%23D8ED36' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.news__lead { margin: 4px 0 0; font: 800 clamp(1.3rem, 4.6vw, 1.7rem)/1.2 var(--font-display); letter-spacing: -.03em; color: var(--cream); text-wrap: balance; }
+.news__text { margin: 0; max-width: 26rem; font-size: 1.08rem; line-height: 1.55; color: var(--cream); opacity: .92; }
+.news__card { width: 100%; margin-top: 14px; padding: clamp(22px, 5vw, 32px); border-radius: var(--radius); background: var(--cream); color: var(--ink); text-align: left; box-shadow: 0 12px 0 var(--coral); }
+.news__form { display: grid; gap: 12px; }
+.news__form[hidden], .news__done[hidden] { display: none; }
+.news__field-label { font-weight: 700; font-size: .95rem; }
+.news__input { width: 100%; min-height: 54px; padding: .9rem 1.1rem; border: 2px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 400 1.05rem/1.2 var(--font-body); }
+.news__input:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; border-color: var(--green); }
+.news__submit { width: 100%; }
+.news__submit .btn__label { flex: 1; font-size: 1.05rem; }
+.news__submit[disabled] { opacity: .7; cursor: progress; }
+.news__form .cf-turnstile { min-height: 0; }
+.news__privacy { margin: 2px 0 0; font-size: .88rem; color: var(--muted); }
+.news__privacy a, .news-foot a { color: inherit; font-weight: 700; }
+.news__done { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.news__done h2 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.4rem); letter-spacing: -.04em; }
+.news__done h2:focus { outline: none; }
+.news__done p { margin: 0; color: var(--muted); }
+.news__scene { position: relative; margin-top: auto; line-height: 0; }
+.news__scene img { display: block; width: 100%; height: auto; min-height: 120px; object-fit: cover; object-position: 50% 0; }
+.news-foot { padding: 18px var(--gutter) 22px; background: var(--ink); color: var(--cream); text-align: center; font-size: .85rem; }
+.news-foot p { margin: 0; opacity: .85; }
+/* Nieuwsbriefpagina: groter logo in de balk en illustraties aan de zijkanten */
+.news-body .thanks-bar { height: 112px; }
+.news-body .thanks-bar__logo { width: 104px; height: 98px; }
+.news-body .thanks-bar__brand span { font-size: 2.6rem; }
+.news-body .thanks-bar__brand { gap: 4px; }
+.news-page { min-height: calc(100svh - 112px); }
+.news__lead { margin-top: -2px; }
+.news-sky { background: var(--cream); opacity: .9; }
+.news-sky--l1 { --w: clamp(120px, 15vw, 240px); --ar: 551 / 217; left: -1.5vw; top: 9%; }
+.news-sky--l2 { --w: clamp(84px, 9vw, 150px); --ar: 516 / 614; left: 7vw; top: 52%; rotate: -6deg; animation-delay: -7s; }
+.news-sky--r1 { --w: clamp(130px, 17vw, 270px); --ar: 812 / 411; right: 4vw; top: 22%; animation-delay: -4s; }
+.news-sky--r2 { --w: clamp(130px, 18vw, 300px); --ar: 717 / 169; right: -3vw; top: 68%; animation-delay: -10s; }
+/* Op een telefoon blijven ze klein en aan de randen, zodat tekst en formulier vrij blijven */
+@media (max-width: 760px) {
+  .news-body .thanks-bar { height: 92px; }
+  .news-body .thanks-bar__logo { width: 80px; height: 76px; }
+  .news-body .thanks-bar__brand span { font-size: 2.1rem; }
+  .news-page { min-height: calc(100svh - 92px); }
+  .news-sky--l1 { --w: 96px; left: -22px; top: 10px; }
+  .news-sky--l2 { display: none; }
+  .news-sky--r1 { --w: 92px; right: -10px; top: 96px; }
+  .news-sky--r2 { --w: 120px; right: -34px; top: auto; bottom: 150px; }
+}
+/* Nieuwsbriefpagina: social iconen onder de footerregel */
+.news-foot { display: grid; justify-items: center; gap: 10px; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+.news-foot__social { list-style: none; display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; }
+/* Nieuwsbriefpagina, controle tablet en mobiel (30 nov 2026):
+   tablet: gans links buiten het inschrijfblok houden;
+   mobiel: gans rechts naar de lege hoek naast het label (niet over de kop) en de knop hoger, zodat hij in de Instagram-browser boven de vouw staat. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .news-sky--l2 { left: 1.5vw; }
+}
+@media (max-width: 760px) {
+  .news { padding-top: 22px; gap: 10px; }
+  .news__card { margin-top: 10px; }
+  .news-sky--l1 { --w: 88px; left: -24px; top: 6px; }
+  .news-sky--r1 { --w: 80px; right: -8px; top: 8px; }
+}
+/* Nieuwsbriefpagina: de onderste illustraties meten vanaf de polder (die is 27,5% van de breedte hoog, minstens 120px),
+   zodat ze er nooit achter verdwijnen, hoe hoog het scherm ook is. */
+@media (min-width: 761px) {
+  .news-sky--l2 { top: auto; bottom: calc(max(120px, 27.5vw) + 150px); }
+  .news-sky--r2 { top: auto; bottom: calc(max(120px, 27.5vw) + 40px); }
+}
+/* Nieuwsbriefpagina: succesanimatie op de knop. De knop vult zich van links naar rechts met limoen,
+   daarna popt er een vinkje in (main-animatie in js/nieuwsbrief.js, WAAPI). */
+.news__submit { overflow: hidden; isolation: isolate; }
+.news__submit .btn__label, .news__submit .btn__arrow { position: relative; z-index: 1; }
+.news__fill { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--lime); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+.news__check { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: var(--ink); opacity: 0; pointer-events: none; }
+.news__check svg { width: 30px; height: 30px; }
+.news__check path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.news__submit.is-done { pointer-events: none; }
+.news__submit.is-done[disabled] { opacity: 1; cursor: default; }
+.news__submit.is-done .btn__label, .news__submit.is-done .btn__arrow { opacity: 0; }
+.news__submit.is-done .news__fill { transform: none; }
+.news__submit.is-done .news__check { opacity: 1; }
+.news__submit.is-done .news__check path { stroke-dashoffset: 0; }
+.news__submit[aria-busy="true"] .btn__arrow { animation: news-nudge .9s ease-in-out infinite; }
+@keyframes news-nudge { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .news__submit[aria-busy="true"] .btn__arrow { animation: none; } }

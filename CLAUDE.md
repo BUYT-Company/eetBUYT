@@ -53,6 +53,7 @@ Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-
 | Kaart van bestellingen | [docs/kaart-bestellingen.md](docs/kaart-bestellingen.md) |
 | Prijzen uit Google Sheet | [docs/prijzen-sheet-koppelen.md](docs/prijzen-sheet-koppelen.md) |
 | Zakelijke pagina (briefing) | [docs/zakelijk-pagina-brief.md](docs/zakelijk-pagina-brief.md) |
+| Nieuwsbriefpagina voor Instagram-story (eetbuyt.nl/nieuwsbrief, inschrijvingen met source `instagram`) | `public/nieuwsbrief.html`, `public/js/nieuwsbrief.js` |
 | BIMI (mailbeeldmerk) | [docs/bimi-instellen.md](docs/bimi-instellen.md) |
 | Supabase-opzet en migraties | [supabase/README.md](supabase/README.md) |
 | Privacy en verwerkingsregister (niet in git) | `intern/verwerkingsregister.xlsx` |
