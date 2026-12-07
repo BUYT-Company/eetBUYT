@@ -3,10 +3,7 @@
    Dit bestand regelt alles met de klasse .reveal en geeft de lopende teksten zelf die klasse. */
 (() => {
   const TEXT = [
-    '.story-teaser__lead', '.story-links', '.faq__soon', '.contact__lead', '.products-foot__note', '.newsletter__text',
-    '.why__lead', '.why__close', '.why__item', '.mission__cols p',
-    '.thanks__status [data-state] > p', '.thanks__help',
-    '.panel__note', '.checkout__empty p'
+    '.why__lead', '.why__close', '.why__item', '.mission__cols p'
   ].join(',');
 
   document.querySelectorAll(TEXT).forEach((el) => {

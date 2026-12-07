@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newToken, isTokenShape, hashToken } from '../lib/shareToken.js';
 import { groupCustomers, normPhone } from '../lib/customers.js';
-import { nextRequestStep, canSet, parseRequestMessage } from '../lib/requestStatus.js';
+import { canSet, isOpen } from '../lib/requestStatus.js';
 
 test('bezorglink: code van 43 tekens, uniek, en alleen de hash wordt bewaard', async () => {
   const a = newToken();
@@ -59,20 +59,11 @@ test('klanten: geannuleerde bestellingen tellen niet mee, definitief bedrag gaat
   assert.equal(list[0].returning, false);
 });
 
-test('zakelijk verloop en berichten', () => {
-  assert.equal(nextRequestStep('zakelijk', 'nieuw').to, 'in_gesprek');
-  assert.equal(nextRequestStep('zakelijk', 'offerte_verstuurd').to, 'gewonnen');
-  assert.equal(nextRequestStep('zakelijk', 'gewonnen'), null);
-  assert.equal(nextRequestStep('particulier', 'nieuw').to, 'beantwoord');
-  assert.equal(canSet('zakelijk', 'beantwoord'), false);
-  assert.equal(canSet('particulier', 'gewonnen'), false);
+test('zakelijk verloop en berichten: goedkeuren kan niet met een losse statusknop', () => {
+  assert.equal(canSet('zakelijk', 'beantwoord'), true);
+  assert.equal(canSet('zakelijk', 'gewonnen'), false);
+  assert.equal(canSet('particulier', 'verloren'), false);
   assert.equal(canSet('zakelijk', 'verloren'), true);
-});
-
-test('bedrijf en telefoon worden uit het bericht gehaald', () => {
-  const p = parseRequestMessage('Bedrijf: Restaurant Gans\n\nTelefoon: 0612345678\n\nWij willen graag 20 kilo.');
-  assert.equal(p.company, 'Restaurant Gans');
-  assert.equal(p.phone, '0612345678');
-  assert.equal(p.body, 'Wij willen graag 20 kilo.');
-  assert.deepEqual(parseRequestMessage('Gewoon een vraag'), { company: '', phone: '', body: 'Gewoon een vraag' });
+  assert.equal(isOpen('in_gesprek'), true);
+  assert.equal(isOpen('gewonnen'), false);
 });

@@ -1,6 +1,27 @@
-# Openstaande taken (stand 5 oktober 2026)
+# Openstaande taken (stand 6 december 2026)
 
 Wat al klaar is staat onderaan. Vink af en verwijder wat klaar is.
+
+## Ganzenbitterbal (live sinds 7 december 2026)
+De site is omgebouwd naar één product voor zakelijke afnemers; migratie 0013 is uitgevoerd. Verkoop start in de week van 14 december. Nog te doen:
+- [ ] **Na het uitrollen:** standaard dozenprijs invullen onder Beheer > Klanten, en de drie formulieren op de echte site testen (Turnstile, mail, pushmelding).
+- [ ] **Voorwaarden artikel 7** gaat uit van een keuze uit bezorgmomenten; in werkelijkheid noemt de klant een gewenste dag en bevestigt BUYT of die kan. De juridische collega kijkt hiernaar (8 dec).
+- [ ] **Voorraad (fase 2)** en daarna de **TringTring-koppeling (fase 3)**, zie [ontwerp-beheerportaal.md](ontwerp-beheerportaal.md) §11.
+- [ ] **Vóór verkoop: de ingrediëntenlijst** (wettelijk verplicht) op `public/ingredientenlijst.html` zetten; daar staat nu "onderweg". Verwacht 8 dec 2026.
+- [ ] **Definitieve ingrediënten- en allergenenlijst** van de producent; nu staat er een voorlopige op `bitterbal.html`.
+- [ ] **Foto's en video's van de bitterbal**; nu een tijdelijke foto (`assets/bitterbal-*.jpg`) en de bestaande herovideo.
+- [ ] **Levertijd van TringTring** invullen (stappen en FAQ op de homepage, `levering-verzending.html`).
+- [ ] **Prijs:** artikel 4.5 van de voorwaarden belooft een prijs bij elk product; op de site staat "prijs op aanvraag". De eigenaar komt later met de prijs per doos; tot dan zo laten.
+- [ ] **Privacy nalezen:** TringTring en de facturen staan nu in de verklaring; ook het verwerkingsregister bijwerken.
+
+De onderdelen hieronder over Mollie, de webshop en `zakelijk-bestellen.html` gelden niet meer zolang er alleen zakelijk verkocht wordt.
+
+## SEO (7 december 2026)
+- [ ] Na livegang: `/seo audit https://eetbuyt.nl` draaien (snelheid, indexatie; kan niet op localhost)
+- [ ] Kop bitterbalpagina: "De bitterbal op je kaart." -> "De ganzenbitterbal op je kaart." (eigenaar beslist)
+- [ ] Product-gegevens (schema) op de bitterbalpagina zodra de prijs openbaar mag
+- [ ] Grote foto's naar WebP (team, samenwerken, impact: ca. 400 kB per stuk)
+- [ ] Google Bedrijfsprofiel aanmaken of bijwerken
 
 ## Vandaag (27 oktober 2026)
 - [x] **Bevestigingsmail** ontworpen (Claude Design) en gebouwd (27 okt 2026): bevestiging pas na betaling, herinnering voor wie niet afrondt. Nog doen: migratie `0012_betaalherinnering.sql` uitvoeren, testen in Gmail, Outlook en Apple Mail (licht en donker), en de bezorgkosten toevoegen zodra ze vaststaan. De drie statusmails (onderweg, bezorgd, geannuleerd) zitten in dezelfde reeks. **Nog te doen: de illustratie van de inpakkende gans aanleveren** (PNG; instructie in [mollie-koppelen.md](mollie-koppelen.md), "Uiterlijk van de mails") en alle vijf de mails controleren in Gmail, Outlook en Apple Mail.

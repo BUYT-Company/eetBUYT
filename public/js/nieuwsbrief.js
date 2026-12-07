@@ -32,38 +32,13 @@
     done.hidden = false;
   }
 
-  /* De knop wordt een vinkje. De eindtoestand staat in CSS (.is-done), de animaties zijn alleen de weg ernaartoe. */
+  /* Eerst het vinkje in de knop (vink.js), daarna maakt het formulier plaats voor de bevestiging */
   const celebrate = async () => {
-    button.classList.add('is-done');
-    if (!canAnimate) {
-      await new Promise((r) => setTimeout(r, reduceMotion ? 700 : 0));
-      showDone();
-      return;
+    await window.buytVink(button);
+    if (canAnimate) {
+      await new Promise((r) => setTimeout(r, 650));
+      await form.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
     }
-    const ease = 'cubic-bezier(.65, 0, .35, 1)';
-    const pop = 'cubic-bezier(.34, 1.56, .64, 1)';
-    const fill = button.querySelector('.news__fill');
-    const check = button.querySelector('.news__check');
-    const path = check.querySelector('path');
-    const content = button.querySelectorAll('.btn__label, .btn__arrow');
-
-    content.forEach((el) => el.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(10px)' }],
-      { duration: 220, easing: 'ease-in', fill: 'backwards' }
-    ));
-    fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 560, easing: ease, fill: 'backwards' });
-    check.animate(
-      [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.18)', offset: .65 }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: 520, delay: 480, easing: pop, fill: 'backwards' }
-    );
-    path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 340, delay: 600, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
-    const bump = button.animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: .4 }, { transform: 'scale(1)' }],
-      { duration: 420, delay: 500, easing: 'ease-out' }
-    );
-    await bump.finished.catch(() => {});
-    await new Promise((r) => setTimeout(r, 650));
-    await form.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
     showDone();
   };
 

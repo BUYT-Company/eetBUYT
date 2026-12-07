@@ -3,7 +3,7 @@
 Elke nieuwe chat begint hier. Lees dit bestand en de gelinkte documenten voordat je iets voorstelt of bouwt. De eigenaar (Skip) spreekt Nederlands: antwoord in het Nederlands.
 
 ## Wat is dit
-BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). De site verkoopt ganzenproducten aan thuiskoks (webshop) en wint zakelijke klanten (horeca, via formulier). Merk, doelgroepen, bevestigde feiten en wat nog open staat: @PRODUCT.md
+BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). Sinds december 2026 draait de site om één product: de **ganzenbitterbal**, alleen voor zakelijke afnemers (horeca, cateraars, evenementen). Bestellen is een aanvraag via het formulier op `/#bestellen`; daarna bevestigt BUYT en volgt een factuur. Merk, doelgroepen, bevestigde feiten en wat nog open staat: @PRODUCT.md
 
 ## Harde regels
 1. **Nooit zelf committen of pushen.** Vraag eerst en wacht op een duidelijk ja. Een eerder ja geldt niet voor latere wijzigingen. Pushes naar `cloudflare-supabase` gaan direct live.
@@ -11,26 +11,27 @@ BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). De site ve
 3. **Cijfers over ganzen:** alleen citeerbare cijfers met bron (>330.000 gedood in 2022, door afschot en ruivangst, Dierenbescherming feb. 2024). Op de site staat overal "gedood", niet "geschoten" (besluit eigenaar, 16 nov 2026). Op de site staat geen percentage voor onbenut vlees: gebruik daar "een te groot deel" (besluit eigenaar, 23 okt 2026; eerder "het overgrote deel"). "~70%" is alleen een eigen berekening. **Nooit "95%" of "80%".** Zie het bronnenoverzicht hieronder.
 4. **Geen geheimen in bestanden of chat.** Sleutels en secrets staan in Cloudflare (Workers & Pages, buyt-website, Settings, Variables and Secrets). De repository is openbaar: `intern/verwerkingsregister.xlsx` staat bewust niet in git.
 5. **Geen wapens, bloed of jachtbeeld** op de site. Dat de gans gedood is, wordt feitelijk benoemd waar relevant.
-6. **Winkel staat bewust dicht** (`SALES_OPEN: "false"` in `wrangler.jsonc`). Pas openzetten als de eigenaar dat zegt, en dan volgens [docs/verkoop-openzetten.md](docs/verkoop-openzetten.md).
+6. **Geen online verkoop aan consumenten.** De webshop (producten, mandje, afrekenen) is in december 2026 van de site gehaald. De code in de Worker slaapt; `SALES_OPEN` blijft `"false"`.
 
 ## Techniek en deploy
 - Site: statische HTML/CSS/JS in `public/`, geen buildstap, geen npm voor de site. Vanilla animaties (WAAPI, CSS, IntersectionObserver), geen GSAP of Lenis. Respecteer `prefers-reduced-motion` en no-JS-fallbacks.
 - Backend: Cloudflare Worker `buyt-website` (`worker/index.js`, `worker/lib/*`), config in `wrangler.jsonc`. Alleen `public/` wordt geserveerd. Supabase (EU, project "BUYT Website Database", ID `hfaaufsdonsitjfwzvrk`, het enige project) bewaart bestellingen: de browser praat nooit met Supabase, alleen de Worker (gewone `fetch` naar PostgREST, geen SDK). Migraties in `supabase/migrations/`.
-- **Live staat op Cloudflare, branch `cloudflare-supabase`.** Netlify is helemaal weg (map `netlify/` en `netlify.toml` zijn verwijderd) en `main` is achterhaald: stel niets voor voor Netlify. Mollie zit in de Worker (`worker/lib/mollie.js`) maar staat uit tot `MOLLIE_API_KEY` is gezet en `paymentsLive` aan staat: zie [docs/mollie-koppelen.md](docs/mollie-koppelen.md).
-- Prijzen van de 5 losse producten komen uit een privé Google Sheet via `worker/lib/sheetPrices.js` (`/api/products`, wijzigingen binnen ~5 min live). `public/data/products.json` is alleen de reserve en moet af en toe gelijkgetrokken worden. Zie [docs/prijzen-sheet-koppelen.md](docs/prijzen-sheet-koppelen.md).
-- Beheerportaal onder `/admin` (wachtwoord plus code): bestellingen, bezorging, klanten, zakelijk, analytics. Zie [docs/ontwerp-beheerportaal.md](docs/ontwerp-beheerportaal.md).
-- Tests: `node --test worker/test/*.test.mjs` (53 tests, allemaal geslaagd op 21 okt 2026).
+- **Live staat op Cloudflare, branch `cloudflare-supabase`.** Netlify is helemaal weg (map `netlify/` en `netlify.toml` zijn verwijderd) en `main` is achterhaald: stel niets voor voor Netlify. De Mollie- en bestelcode in de Worker slaapt sinds de overstap naar de bitterbal.
+- `public/data/products.json` en `worker/lib/sheetPrices.js` horen bij de slapende webshop: niet weghalen, de Worker importeert ze.
+- Formulieren (bestellen, contact, samenwerken) posten naar `/api/request`; `worker/lib/requestForm.js` controleert ze en zet extra velden als regels in het bericht. Oude adressen worden doorgestuurd via `public/_redirects`.
+- Beheerportaal onder `/admin` (wachtwoord plus code), ingericht op zakelijke verkoop: aanvragen, bestellingen met factuurstatus, klanten (CRM, vaste wekelijkse bestellingen), bezorging, analytics. De particuliere kant is bewaard onder `/admin/particulier`. Voorraad en de TringTring-koppeling zijn nog niet gebouwd. Zie [docs/ontwerp-beheerportaal.md](docs/ontwerp-beheerportaal.md) §11.
+- Tests: `node --test worker/test/*.test.mjs` (87 tests, allemaal geslaagd op 7 dec 2026).
 - Lokaal bekijken: `.claude/launch.json` heeft `buyt-public` (poort 8124, map `public`). Let op: de Browser-pane toont verkeerde screenshots na echt scrollen; scroll met `document.body.style.marginTop = -Ypx` en wacht een paar seconden.
 
 ## Merk (bindend)
 Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-huisstijlvoorstel-herzien3.pdf` (actuele versie; de oudere `buyt-huisstijlvoorstel.html` staat in dezelfde map). Tokens staan in `:root` van `public/css/style.css`.
 - Kleuren: Poldergroen #007F4F, Lentelimoen #D8ED36, Paprikakoraal #FF6652, Room #FFF8E8, Diepgroen #123326.
 - Lettertypes: Bricolage Grotesque 700-800 (koppen), DM Sans 400-700 (tekst en knoppen), zelf gehost.
-- Regels: groene hero, roomkleurige panelen, koraal knoppen met donkere tekst, limoen alleen voor korte labels, grote tekst en campagneblokken, nooit roomkleurige tekst op koraal, maximaal één accentkleur per blok.
+- Regels: groene hero, roomkleurige panelen, koraal knoppen met wijnrode tekst (#3A0B05, alleen voor knoptekst, besluit eigenaar 7 dec 2026), limoen alleen voor korte labels, grote tekst en campagneblokken, nooit roomkleurige tekst op koraal, maximaal één accentkleur per blok.
 - Contrast: diepgroen op koraal (4,76:1), room op groen (4,78:1) en diepgroen op limoen zijn goed; roomwitte tekst op koraal (2,73:1) is te laag; limoen op poldergroen alleen voor grote tekst of decoratie.
 - Toon (herzien3): warm en helder, uitnodigend en verbindend, niet confronterend of activistisch (BUYT is "De Ontdekker" met "De Zorger" eronder). Woorden als ontdekken, herkomst, benutten, delen. De slogan is **"Daar word je wild van!"** (volgens de eigenaar, 21 okt 2026; het huisstijl-PDF noemt "Wild van hier. Met zorg op tafel." en vervangt daarmee de oude slogan "Van prullenbak naar bord", die niet meer gebruikt wordt). Onderbouw duurzaamheidsclaims; leg herkomst en verantwoord gebruik concreet uit.
 - Logo altijd één kleur (groen op room, room op groen, donker op limoen). Bestanden `public/assets/logo-animatie.svg` en `logo-still.svg` blijven enkelkleurig poldergroen.
-- Verdienprincipe: wat geld oplevert (producten, mandje, afrekenen, zakelijke aanvraag) zo hoog mogelijk op de pagina, bestellen in zo min mogelijk klikken. B2C koopt online, B2B vraagt een offerte aan; meng die twee routes niet.
+- Verdienprincipe: wat geld oplevert ("Doos bestellen") zo hoog mogelijk op de pagina, bestellen in zo min mogelijk klikken. Alle bestelknoppen wijzen naar hetzelfde formulier.
 
 ## Merkidee, doelgroep en kanalen
 Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-merkidee-doelgroep-en-kanalen.pdf` (strategisch voorstel, 3 pagina's).
@@ -39,11 +40,12 @@ Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-
 - **Golden Circle (volgorde in het merkverhaal: eerst waarom):** WHY waarde geven aan wat de polder biedt, met respect voor dier, natuur en de mensen in de keten. HOW herkomst, zorg en smaak: educatie, samenwerken met jagers en wildverwerkers, de route van polder naar bord inzichtelijk maken, laten proeven, bereidingstips. WHAT producten van wilde gans voor thuis en horeca, plus recepten, proeverijen, diners, interviews en een mini-docu. Bij een eerste proefmoment mag smaak de opening zijn.
 - **Kanalen:** verkoop (horeca, consumenten via de eigen website, marktverkoop), eigen media (social voor nieuwsgierigheid, website voor verdieping en houvast; elk bericht krijgt één concrete vervolgstap) en beleving (diners, interviews, mini-docu, bijvoorbeeld met Daan van der Lecq).
 - **Route:** ontdekken via verhalen en educatie, dan vertrouwen door herkomst, proeven, kopen, opnieuw kiezen.
-- De PDF noemt ganzenburgers; op de site staan nu alleen de 5 producten uit PRODUCT.md. Gebruik de PDF voor toon en richting, niet als productlijst.
+- De PDF noemt ganzenburgers en verkoop aan consumenten; de site verkoopt nu alleen de ganzenbitterbal aan bedrijven. Gebruik de PDF voor toon en richting, niet als productlijst.
 
 ## Waar staat wat
 | Onderwerp | Plek |
 |---|---|
+| **Sessieverslag herbouw: werkafspraken en ontwerpbesluiten (lees eerst; elke ontwerpkeuze met `/impeccable`)** | [docs/sessieverslag-bitterbal.md](docs/sessieverslag-bitterbal.md) |
 | Producten, feiten, merk | [PRODUCT.md](PRODUCT.md) |
 | Openstaande taken (juridisch, analytics, beheer, mail) | [docs/openstaande-taken.md](docs/openstaande-taken.md) |
 | Verkoop openzetten (checklist) | [docs/verkoop-openzetten.md](docs/verkoop-openzetten.md) |
@@ -65,5 +67,6 @@ Map `C:\Users\hrski\OneDrive\Documenten\Zakelijk\Onderzoek\`:
 - `FBE Ganzenonderzoek 138.pdf` en `Factsheet-Schade-door-ganzen-in-landelijk-gebied-Dierenbescherming-feb-24.pdf`: onderliggende bronnen.
 
 ## Bijhouden
+- **SEO (besluit eigenaar, 7 dec 2026):** houd bij elke tekst- of paginawijziging rekening met SEO (title, meta description, koppen, alt-teksten, interne links, sitemap). Hulpmiddel: de globale skill `/seo` (claude-seo); die weigert localhost, dus een volledige audit kan pas op de live site.
 - Verandert er iets aan de feiten, prijzen, planning of werkwijze, werk dan PRODUCT.md, dit bestand of het juiste document in `docs/` bij, zodat de volgende chat het weet.
 - Afgeronde taken afvinken in [docs/openstaande-taken.md](docs/openstaande-taken.md).

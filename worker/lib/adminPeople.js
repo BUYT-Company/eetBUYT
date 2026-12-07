@@ -1,9 +1,11 @@
-// Klanten (met Berichten), Zakelijk en Meer (ronde 2, zie docs/ontwerp-beheerportaal.md).
+// Zakelijk (aanvragen van de website), Meer, en de bewaarde particuliere kant (/admin/particulier: oude klanten en berichten).
 import { select, rpc, SupabaseError } from './supabase.js';
 import { esc, layout, flash, ICON } from './adminUi.js';
 import { eur, fmtDateTime, isUuid } from './adminFormat.js';
 import { groupCustomers } from './customers.js';
-import { REQUEST_LABEL, BUSINESS_STATUSES, nextRequestStep, canSet, parseRequestMessage } from './requestStatus.js';
+import { REQUEST_LABEL, canSet, isOpen } from './requestStatus.js';
+import { KIND_LABEL } from './requestForm.js';
+import { boxesText } from './b2b.js';
 import { checkPost } from './adminAuth.js';
 import { chrome, csrfField, redirect, withMsg, MESSAGES } from './adminOrders.js';
 
@@ -13,19 +15,19 @@ const mailto = (email, subject) => `mailto:${esc(email)}?subject=${encodeURIComp
 // ---------------------------------------------------------------------------------------------
 // Klanten
 // ---------------------------------------------------------------------------------------------
-export async function customersPage(env, request, user, url) {
+export async function particulierPage(env, request, user, url) {
   const tab = url.searchParams.get('tab') === 'berichten' ? 'berichten' : 'klanten';
   const msg = MESSAGES[url.searchParams.get('m')] || null;
   const { csrf, counts } = await chrome(env, request);
-  let body = `<div class="page-head"><div><h1>Klanten</h1><p>Wie bestelt bij jullie, en wat ze ons vragen.</p></div></div>
-<nav class="tabs" aria-label="Klanten"><a href="/admin/customers"${tab === 'klanten' ? ' aria-current="page"' : ''}>Klanten</a><a href="/admin/customers?tab=berichten"${tab === 'berichten' ? ' aria-current="page"' : ''}>Berichten${counts.newMessages ? `<span class="count">${counts.newMessages}</span>` : ''}</a></nav>`;
+  let body = `<div class="page-head"><div><h1>Particulier</h1><p>De bewaarde kant van de oude webshop. <a href="/admin/orders?kanaal=particulier&amp;tab=alle">Bestellingen</a> · <a href="/admin/delivery?kanaal=particulier">Bezorging</a></p></div></div>
+<nav class="tabs" aria-label="Particulier"><a href="/admin/particulier"${tab === 'klanten' ? ' aria-current="page"' : ''}>Klanten</a><a href="/admin/particulier?tab=berichten"${tab === 'berichten' ? ' aria-current="page"' : ''}>Berichten</a></nav>`;
   if (msg) body += flash(msg[1], msg[0]);
 
   if (tab === 'klanten') {
     let orders = [];
     let failed = false;
     try {
-      orders = await select(env, 'orders', 'select=order_number,customer_name,email,phone,city,status,created_at,total_estimate_cents,total_final_cents&order=created_at.desc&limit=5000');
+      orders = await select(env, 'orders', 'select=order_number,customer_name,email,phone,city,status,created_at,total_estimate_cents,total_final_cents&channel=eq.particulier&order=created_at.desc&limit=5000');
     } catch (_) {
       failed = true;
     }
@@ -36,7 +38,7 @@ export async function customersPage(env, request, user, url) {
       body += '<div class="card empty"><h2>Nog geen klanten</h2><p>Zodra iemand bestelt, staat de klant hier. Dezelfde klant wordt herkend aan het e-mailadres of het telefoonnummer.</p></div>';
     } else {
       body += `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">Klant</th><th scope="col">Plaats</th><th scope="col" class="num">Bestellingen</th><th scope="col" class="num">Besteed</th><th scope="col">Laatste bestelling</th><th scope="col">Soort</th></tr></thead><tbody>${list.map((c) => `<tr>
-<td class="c-main"><a class="row-link" href="/admin/customers/${c.key}">${esc(c.name)}</a><span class="cell-sub">${esc(c.email)}</span></td>
+<td class="c-main"><a class="row-link" href="/admin/particulier/${c.key}">${esc(c.name)}</a><span class="cell-sub">${esc(c.email)}</span></td>
 <td class="c-wide" data-label="Plaats:">${esc(c.city)}</td>
 <td class="num tnum c-wide" data-label="Bestellingen:">${c.orders}</td>
 <td class="num tnum c-wide" data-label="Besteed:">${esc(eur(c.totalCents))}</td>
@@ -54,22 +56,22 @@ export async function customersPage(env, request, user, url) {
     }
     if (failed) body += '<p class="card card__pad error" role="alert">Kon de berichten niet ophalen. Probeer het later opnieuw.</p>';
     else if (!rows.length) body += '<div class="card empty"><h2>Geen berichten</h2><p>Vragen uit het contactformulier staan hier, met een knop om te antwoorden.</p></div>';
-    else body += `<div class="stack">${rows.map((q) => requestCard(q, 'particulier', csrf, '/admin/customers?tab=berichten')).join('')}</div>`;
+    else body += `<div class="stack">${rows.map((q) => requestCard(q, csrf, '/admin/particulier?tab=berichten')).join('')}</div>`;
   }
-  return layout('Klanten', body, { user, csrf, active: 'customers', counts });
+  return layout('Particulier', body, { user, csrf, active: 'particulier', counts });
 }
 
-export async function customerDetailPage(env, request, user, key) {
+export async function particulierDetailPage(env, request, user, key) {
   const { csrf, counts } = await chrome(env, request);
-  const back = '<a class="back" href="/admin/customers">← Alle klanten</a>';
+  const back = '<a class="back" href="/admin/particulier">← Particuliere klanten</a>';
   let orders = [];
   try {
-    orders = await select(env, 'orders', 'select=order_number,customer_name,email,phone,street,postcode,city,status,created_at,total_estimate_cents,total_final_cents,is_indicative,has_unpriced&order=created_at.desc&limit=5000');
+    orders = await select(env, 'orders', 'select=order_number,customer_name,email,phone,street,postcode,city,status,created_at,total_estimate_cents,total_final_cents,is_indicative,has_unpriced&channel=eq.particulier&order=created_at.desc&limit=5000');
   } catch (_) {
-    return layout('Klant', `${back}<p class="card card__pad error" role="alert">Kon de klant niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'customers', counts, status: 500 });
+    return layout('Klant', `${back}<p class="card card__pad error" role="alert">Kon de klant niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'particulier', counts, status: 500 });
   }
   const customer = groupCustomers(orders).find((c) => c.orderNumbers.includes(Number(key)));
-  if (!customer) return layout('Klant', `${back}<div class="card empty"><h2>Klant niet gevonden</h2></div>`, { user, csrf, active: 'customers', counts, status: 404 });
+  if (!customer) return layout('Klant', `${back}<div class="card empty"><h2>Klant niet gevonden</h2></div>`, { user, csrf, active: 'particulier', counts, status: 404 });
   const mine = orders.filter((o) => customer.orderNumbers.includes(Number(o.order_number)) || (o.status === 'geannuleerd' && o.email && o.email.toLowerCase() === String(customer.email).toLowerCase()));
   const latest = mine[0];
   const rows = mine.map((o) => `<tr><td class="c-main"><a class="row-link" href="/admin/orders/${o.order_number}">BUYT-${o.order_number}</a><span class="cell-sub">${esc(fmtDateTime(o.created_at))}</span></td><td class="c-status"><span class="badge badge--${esc(o.status)}">${esc({ nieuw: 'Nieuw', klaargemaakt: 'Klaargemaakt', onderweg: 'Onderweg', bezorgd: 'Bezorgd', geannuleerd: 'Geannuleerd' }[o.status] || o.status)}</span></td><td class="num tnum c-wide" data-label="Totaal:">${esc(eur(o.total_final_cents ?? o.total_estimate_cents))}</td></tr>`).join('');
@@ -83,29 +85,45 @@ ${latest ? `<dt>Adres</dt><dd>${esc(latest.street)}<br>${esc(latest.postcode)} $
 <dt>Bestellingen</dt><dd class="tnum">${customer.orders}</dd>
 <dt>Besteed</dt><dd class="tnum">${esc(eur(customer.totalCents))}</dd>
 </dl></section></div></div>`;
-  return layout(customer.name, body, { user, csrf, active: 'customers', counts });
+  return layout(customer.name, body, { user, csrf, active: 'particulier', counts });
 }
 
 // ---------------------------------------------------------------------------------------------
-// Berichten en zakelijke aanvragen (zelfde kaart)
+// Aanvragen (zelfde kaart voor zakelijk en de oude particuliere berichten)
 // ---------------------------------------------------------------------------------------------
-function requestCard(q, type, csrf, back) {
-  const p = parseRequestMessage(q.message);
-  const next = nextRequestStep(type, q.status);
-  const nextForm = next
-    ? `<form method="post" action="/admin/requests/${esc(q.id)}/status" data-once>${csrfField(csrf)}<input type="hidden" name="to" value="${next.to}"><input type="hidden" name="back" value="${esc(back)}"><button class="btn btn--sm" type="submit">${esc(next.label)}</button></form>`
-    : '';
-  const lostForm = type === 'zakelijk' && canSet(type, 'verloren') && q.status !== 'verloren' && q.status !== 'gewonnen'
-    ? `<form method="post" action="/admin/requests/${esc(q.id)}/status" data-once>${csrfField(csrf)}<input type="hidden" name="to" value="verloren"><input type="hidden" name="back" value="${esc(back)}"><button class="btn btn--sm btn--ghost" type="submit">Markeer als verloren</button></form>`
-    : '';
-  const reopen = (type === 'particulier' && q.status === 'beantwoord') || (type === 'zakelijk' && (q.status === 'verloren' || q.status === 'gewonnen'))
-    ? `<form method="post" action="/admin/requests/${esc(q.id)}/status" data-once>${csrfField(csrf)}<input type="hidden" name="to" value="${type === 'zakelijk' ? 'in_gesprek' : 'nieuw'}"><input type="hidden" name="back" value="${esc(back)}"><button class="linklike" type="submit">${type === 'zakelijk' ? 'Weer in gesprek zetten' : 'Terugzetten naar nieuw'}</button></form>`
-    : '';
-  const title = type === 'zakelijk' && p.company ? p.company : q.name;
+const statusForm = (q, csrf, back, to, label, cls) => `<form method="post" action="/admin/requests/${esc(q.id)}/status" data-once>${csrfField(csrf)}<input type="hidden" name="to" value="${to}"><input type="hidden" name="back" value="${esc(back)}"><button class="${cls}" type="submit">${label}</button></form>`;
+
+function requestCard(q, csrf, back) {
+  const business = q.type === 'zakelijk';
+  const order = q.kind === 'bestelling';
+  const title = business && q.company ? q.company : q.name;
+  const contact = [business ? `<strong>${esc(KIND_LABEL[q.kind] || KIND_LABEL.vraag)}</strong>` : '', business && q.company ? esc(q.name) : '', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`, q.phone ? `<a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>` : '', esc(fmtDateTime(q.created_at))].filter(Boolean).join(' · ');
+  const facts = [
+    ['Aantal', q.boxes && boxesText(q.boxes)],
+    ['Adres', q.street && `${q.street}, ${q.postcode} ${q.city}`],
+    ['Gewenste dag', q.wanted_day],
+    ['Type zaak', q.business_type]
+  ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+
+  const actions = [`<a class="btn btn--sm" href="${mailto(q.email, order || q.kind === 'samenwerken' ? 'Je aanvraag bij BUYT' : 'Je vraag aan BUYT')}">Antwoorden via e-mail</a>`];
+  if (!business) {
+    actions.push(q.status === 'nieuw' ? statusForm(q, csrf, back, 'beantwoord', 'Markeer als beantwoord', 'btn btn--sm') : statusForm(q, csrf, back, 'nieuw', 'Terugzetten naar nieuw', 'linklike'));
+  } else if (isOpen(q.status)) {
+    if (order) actions.unshift(`<a class="btn btn--sm btn--primary" href="/admin/orders/new?aanvraag=${esc(q.id)}">Goedkeuren</a>`);
+    if (q.status === 'nieuw') actions.push(statusForm(q, csrf, back, 'in_gesprek', 'In gesprek', 'btn btn--sm'));
+    if (!order) actions.push(statusForm(q, csrf, back, 'beantwoord', 'Afgehandeld', 'btn btn--sm'));
+    actions.push(statusForm(q, csrf, back, 'verloren', 'Afwijzen', 'btn btn--sm btn--ghost'));
+  } else if (q.order_number) {
+    actions.unshift(`<a class="btn btn--sm" href="/admin/orders/${Number(q.order_number)}">Bekijk BUYT-${Number(q.order_number)}</a>`);
+  } else {
+    actions.push(statusForm(q, csrf, back, 'in_gesprek', 'Weer openen', 'linklike'));
+  }
+
   return `<article class="card card__pad req">
-<header class="req__head"><div><h2>${esc(title)}</h2><p class="muted">${type === 'zakelijk' && p.company ? `${esc(q.name)} · ` : ''}<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>${p.phone ? ` · <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>` : ''} · ${esc(fmtDateTime(q.created_at))}</p></div>${requestBadge(q.status)}</header>
-${p.body ? `<p class="req__body">${esc(p.body)}</p>` : '<p class="muted">Geen bericht.</p>'}
-<div class="actions"><a class="btn btn--sm" href="${mailto(q.email, type === 'zakelijk' ? 'Je aanvraag bij BUYT' : 'Je vraag aan BUYT')}">Antwoorden via e-mail</a>${nextForm}${lostForm}${reopen}</div>
+<header class="req__head"><div><h2>${esc(title)}</h2><p class="muted">${contact}</p></div>${requestBadge(q.status)}</header>
+${facts ? `<dl class="dl dl--gap">${facts}</dl>` : ''}
+${q.message ? `<p class="req__body">${esc(q.message)}</p>` : ''}
+<div class="actions">${actions.join('')}</div>
 ${q.handled_by && q.status !== 'nieuw' ? `<p class="note">Laatst bijgewerkt door ${esc(q.handled_by)}</p>` : ''}
 </article>`;
 }
@@ -113,51 +131,38 @@ ${q.handled_by && q.status !== 'nieuw' ? `<p class="note">Laatst bijgewerkt door
 // ---------------------------------------------------------------------------------------------
 // Zakelijk
 // ---------------------------------------------------------------------------------------------
-const BIZ_TABS = [...BUSINESS_STATUSES, 'alle', 'contacten'];
-const bizTab = (t) => (BIZ_TABS.includes(t) ? t : 'nieuw');
+const BIZ_TABS = { open: 'Open', gewonnen: 'Goedgekeurd', beantwoord: 'Afgehandeld', verloren: 'Afgewezen' };
+const BIZ_KINDS = { alle: 'Alles', bestelling: 'Bestelaanvragen', samenwerken: 'Samenwerken', vraag: 'Vragen' };
+const pick = (map, key, fallback) => (Object.prototype.hasOwnProperty.call(map, key) ? key : fallback);
+const inTab = (q, tab) => (tab === 'open' ? isOpen(q.status) : q.status === tab);
 
 export async function businessPage(env, request, user, url) {
-  const tab = bizTab(url.searchParams.get('tab'));
+  const tab = pick(BIZ_TABS, url.searchParams.get('tab'), 'open');
+  const kind = pick(BIZ_KINDS, url.searchParams.get('soort'), 'alle');
   const msg = MESSAGES[url.searchParams.get('m')] || null;
   const { csrf, counts } = await chrome(env, request);
   let rows = [];
   let failed = false;
   try {
-    rows = await select(env, 'business_requests', 'select=id,created_at,name,email,message,status,handled_by&type=eq.zakelijk&order=created_at.desc&limit=500');
+    rows = await select(env, 'business_requests', 'select=*&type=eq.zakelijk&order=created_at.desc&limit=500');
   } catch (_) {
     failed = true;
   }
-  const tally = {};
-  for (const q of rows) tally[q.status] = (tally[q.status] || 0) + 1;
-  const label = (t) => (t === 'alle' ? 'Alle' : t === 'contacten' ? 'Contacten' : REQUEST_LABEL[t]);
-  const tabsHtml = BIZ_TABS.map((t) => `<a href="/admin/business?tab=${t}"${t === tab ? ' aria-current="page"' : ''}>${esc(label(t))}${t === 'contacten' ? '' : `<span class="n">${t === 'alle' ? rows.length : tally[t] || 0}</span>`}</a>`).join('');
+  // De wachtlijst hoort bij de vragen.
+  const ofKind = rows.filter((q) => kind === 'alle' || (kind === 'vraag' ? q.kind !== 'bestelling' && q.kind !== 'samenwerken' : q.kind === kind));
+  const suffix = kind === 'alle' ? '' : `&amp;soort=${kind}`;
+  const tabsHtml = Object.entries(BIZ_TABS).map(([t, label]) => `<a href="/admin/business?tab=${t}${suffix}"${t === tab ? ' aria-current="page"' : ''}>${label}<span class="n">${ofKind.filter((q) => inTab(q, t)).length}</span></a>`).join('');
+  const kindsHtml = Object.entries(BIZ_KINDS).map(([k, label]) => `<a href="/admin/business?tab=${tab}${k === 'alle' ? '' : `&amp;soort=${k}`}"${k === kind ? ' aria-current="true"' : ''}>${label}</a>`).join('');
+  const shown = ofKind.filter((q) => inTab(q, tab));
 
-  let body = `<div class="page-head"><div><h1>Zakelijk</h1><p>Aanvragen van horeca en bedrijven, van eerste vraag tot gewonnen deal.</p></div></div>`;
+  let body = '<div class="page-head"><div><h1>Zakelijk</h1><p>Wat er via de website binnenkomt: bestellingen, samenwerken en vragen.</p></div></div>';
   if (msg) body += flash(msg[1], msg[0]);
-  body += `<nav class="tabs" aria-label="Verloop">${tabsHtml}</nav>`;
-
-  if (failed) {
-    body += '<p class="card card__pad error" role="alert">Kon de aanvragen niet ophalen. Probeer het later opnieuw.</p>';
-  } else if (tab === 'contacten') {
-    const byMail = new Map();
-    for (const q of rows) {
-      const k = q.email.trim().toLowerCase();
-      const p = parseRequestMessage(q.message);
-      const cur = byMail.get(k) || { name: q.name, company: p.company, email: q.email, count: 0, last: q.created_at, status: q.status };
-      cur.count += 1;
-      if (!cur.company && p.company) cur.company = p.company;
-      byMail.set(k, cur);
-    }
-    const list = [...byMail.values()];
-    body += list.length
-      ? `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">Contact</th><th scope="col">Bedrijf</th><th scope="col" class="num">Aanvragen</th><th scope="col">Laatste aanvraag</th><th scope="col">Laatste status</th></tr></thead><tbody>${list.map((c) => `<tr><td class="c-main"><strong>${esc(c.name)}</strong><span class="cell-sub"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></span></td><td class="c-wide" data-label="Bedrijf:">${esc(c.company || '–')}</td><td class="num tnum c-wide" data-label="Aanvragen:">${c.count}</td><td class="c-wide" data-label="Laatste:">${esc(fmtDateTime(c.last))}</td><td class="c-status">${requestBadge(c.status)}</td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="card empty"><h2>Nog geen contacten</h2><p>Bedrijven die een aanvraag doen, komen hier te staan.</p></div>';
-  } else {
-    const shown = tab === 'alle' ? rows : rows.filter((q) => q.status === tab);
-    body += shown.length
-      ? `<div class="stack">${shown.map((q) => requestCard(q, 'zakelijk', csrf, `/admin/business?tab=${tab}`)).join('')}</div>`
-      : `<div class="card empty"><h2>${tab === 'nieuw' ? 'Geen nieuwe aanvragen' : 'Niets in deze lijst'}</h2><p>Aanvragen van het zakelijke formulier en de pagina Zakelijk bestellen staan hier, met een eigen verloop.</p></div>`;
-  }
+  body += `<nav class="tabs" aria-label="Verloop">${tabsHtml}</nav><div class="filters" role="group" aria-label="Soort">${kindsHtml}</div>`;
+  if (failed) body += '<p class="card card__pad error" role="alert">Kon de aanvragen niet ophalen. Probeer het later opnieuw.</p>';
+  else if (shown.length) {
+    const back = `/admin/business?tab=${tab}${kind === 'alle' ? '' : `&soort=${kind}`}`;
+    body += `<div class="stack">${shown.map((q) => requestCard(q, csrf, back)).join('')}</div>`;
+  } else body += `<div class="card empty"><h2>${tab === 'open' ? 'Geen open aanvragen' : 'Niets in deze lijst'}</h2><p>Aanvragen van de formulieren op de website staan hier.</p></div>`;
   return layout('Zakelijk', body, { user, csrf, active: 'business', counts });
 }
 
@@ -165,9 +170,9 @@ export async function businessPage(env, request, user, url) {
 // Status van een bericht of aanvraag wijzigen
 // ---------------------------------------------------------------------------------------------
 const backTo = (back) => {
-  if (back === '/admin/customers?tab=berichten') return back;
-  const m = /^\/admin\/business\?tab=([a-z_]+)$/.exec(back || '');
-  return m && bizTab(m[1]) === m[1] ? back : '/admin/business';
+  if (back === '/admin/particulier?tab=berichten') return back;
+  const m = /^\/admin\/business\?tab=([a-z]+)(?:&soort=([a-z]+))?$/.exec(back || '');
+  return m && pick(BIZ_TABS, m[1], '') && (!m[2] || pick(BIZ_KINDS, m[2], '')) ? back : '/admin/business';
 };
 
 export async function postRequestStatus(env, request, user, id, form) {
@@ -196,8 +201,9 @@ export async function morePage(env, request, user) {
   const { csrf, counts } = await chrome(env, request);
   const body = `<div class="page-head"><div><h1>Meer</h1></div></div>
 <section class="card"><ul class="todo">
-<li><a href="/admin/business"><span>Zakelijk${counts.newBusiness ? ` <span class="count">${counts.newBusiness}</span>` : ''}</span>${ICON.chevron}</a></li>
+<li><a href="/admin/customers"><span>Klanten</span>${ICON.chevron}</a></li>
 <li><a href="/admin/analytics"><span>Analytics</span>${ICON.chevron}</a></li>
+<li><a href="/admin/particulier"><span>Particuliere kant</span>${ICON.chevron}</a></li>
 <li><a href="/admin/setup-2fa"><span>2FA-sleutel maken</span>${ICON.chevron}</a></li>
 </ul></section>
 <form method="post" action="/admin/logout" class="more-out">${csrfField(csrf)}<button class="btn btn--block" type="submit">Uitloggen (${esc(user)})</button></form>`;

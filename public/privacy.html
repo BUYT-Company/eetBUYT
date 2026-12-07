@@ -21,13 +21,11 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=9">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261130h">
+  <link rel="stylesheet" href="css/style.css?v=20270123">
   <script>document.documentElement.classList.add('js')</script>
-  <script src="js/shop-gate.js?v=20261023g"></script>
-  <script src="js/consent.js?v=2" defer></script>
-  <script src="js/cart.js" defer></script>
+  <script src="js/consent.js?v=3" defer></script>
   <script src="js/brand.js?v=2" defer></script>
-  <script src="js/fade.js" defer></script>
+  <script src="js/fade.js?v=2" defer></script>
   <script src="js/subpage.js" defer></script>
   <script src="js/header-hide.js" defer></script>
 </head>
@@ -41,17 +39,13 @@
         <span class="brand__name">BUYT</span>
       </a>
       <nav id="nav" class="nav" aria-label="Hoofdmenu">
-        <a class="only-open" href="index.html#producten">Producten</a>
-        <a href="index.html#zakelijk">Zakelijk</a>
+        <a href="bitterbal.html">Ons product</a>
         <a href="verhaal.html">Ons verhaal</a>
         <a href="index.html#vragen">Contact</a>
-        <a class="btn btn--primary btn--sm nav__cta only-open" href="index.html#producten"><span class="btn__label">Bestel nu</span></a>
+        <a href="index.html#faq">FAQ</a>
+        <a class="btn btn--primary btn--sm nav__cta" href="index.html#bestelformulier"><span class="btn__label">Doos bestellen</span></a>
       </nav>
       <div class="header__tools">
-        <a class="cart-btn only-open" href="afrekenen.html" aria-label="Winkelmandje, leeg">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
-          <span class="cart-btn__count" data-cart-count hidden>0</span>
-        </a>
         <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu openen">
           <span></span><span></span><span></span>
         </button>
@@ -63,7 +57,7 @@
     <div class="wrap legal__inner">
       <a class="back-link" href="index.html">&larr; Terug naar de homepage</a>
       <h1>Privacyverklaring</h1>
-      <p class="legal__meta">Laatst bijgewerkt: 23 oktober 2026</p>
+      <p class="legal__meta">Laatst bijgewerkt: 6 december 2026</p>
 
       <p>Bij BUYT gaan we zorgvuldig om met jouw gegevens. Hieronder lees je welke gegevens we verzamelen, waarvoor we ze gebruiken, met wie we ze delen en wat jouw rechten zijn.</p>
 
@@ -76,35 +70,28 @@
           <thead><tr><th>Situatie</th><th>Gegevens</th><th>Doel</th><th>Grondslag</th><th>Bewaartermijn</th></tr></thead>
           <tbody>
             <tr>
-              <td>Je plaatst een bestelling</td>
-              <td>Naam, e-mailadres, telefoonnummer (optioneel), bezorgadres, opmerking, bestelde producten, gekozen bezorgmoment, betaalstatus</td>
-              <td>De bestelling afhandelen, bezorgen, je een bevestiging sturen en contact houden over je bestelling</td>
-              <td>Uitvoering van de overeenkomst</td>
-              <td>2 jaar na de bezorgdatum wissen we alle gegevens die naar jou verwijzen (dekt de klachttermijn)</td>
+              <td>Je vraagt een doos aan of bestelt</td>
+              <td>Bedrijfsnaam, contactpersoon, e-mailadres, telefoonnummer en type zaak (indien opgegeven), bezorgadres, aantal dozen, gewenste dag, je bericht en je akkoord met de voorwaarden</td>
+              <td>Je aanvraag beantwoorden, de bestelling bevestigen, leveren en factureren</td>
+              <td>Uitvoering van de overeenkomst, of stappen daarvoor op jouw verzoek. Ben je contactpersoon van een bedrijf: gerechtvaardigd belang (zaken doen met dat bedrijf).</td>
+              <td>Wordt het geen bestelling: 12 maanden na afhandeling. Wordt het wel een bestelling: 2 jaar na de bezorgdatum</td>
             </tr>
             <tr>
-              <td>Je bestelling komt in onze administratie</td>
-              <td>Bestelnummer, datum, bestelde producten, bedragen en betaalstatus. Geen naam, adres of andere gegevens die naar jou verwijzen.</td>
+              <td>Je krijgt een factuur</td>
+              <td>Bedrijfsnaam, contactpersoon, factuuradres, bestelde producten, bedragen en betaalgegevens</td>
               <td>Voldoen aan de boekhoud- en belastingplicht</td>
               <td>Wettelijke verplichting (art. 6 lid 1 sub c AVG)</td>
               <td>7 jaar</td>
             </tr>
             <tr>
-              <td>Je betaalt online <em>(zodra beschikbaar)</em></td>
-              <td>Betaalstatus en betaalreferentie. Bij iDEAL ontvangen we ook je naam en rekeningnummer van Mollie. Kaartgegevens zien wij niet.</td>
-              <td>Betalingen verwerken en controleren</td>
-              <td>Uitvoering van de overeenkomst</td>
-              <td>Betaalstatus en -referentie: zoals bij een bestelling. Naam en rekeningnummer staan ook op onze bankafschriften; die bewaren we 7 jaar voor de administratie</td>
-            </tr>
-            <tr>
-              <td>Je stuurt een vraag, zakelijke aanvraag of samenwerkingsvoorstel</td>
+              <td>Je stuurt een bericht of samenwerkingsvoorstel</td>
               <td>Naam, bedrijf of organisatie (indien opgegeven), e-mailadres, telefoonnummer (indien opgegeven), type aanvraag en je bericht</td>
               <td>Je vraag of voorstel beantwoorden</td>
-              <td>Gerechtvaardigd belang (je vraag beantwoorden); bij een offerteaanvraag: maatregelen voorafgaand aan een overeenkomst. Tegen de verwerking op basis van gerechtvaardigd belang kun je bezwaar maken.</td>
+              <td>Gerechtvaardigd belang (je vraag beantwoorden). Je kunt hier bezwaar tegen maken.</td>
               <td>12 maanden na afhandeling</td>
             </tr>
             <tr>
-              <td>Je zet jezelf op de wachtlijst voor de webshop</td>
+              <td>Je hebt je eerder op de wachtlijst voor de webshop gezet (aanmelden kan niet meer)</td>
               <td>E-mailadres, of je je thuis of zakelijk aanmeldt, en of je ook de nieuwsbrief wilt. Meld je je zakelijk aan, dan komt dit ook binnen als zakelijke aanvraag.</td>
               <td>Je mailen zodra de webshop open is, en de nieuwsbrief sturen als je dat vakje aanvinkte</td>
               <td>Toestemming. Je kunt je altijd afmelden.</td>
@@ -119,7 +106,7 @@
             </tr>
             <tr>
               <td>Je bezoekt de website en geeft toestemming voor analytische cookies</td>
-              <td>Apparaat- en browsergegevens, bekeken pagina&rsquo;s, herkomst van het bezoek, een globale locatie (stad) en gebeurtenissen zoals &lsquo;toegevoegd aan mandje&rsquo; en &lsquo;bestelling geplaatst&rsquo; (zonder naam, e-mailadres of adres). Google Analytics ontvangt je IP-adres om een globale locatie te bepalen, maar slaat het niet op.</td>
+              <td>Apparaat- en browsergegevens, bekeken pagina&rsquo;s, herkomst van het bezoek, een globale locatie (stad) en gebeurtenissen zoals &lsquo;aanvraag verstuurd&rsquo; en &lsquo;aangemeld voor de nieuwsbrief&rsquo; (zonder naam, e-mailadres of adres). Google Analytics ontvangt je IP-adres om een globale locatie te bepalen, maar slaat het niet op.</td>
               <td>Inzicht in het gebruik van de site, om die te verbeteren</td>
               <td>Toestemming. Je kunt die altijd intrekken.</td>
               <td>14 maanden</td>
@@ -135,7 +122,7 @@
         </table>
       </div>
       <h2>Verplicht of optioneel?</h2>
-      <p>Naam, e-mailadres en adres zijn nodig om je bestelling te kunnen leveren. Zonder deze gegevens kunnen we je bestelling niet afhandelen. Je telefoonnummer is optioneel.</p>
+      <p>Bedrijfsnaam, contactpersoon, e-mailadres en bezorgadres zijn nodig om je bestelling te kunnen leveren. Zonder deze gegevens kunnen we je aanvraag niet afhandelen. De andere gegevens, zoals je telefoonnummer, zijn optioneel.</p>
       <p>We gebruiken je gegevens niet voor geautomatiseerde besluitvorming of profilering.</p>
 
       <h2>Cookies</h2>
@@ -148,8 +135,7 @@
             <tr><td><code>_ga</code></td><td>Google Analytics: herkent een terugkerende bezoeker, met een willekeurige code, zonder je naam of e-mailadres</td><td>2 jaar</td><td>Ja</td></tr>
             <tr><td><code>_ga_6250HQTQH2</code></td><td>Google Analytics: onthoudt de sessie</td><td>2 jaar</td><td>Ja</td></tr>
             <tr><td><code>buyt-cookies</code></td><td>Onthoudt je cookiekeuze</td><td>12 maanden</td><td>Nee, noodzakelijk</td></tr>
-            <tr><td>Winkelmandje</td><td>Onthoudt wat je in je mandje hebt gedaan</td><td>Tot je het leegmaakt</td><td>Nee, noodzakelijk</td></tr>
-            <tr><td>Overige opslag in je browser</td><td>Samenvatting van je laatste bestelling voor de bedankpagina, de keuze rond de nieuwsbriefmelding en de weergave van de site</td><td>Tot je het tabblad sluit of de nieuwsbriefkeuze wijzigt</td><td>Nee, noodzakelijk</td></tr>
+            <tr><td>Overige opslag in je browser</td><td>Of je de opstartanimatie al hebt gezien en of je je voor de nieuwsbrief hebt aangemeld</td><td>Tot je het tabblad sluit of je browsergegevens wist</td><td>Nee, noodzakelijk</td></tr>
           </tbody>
         </table>
       </div>
@@ -164,12 +150,12 @@
       <ul>
         <li><strong>Supabase</strong>: opslag van bestellingen, aanvragen en nieuwsbriefaanmeldingen, in een datacenter in Frankfurt (EU).</li>
         <li><strong>Cloudflare</strong>: hosting van de website, DNS, beveiliging en de spamcontrole (Turnstile).</li>
-        <li><strong>Resend</strong>: het versturen van de bevestigingsmail na je bestelling, via de EU-regio (Ierland).</li>
+        <li><strong>Resend</strong>: het doorsturen van je aanvraag naar onze mailbox, via de EU-regio (Ierland).</li>
         <li><strong>TransIP</strong>: e-mailhosting van onze adressen op <code>@eetbuyt.nl</code>. Mail die je naar ons stuurt komt daar binnen, in een datacenter in Nederland.</li>
         <li><strong>Google (Analytics)</strong>: alleen met jouw toestemming, voor statistieken. Zie het kopje &lsquo;Google Analytics en onze verantwoordelijkheid&rsquo; hierboven.</li>
-        <li><strong>Mollie</strong>: het verwerken van online betalingen, zodra dat beschikbaar is. Wij ontvangen van Mollie de betaalstatus en, bij iDEAL, je naam en rekeningnummer. Kaartgegevens zien wij niet. Voor fraude- en witwascontrole is Mollie zelf verwerkingsverantwoordelijke; daarvoor geldt de <a href="https://www.mollie.com/nl/privacy" rel="noopener">privacyverklaring van Mollie</a>.</li>
+        <li><strong>TringTring</strong>: de bezorging. TringTring krijgt alleen wat daarvoor nodig is: bedrijfsnaam, contactpersoon, bezorgadres en telefoonnummer.</li>
       </ul>
-      <p>We krijgen een melding op onze telefoon als er een bestelling of vraag binnenkomt. Daarin staan alleen een bestelnummer en bedrag, of de mededeling dat er een vraag is, geen persoonsgegevens.</p>
+      <p>We krijgen een melding op onze telefoon als er een aanvraag binnenkomt. Daarin staan geen persoonsgegevens.</p>
 
       <h2>Doorgifte buiten de EU</h2>
       <p>Sommige partijen zijn Amerikaanse bedrijven of kunnen gegevens in de Verenigde Staten verwerken. Zo is de doorgifte geregeld:</p>
@@ -179,20 +165,20 @@
         <li><strong>Supabase</strong>: standaardcontractbepalingen in hun verwerkersovereenkomst. De gegevens staan in Frankfurt (EU).</li>
         <li><strong>Resend</strong>: standaardcontractbepalingen in hun verwerkersovereenkomst. De gegevens staan in de EU-regio (Ierland).</li>
       </ul>
-      <p>TransIP en Mollie zijn Nederlandse bedrijven; daar vindt geen doorgifte buiten de EU plaats. Ook bij opslag in de EU kan een Amerikaans bedrijf op grond van Amerikaanse wetgeving verplicht worden gegevens te verstrekken. Je kunt bij ons navragen hoe de doorgifte precies is geregeld via <a href="mailto:privacy@eetbuyt.nl">privacy@eetbuyt.nl</a>.</p>
+      <p>TransIP en TringTring zijn Nederlandse bedrijven; daar vindt geen doorgifte buiten de EU plaats. Ook bij opslag in de EU kan een Amerikaans bedrijf op grond van Amerikaanse wetgeving verplicht worden gegevens te verstrekken. Je kunt bij ons navragen hoe de doorgifte precies is geregeld via <a href="mailto:privacy@eetbuyt.nl">privacy@eetbuyt.nl</a>.</p>
 
       <h2>Beveiliging</h2>
       <p>De verbinding met de site is versleuteld. Toegang tot bestellingen is beperkt tot de eigenaren van BUYT en beveiligd met een wachtwoord en tweestapsverificatie.</p>
 
       <h2>Jouw rechten</h2>
-      <p>Je hebt het recht om je gegevens in te zien, te laten corrigeren of te laten verwijderen, de verwerking te beperken, bezwaar te maken en je gegevens over te dragen. Heb je toestemming gegeven, dan kun je die altijd intrekken, zonder dat dit eerdere verwerking ongeldig maakt. Mail ons via <a href="mailto:privacy@eetbuyt.nl">privacy@eetbuyt.nl</a>; we reageren binnen een maand. Gegevens die we wettelijk moeten bewaren, zoals bestelnummer, datum, producten en bedragen voor de administratie, kunnen we niet eerder verwijderen.</p>
+      <p>Je hebt het recht om je gegevens in te zien, te laten corrigeren of te laten verwijderen, de verwerking te beperken, bezwaar te maken en je gegevens over te dragen. Heb je toestemming gegeven, dan kun je die altijd intrekken, zonder dat dit eerdere verwerking ongeldig maakt. Mail ons via <a href="mailto:privacy@eetbuyt.nl">privacy@eetbuyt.nl</a>; we reageren binnen een maand. Gegevens die we wettelijk moeten bewaren, zoals facturen voor de administratie, kunnen we niet eerder verwijderen.</p>
       <p><strong>Bezwaar maken.</strong> Voor de verwerkingen die we doen op basis van gerechtvaardigd belang (het contactformulier en de spamcontrole met Turnstile) heb je het recht om bezwaar te maken. Dat kan op elk moment, met een e-mail naar <a href="mailto:privacy@eetbuyt.nl">privacy@eetbuyt.nl</a>. Dit recht noemen we hier apart, los van de andere rechten.</p>
 
       <h2>Klacht?</h2>
       <p>We horen het graag eerst van jou, dan lossen we het samen op. Je kunt altijd een klacht indienen bij de Autoriteit Persoonsgegevens via <a href="https://autoriteitpersoonsgegevens.nl" rel="noopener">autoriteitpersoonsgegevens.nl</a>.</p>
 
       <h2>Wijzigingen</h2>
-      <p>We kunnen deze verklaring aanpassen, bijvoorbeeld als we nieuwe functies toevoegen. De nieuwste versie staat altijd op deze pagina. Werken we in de toekomst met aanvullende partijen, zoals een bezorgdienst, dan passen we deze verklaring daarop aan.</p>
+      <p>We kunnen deze verklaring aanpassen, bijvoorbeeld als we nieuwe functies toevoegen. De nieuwste versie staat altijd op deze pagina.</p>
     </div>
   </main>
 
@@ -204,7 +190,7 @@
           <p class="footer__brand"><a class="footer__brandlogo" href="index.html" aria-label="BUYT, naar de homepage" tabindex="-1"><img src="assets/logo-still-cream.svg" alt="" width="86" height="81" loading="lazy" decoding="async"></a><span>BUYT</span></p>
           <p><a href="mailto:info@eetbuyt.nl">info@eetbuyt.nl</a></p>
           <p class="footer__tel"><a class="footer__wa" href="https://wa.me/31625010639" target="_blank" rel="noopener" aria-label="App BUYT via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.1 19.9l1.1-3.9A8.4 8.4 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 7.9c-.3 0-.7.1-1 .5-.3.4-.8 1-.6 2.1.3 1.4 1.7 3.4 3.6 4.5 1.5.9 2.6 1 3.3.6.5-.3.8-.8.8-1.2 0-.2-.1-.4-.3-.5l-1.5-.7c-.3-.1-.5 0-.7.2l-.5.6c-.9-.3-2.1-1.4-2.5-2.3l.5-.6c.2-.2.2-.4.1-.7l-.6-1.5c-.1-.3-.3-.4-.6-.4z" fill="currentColor"/></svg></a><a href="tel:+31625010639" aria-label="Bel BUYT: +31 6 25 01 06 39"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3.6 6.1 3.5c-1.4 0-2.6 1.2-2.5 2.6.4 7.6 6.7 13.9 14.3 14.3 1.4.1 2.6-1.1 2.6-2.5v-2.1c0-.8-.6-1.5-1.4-1.6l-3-.4c-.6-.1-1.2.2-1.5.7l-.8 1.3a11.5 11.5 0 0 1-5.1-5.1l1.3-.8c.5-.3.8-.9.7-1.5l-.4-3c-.1-.8-.8-1.4-1.6-1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>+31 6 25 01 06 39</span></a></p>
-          <p class="footer__legal">KvK 42196561</p>
+          <p class="footer__legal">BUYT, handelsnaam van eetBUYT VOF<br>Vondelstraat 130, 1054 GS Amsterdam<br>KvK 42196561 &middot; btw NL870134735B01</p>
         </div>
         <ul class="footer__social" aria-label="BUYT op social media">
           <li><a href="https://www.instagram.com/eetbuyt/" target="_blank" rel="noopener" aria-label="BUYT op Instagram" data-social="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.1" cy="6.9" r="1.2" fill="currentColor"/></svg></a></li>
@@ -213,14 +199,6 @@
           <li><a href="https://www.tiktok.com/@eetbuyt" target="_blank" rel="noopener" aria-label="BUYT op TikTok" data-social="tiktok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 6.7a4.6 4.6 0 0 1-2.8-1.6 4.6 4.6 0 0 1-1.1-2.6h-3.2v12.4a2.7 2.7 0 1 1-1.9-2.6V7.1a6 6 0 1 0 5.1 5.9V9a7.8 7.8 0 0 0 3.9 1.2z" fill="currentColor"/></svg></a></li>
         </ul>
       </div>
-      <nav class="footer__col" aria-label="Shop">
-        <p class="footer__head">Shop</p>
-        <ul>
-          <li class="only-open"><a href="index.html#producten">Producten</a></li>
-          <li class="only-open"><a href="afrekenen.html">Winkelmandje</a></li>
-          <li><a href="index.html#faq">Veelgestelde vragen</a></li>
-        </ul>
-      </nav>
       <nav class="footer__col" aria-label="Over ons">
         <p class="footer__head">Over ons</p>
         <ul>
@@ -233,14 +211,15 @@
       <nav class="footer__col" aria-label="Zakelijk">
         <p class="footer__head">Zakelijk</p>
         <ul>
-          <li><a href="zakelijk-bestellen.html#afnemen">Afnemen</a></li>
-          <li><a href="zakelijk-bestellen.html#samenwerken">Samenwerken</a></li>
+          <li><a href="index.html#bestelformulier">Doos bestellen</a></li>
+          <li><a href="index.html#faq">Veelgestelde vragen</a></li>
+          <li><a href="verhaal.html#samenwerken">Jager of terreinbeheerder? Neem contact op</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer__scene" aria-hidden="true"><img src="assets/polder-footer.svg?v=7" alt="" width="1600" height="440" loading="lazy" decoding="async"></div>
     <div class="wrap footer__bottom">
-      <p>&copy; 2026 BUYT. Daar word je wild van. All rights reserved.</p>
+      <p>&copy; 2026 BUYT. Daar word je wild van. Alle rechten voorbehouden.</p>
     </div>
   </footer>
 </body>

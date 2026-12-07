@@ -2,6 +2,7 @@
 // de beveiligingskoppen. De stijl komt uit adminCss.js, het beetje JavaScript uit adminJs.js.
 import { esc, paymentState, PAY_LABEL } from './adminFormat.js';
 import { STATUS_LABEL } from './orderStatus.js';
+import { invoiceState, INVOICE_LABEL } from './b2b.js';
 import css from './adminCss.js';
 import js from './adminJs.js';
 import mapJs from './adminMapJs.js';
@@ -42,20 +43,26 @@ export const ICON = {
   logout: ico('<path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/>')
 };
 
-// Pagina's die al gebouwd zijn. Volgende rondes voegen Bezorging, Klanten, Zakelijk en Analytics toe.
-// Zijbalk (laptop) en tabbalk (telefoon). Op telefoon passen vijf tabs: Zakelijk staat daar onder Meer.
+// Zijbalk (laptop) en tabbalk (telefoon). Op telefoon passen vijf tabs: Klanten en Analytics staan onder Meer.
 const NAV = [
   { key: 'home', href: '/admin', label: 'Home', icon: ICON.home },
-  { key: 'orders', href: '/admin/orders', label: 'Bestellingen', icon: ICON.orders, count: 'newOrders' },
-  { key: 'delivery', href: '/admin/delivery', label: 'Bezorging', icon: ICON.delivery },
-  { key: 'customers', href: '/admin/customers', label: 'Klanten', icon: ICON.people, count: 'newMessages' },
   { key: 'business', href: '/admin/business', label: 'Zakelijk', icon: ICON.business, count: 'newBusiness' },
+  { key: 'orders', href: '/admin/orders', label: 'Bestellingen', icon: ICON.orders, count: 'newOrders' },
+  { key: 'customers', href: '/admin/customers', label: 'Klanten', icon: ICON.people },
+  { key: 'delivery', href: '/admin/delivery', label: 'Bezorging', icon: ICON.delivery },
   { key: 'analytics', href: '/admin/analytics', label: 'Analytics', icon: ICON.chart }
 ];
 const TABS = [
-  ...NAV.slice(0, 4),
-  { key: 'more', href: '/admin/more', label: 'Meer', icon: ICON.more, count: 'newBusiness' }
+  ...['home', 'business', 'orders', 'delivery'].map((k) => NAV.find((n) => n.key === k)),
+  { key: 'more', href: '/admin/more', label: 'Meer', icon: ICON.more }
 ];
+
+// Zakelijk toont de factuurstand, de oude particuliere bestellingen de online betaling.
+export const moneyBadge = (o, today) => {
+  if (o.channel !== 'zakelijk') return payBadge(o);
+  const s = invoiceState(o, today);
+  return s ? `<span class="badge badge--inv-${s}">${esc(INVOICE_LABEL[s])}</span>` : '';
+};
 
 // Betaallabel naast de status. Bij een geannuleerde bestelling niet (daar is betalen niet meer van belang).
 export const payBadge = (o) => {
@@ -104,10 +111,10 @@ export function layout(title, body, { user, csrf, active = '', counts = {}, stat
   const html = `${head(title)}<body><a class="skip" href="#main">Naar de inhoud</a>
 <div class="app">
 <aside class="side" aria-label="Hoofdmenu">${logo}<nav class="nav">${NAV.map((n) => link(n)).join('')}</nav>
-<div class="side__foot"><span class="who">${esc(user)}</span><a href="/admin/setup-2fa" class="linklike">2FA-sleutel maken</a>${logout}</div></aside>
+<div class="side__foot"><span class="who">${esc(user)}</span><a href="/admin/particulier" class="linklike">Particuliere kant</a><a href="/admin/setup-2fa" class="linklike">2FA-sleutel maken</a>${logout}</div></aside>
 <header class="top">${logo}${logout}</header>
 <main id="main" class="main">${body}</main>
-<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['business', 'analytics'] : [])).join('')}</nav>
+<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics'] : [])).join('')}</nav>
 </div>${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}<script src="/admin/admin.js?v=${JS_V}" defer></script>${maps ? `<script src="/admin/map.js?v=${MAP_V}"></script><script async defer src="https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(maps.key)}&amp;callback=initBuytMap&amp;loading=async&amp;v=weekly"></script>` : ''}</body></html>`;
   return new Response(html, { status, headers: headers(qr ? ' https://cdnjs.cloudflare.com' : '', Boolean(maps)) });
 }

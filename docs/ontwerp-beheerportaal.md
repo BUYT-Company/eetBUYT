@@ -102,3 +102,25 @@ Berichten: Nieuw, Beantwoord.
 - Online betalen met Mollie (betaalstatus in het beheer).
 - Echte socials-cijfers via Meta (zakelijk Instagram-account gekoppeld aan een Facebook-pagina).
 - Koppeling met de bezorgdienst, waarschijnlijk Tring Tring, zodra die definitief is. Dan ook een verwerkersovereenkomst en een bijgewerkte privacyverklaring.
+
+## 11. Zakelijk inrichten (besluit eigenaar, 7 december 2026)
+Dit deel gaat voor op §3, §4 en §8 waar die over particulieren gaan. Verkoop start in de week van 14 december 2026.
+
+**Navigatie:** Home, Zakelijk, Bestellingen, Klanten, Bezorging, Analytics. Telefoon: Home, Zakelijk, Bestellingen, Bezorging, Meer.
+
+**Route:** formulier op de site -> aanvraag onder Zakelijk -> **Goedkeuren** maakt er een klant en een bestelling van -> factuur maken in het boekhoudpakket, nummer en datum in het beheer vastleggen -> bezorgen -> "betaald" aanvinken. Betaaltermijn 7 dagen; te laat staat op Home.
+
+- **Aanvragen:** bestelling, samenwerken, vraag of wachtlijst, met vaste velden in `business_requests`.
+- **Bestellingen:** staan in `orders` met `channel='zakelijk'` en gebruiken dezelfde statussen, tijdlijn, bezorglijst en deellink als voorheen. Proefdozen tellen apart. Na het factureren liggen aantal dozen en prijs vast.
+- **Klanten:** eigen CRM achter 2FA (niet in Notion: dan staan klantgegevens op een tweede plek met een tweede login). Per klant een eigen dozenprijs (anders de standaardprijs), notitie en volgende actie. Een contactpersoon en een bezorgadres per klant.
+- **Wekelijks:** vaste bestelling per klant; de dagelijkse cron maakt de bestellingen 7 dagen vooruit. Een losse week aanpassen blijft staan als het vaste aantal wijzigt.
+- **Mails:** geen automatische mails aan zakelijke klanten; wel de knop "Bevestig per e-mail" (eigen mailprogramma).
+- **Bewaren:** afgehandelde en afgewezen aanvragen 12 maanden, goedgekeurde 2 jaar; klanten zonder bestellingen 2 jaar na de laatste wijziging.
+- De prijs staat nergens op de publieke site.
+
+**Fasen**
+1. Live sinds 7 december 2026 (migratie `0013_zakelijk.sql` is uitgevoerd): formulieren, aanvragen, klanten, bestellingen, facturen, bezorglijst.
+2. Hierna, handmatig bij te houden: **voorraad** bij TringTring per batch (batchnummer, houdbaarheidsdatum, aantal volgens de factuur van de producent; circa 320 dozen per pallet maar wisselend; eerste levering een halve pallet van 160), uitgaand per bezorging, proefdozen apart.
+3. Zodra TringTring de documentatie geeft: automatische koppeling voor bezorging en voorraad.
+
+**Open:** boekhoudpakket (GoDutch of Moneybird).

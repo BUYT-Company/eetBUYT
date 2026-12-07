@@ -109,7 +109,7 @@ async function mapSection(env, r, allTime) {
   }
   let rows;
   try {
-    rows = await select(env, 'orders', 'select=order_number,city,street,postcode,created_at,lat,lng,geocoded_at&status=neq.geannuleerd&order=created_at.desc&limit=2000');
+    rows = await select(env, 'orders', 'select=order_number,city,street,postcode,created_at,lat,lng,geocoded_at&channel=eq.zakelijk&status=neq.geannuleerd&order=created_at.desc&limit=2000');
   } catch (_) {
     return card('<p class="muted">De kaart werkt pas nadat de database is bijgewerkt (migratie 0009).</p>');
   }
@@ -149,7 +149,7 @@ async function salesSection(env, r, period, allTime, mapPromise) {
   try {
     // Een dag extra terug in UTC, zodat de zomer- en wintertijd geen bestelling aan de rand missen; per dag wordt daarna op Amsterdamse tijd gegroepeerd.
     const from = new Date(new Date(`${r.previous.start}T00:00:00Z`).getTime() - 86400000).toISOString();
-    orders = await select(env, 'orders', `select=created_at,status,city,total_estimate_cents,total_final_cents&created_at=gte.${from}&status=neq.geannuleerd&order=created_at.asc&limit=5000`);
+    orders = await select(env, 'orders', `select=created_at,status,city,total_estimate_cents,total_final_cents&channel=eq.zakelijk&created_at=gte.${from}&status=neq.geannuleerd&order=created_at.asc&limit=5000`);
   } catch (_) {
     return '<h2 class="section-h">Verkoop</h2><p class="card card__pad error" role="alert">Kon de bestellingen niet ophalen. Probeer het later opnieuw.</p>';
   }
@@ -157,7 +157,7 @@ async function salesSection(env, r, period, allTime, mapPromise) {
   let cityOrders = orders.filter((o) => { const d = amsterdamToday(new Date(o.created_at)); return d >= r.current.start && d <= r.current.end; });
   if (allTime) {
     try {
-      cityOrders = await select(env, 'orders', 'select=city,status,total_estimate_cents,total_final_cents&status=neq.geannuleerd&limit=5000');
+      cityOrders = await select(env, 'orders', 'select=city,status,total_estimate_cents,total_final_cents&channel=eq.zakelijk&status=neq.geannuleerd&limit=5000');
     } catch (_) { /* dan blijft het bij deze periode */ }
   }
   const g = groupOrdersDaily(orders, r.current, r.previous);

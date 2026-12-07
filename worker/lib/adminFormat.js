@@ -12,15 +12,15 @@ export const fmtDay = (iso) =>
   new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ }).format(new Date(iso));
 
 export const fmtDelivery = (date, window) => {
-  if (!date || !window) return '–';
+  if (!date) return '–';
   const label = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${date}T12:00:00`));
-  return `${label}, ${window.replace('-', '–')} uur`;
+  return window ? `${label}, ${window.replace('-', '–')} uur` : label;
 };
 
 export const fmtDeliveryShort = (date, window) => {
-  if (!date || !window) return '–';
+  if (!date) return '–';
   const label = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${date}T12:00:00`));
-  return `${label}, ${window.replace('-', '–')}`;
+  return window ? `${label}, ${window.replace('-', '–')}` : label;
 };
 
 // Totaal van een bestelling zoals in de lijst: definitief als dat er is, anders de schatting ("ca.").
@@ -56,6 +56,9 @@ export function paymentState(o) {
   if (s === 'failed' || s === 'canceled' || s === 'expired') return 'mislukt';
   return 'geen';
 }
+
+// De zakelijke kant is de standaard; de oude particuliere kant blijft bereikbaar met ?kanaal=particulier.
+export const channelOf = (url) => (url.searchParams.get('kanaal') === 'particulier' ? 'particulier' : 'zakelijk');
 
 export const TABS =['nieuw', 'klaargemaakt', 'onderweg', 'bezorgd', 'alle'];
 export const tabOr = (t) => (TABS.includes(t) ? t : 'nieuw');

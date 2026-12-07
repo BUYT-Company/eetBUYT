@@ -132,12 +132,6 @@
     else show();
   };
 
-  /* Toevoegen aan mandje: knoppen met data-add dragen het product-id (geen persoonsgegevens). */
-  document.addEventListener('click', (e) => {
-    const add = e.target.closest('[data-add]');
-    if (add) window.buytTrack('add_to_cart', { items: [{ item_id: add.dataset.add }] });
-  });
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

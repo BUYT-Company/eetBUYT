@@ -10,6 +10,8 @@ De database voor bestellingen en zakelijke aanvragen. Alleen de Worker (`worker/
 2. Open in het dashboard **SQL Editor**, plak de inhoud van `migrations/0001_init.sql` en voer die uit. Doe dit één keer; een tweede keer geeft "already exists".
 3. Zet 2FA aan op je Supabase-account.
 
+Voer daarna de overige bestanden in `migrations/` op nummervolgorde uit. `0013_zakelijk.sql` (zakelijk beheer) moet erin staan vóór de bijbehorende Worker wordt uitgerold.
+
 ## Sleutels als geheimen zetten
 
 Zet ze nooit in bestanden, commits of chats.

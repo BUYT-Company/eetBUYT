@@ -1,17 +1,12 @@
 // Invoercontrole en prijsberekening. Prijzen komen altijd uit data/products.json, nooit uit de browser.
 import baseCatalog from '../../public/data/products.json';
+import { EMAIL, clean } from './input.js';
 import { isValidSlot } from './delivery.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const POSTCODE = /^[1-9][0-9]{3}\s?[A-Za-z]{2}$/;
-// Stuurtekens (behalve tab en regeleinde) worden verwijderd.
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
-
-const clean = (value, max) => (typeof value === 'string' ? value.replace(CONTROL, '').trim() : '').slice(0, max);
 const fail = () => ({ ok: false });
 
-export const isValidEmail = (value) => typeof value === 'string' && value.length <= 200 && EMAIL.test(value);
 import { formatEuro } from './money.js';
 export { formatEuro };
 const priceLabel = (p) => (!Number.isInteger(p.priceCents) ? 'Prijs op gewicht' : (p.priceApprox ? 'ca. ' : '') + formatEuro(p.priceCents));
@@ -87,20 +82,4 @@ export function validateOrder(data, catalog = baseCatalog) {
       lines
     }
   };
-}
-
-export function validateRequest(data) {
-  if (!data || typeof data !== 'object') return fail();
-  const value = {
-    name: clean(data.naam ?? data.name, 120),
-    email: clean(data.email, 200),
-    type: clean(data.type, 20),
-    message: clean(data.bericht ?? data.message, 3000)
-  };
-  if (!value.name || !EMAIL.test(value.email)) return fail();
-  if (value.type !== 'particulier' && value.type !== 'zakelijk') return fail();
-  // De database heeft geen bedrijfskolom: de bedrijfsnaam gaat bovenaan het bericht mee.
-  const company = clean(data.bedrijf, 120);
-  if (company) value.message = `Bedrijf: ${company}\n\n${value.message}`.trim();
-  return { ok: true, value };
 }

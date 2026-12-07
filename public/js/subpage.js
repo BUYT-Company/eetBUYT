@@ -1,4 +1,4 @@
-/* Menu en headerschaduw voor de pagina's naast de homepage (afrekenen, bedankt). */
+/* Menu en headerschaduw voor de pagina's naast de homepage (juridische pagina's en de bedankpagina). */
 (() => {
   const header = document.querySelector('.site-header');
   const burger = document.querySelector('.burger');

@@ -21,13 +21,11 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=9">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261130h">
+  <link rel="stylesheet" href="css/style.css?v=20270123">
   <script>document.documentElement.classList.add('js')</script>
-  <script src="js/shop-gate.js?v=20261023g"></script>
-  <script src="js/consent.js?v=2" defer></script>
-  <script src="js/cart.js" defer></script>
+  <script src="js/consent.js?v=3" defer></script>
   <script src="js/brand.js?v=2" defer></script>
-  <script src="js/fade.js" defer></script>
+  <script src="js/fade.js?v=2" defer></script>
   <script src="js/subpage.js" defer></script>
   <script src="js/header-hide.js" defer></script>
 </head>
@@ -41,17 +39,13 @@
         <span class="brand__name">BUYT</span>
       </a>
       <nav id="nav" class="nav" aria-label="Hoofdmenu">
-        <a class="only-open" href="index.html#producten">Producten</a>
-        <a href="index.html#zakelijk">Zakelijk</a>
+        <a href="bitterbal.html">Ons product</a>
         <a href="verhaal.html">Ons verhaal</a>
         <a href="index.html#vragen">Contact</a>
-        <a class="btn btn--primary btn--sm nav__cta only-open" href="index.html#producten"><span class="btn__label">Bestel nu</span></a>
+        <a href="index.html#faq">FAQ</a>
+        <a class="btn btn--primary btn--sm nav__cta" href="index.html#bestelformulier"><span class="btn__label">Doos bestellen</span></a>
       </nav>
       <div class="header__tools">
-        <a class="cart-btn only-open" href="afrekenen.html" aria-label="Winkelmandje, leeg">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
-          <span class="cart-btn__count" data-cart-count hidden>0</span>
-        </a>
         <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu openen">
           <span></span><span></span><span></span>
         </button>
@@ -63,7 +57,7 @@
     <div class="wrap legal__inner">
       <a class="back-link" href="index.html">&larr; Terug naar de homepage</a>
       <h1>Algemene voorwaarden</h1>
-      <p class="legal__meta">Versie 19 oktober 2026 &middot; <a href="assets/legal/algemene-voorwaarden-buyt-19102026.pdf" download>Download als PDF</a></p>
+      <p class="legal__meta">Versie 24 november 2026 &middot; <a href="assets/legal/algemene-voorwaarden-buyt-24112026.pdf" download>Download als PDF</a></p>
       <p>Hieronder staan de algemene voorwaarden van eetBUYT VOF, handelend onder de naam BUYT. De pagina&rsquo;s <a href="levering-verzending.html">Levering &amp; verzending</a> en <a href="retourbeleid.html">Retourbeleid</a> vatten een deel hiervan samen. Bij verschil gelden deze voorwaarden.</p>
       <nav class="legal__toc" aria-label="Inhoud"><ol>
         <li><a href="#artikel-1">1. Identiteit van de ondernemer</a></li>
@@ -88,7 +82,7 @@
         <li>Naam: eetBUYT VOF, handelend onder de naam BUYT</li>
         <li>Vestigingsadres: Vondelstraat 130, 1054 GS Amsterdam</li>
         <li>KvK-nummer: 42196561</li>
-        <li>Btw-identificatienummer: volgt binnenkort</li>
+        <li>Btw-identificatienummer: NL870134735B01</li>
         <li>E-mail: <a href="mailto:info@eetbuyt.nl">info@eetbuyt.nl</a></li>
         <li>Website: <a href="https://www.eetbuyt.nl">www.eetbuyt.nl</a></li>
       </ul>
@@ -98,7 +92,7 @@
         <li value="2">Afnemer: iedere natuurlijke persoon of rechtspersoon die een overeenkomst met BUYT sluit of wil sluiten.</li>
         <li value="3">Consument: een afnemer die handelt voor doeleinden buiten zijn bedrijf of beroep.</li>
         <li value="4">Zakelijke afnemer: een afnemer die handelt in de uitoefening van een bedrijf of beroep, zoals horeca of retail.</li>
-        <li value="5">Producten: het bevroren wildvlees dat BUYT aanbiedt.</li>
+        <li value="5">Producten: de diepvriesproducten op basis van wild ganzenvlees die BUYT aanbiedt, zoals bitterballen en kroketten, en eventueel het wildvlees zelf.</li>
         <li value="6">Overeenkomst op afstand: een overeenkomst die via de website, e-mail of telefoon tot stand komt zonder dat partijen elkaar fysiek ontmoeten.</li>
         <li value="7">Dag: kalenderdag.</li>
       </ol>
@@ -106,17 +100,17 @@
       <ol class="legal__list">
         <li value="1">Deze voorwaarden gelden voor elk aanbod van BUYT en voor elke overeenkomst tussen BUYT en een afnemer, gesloten via de website eetbuyt.nl of rechtstreeks met horeca en retail.</li>
         <li value="2">Voordat de overeenkomst op afstand wordt gesloten, stelt BUYT de tekst van deze voorwaarden beschikbaar op de website, op een manier waarop de afnemer ze kan opslaan.</li>
-        <li value="3">Artikel 13 geldt alleen voor zakelijke afnemers. Bepalingen die alleen voor consumenten gelden, staan als zodanig aangegeven.</li>
+        <li value="3">Artikel 13 geldt alleen voor zakelijke afnemers. Bepalingen die alleen voor consumenten gelden, staan als zodanig aangegeven. BUYT richt zich op dit moment op zakelijke afnemers; de bepalingen voor consumenten gelden alleen als en voor zover BUYT aan consumenten verkoopt.</li>
         <li value="4">Algemene (inkoop)voorwaarden van een zakelijke afnemer gelden niet, tenzij BUYT ze schriftelijk heeft aanvaard.</li>
         <li value="5">Is een bepaling van deze voorwaarden nietig of wordt ze vernietigd, dan blijven de overige bepalingen gelden. Partijen vervangen de bepaling dan door een bepaling die het doel ervan zo dicht mogelijk benadert.</li>
       </ol>
       <h2 id="artikel-4">Artikel 4 &ndash; Het aanbod</h2>
       <ol class="legal__list">
-        <li value="1">Het aanbod is vrijblijvend en geldt zolang de voorraad strekt. Wildvlees is afhankelijk van seizoen en aanvoer, zie ook <a href="#artikel-12">artikel 12</a>.</li>
+        <li value="1">Het aanbod is vrijblijvend en geldt zolang de voorraad strekt. De productie hangt af van de seizoensgebonden aanvoer van wild ganzenvlees, zie ook <a href="#artikel-12">artikel 12</a>.</li>
         <li value="2">BUYT beschrijft de producten zo nauwkeurig mogelijk. Kennelijke vergissingen of fouten in het aanbod, zoals een duidelijk verkeerde prijs, binden BUYT niet.</li>
-        <li value="3">Wild is een natuurproduct. Kleur, vetgehalte, vorm en grootte kunnen per stuk verschillen van de foto&#x27;s of beschrijving. Dat is geen gebrek.</li>
-        <li value="4">Producten hebben een vaste prijs per verpakking. Het vermelde gewicht is een richtgewicht; het werkelijke gewicht kan daar ten hoogste 10% van afwijken, zonder verrekening. Bij een grotere afwijking naar beneden heeft de afnemer recht op een evenredige terugbetaling.</li>
-        <li value="5">Bij elk product staat in ieder geval: de prijs inclusief btw, eventuele bezorgkosten, de bewaar- en houdbaarheidsinformatie en dat het herroepingsrecht niet geldt.</li>
+        <li value="3">De producten zijn gemaakt met wild ganzenvlees, een natuurproduct. Smaak, kleur en structuur kunnen per productiebatch iets verschillen. Dat is geen gebrek.</li>
+        <li value="4">Producten worden verkocht per verpakkingseenheid met een vast aantal stuks: doos van 54 bitterballen van ca. 30 gram. Het gewicht per stuk is een richtgewicht; kleine afwijkingen binnen normale productietoleranties zijn geen gebrek.</li>
+        <li value="5">Bij elk product vermeldt BUYT in ieder geval de prijs (voor zakelijke afnemers exclusief btw), de ingrediënten en allergenen, de bewaar- en bereidingsinstructies en de houdbaarheid. Bij verkoop aan consumenten vermeldt BUYT ook de bezorgkosten en dat het herroepingsrecht niet geldt.</li>
       </ol>
       <h2 id="artikel-5">Artikel 5 &ndash; Totstandkoming van de overeenkomst</h2>
       <ol class="legal__list">
@@ -145,16 +139,16 @@
       </ol>
       <h2 id="artikel-8">Artikel 8 &ndash; Herroepingsrecht</h2>
       <ol class="legal__list">
-        <li value="1">Voor het vlees van BUYT geldt geen herroepingsrecht. Het is een levensmiddel dat alleen veilig blijft zolang de vriesketen ononderbroken is. Na levering kan BUYT niet controleren hoe en hoe snel het product opnieuw is ingevroren en hoe het is bewaard, en terugzenden in diepgevroren staat is niet mogelijk. Het product heeft daardoor na levering een beperkte houdbaarheid en is om redenen van gezondheidsbescherming en hygiëne niet geschikt om te worden teruggezonden (art. 6:230p sub f onder 2° en 3° BW).</li>
+        <li value="1">Voor de producten van BUYT geldt geen herroepingsrecht. Het is een levensmiddel dat alleen veilig blijft zolang de vriesketen ononderbroken is. Na levering kan BUYT niet controleren hoe en hoe snel het product opnieuw is ingevroren en hoe het is bewaard, en terugzenden in diepgevroren staat is niet mogelijk. Het product heeft daardoor na levering een beperkte houdbaarheid en is om redenen van gezondheidsbescherming en hygiëne niet geschikt om te worden teruggezonden (art. 6:230p sub f onder 2° en 3° BW).</li>
         <li value="2">BUYT vermeldt bij elk product en vóór het afronden van de bestelling duidelijk dat het herroepingsrecht niet geldt.</li>
         <li value="3">De wettelijke rechten van de consument bij een gebrekkig product (<a href="#artikel-10">artikel 10</a>) blijven onverminderd gelden.</li>
       </ol>
       <h2 id="artikel-9">Artikel 9 &ndash; Productinformatie en voedselveiligheid</h2>
       <ol class="legal__list">
-        <li value="1">BUYT koopt het vlees in bij een wildbewerkingsinrichting en levert het met de wettelijk verplichte etikettering, waaronder houdbaarheidsdatum, bewaarinstructies en allergeneninformatie.</li>
-        <li value="2">Wild ganzenvlees kan hagel of resten daarvan bevatten. BUYT en de leverancier verwijderen die zo goed mogelijk, maar kunnen niet garanderen dat het vlees volledig vrij is van hagel. Eet met aandacht.</li>
-        <li value="3">De afnemer bewaart de producten bevroren op −18 °C of kouder. Ontdooi het vlees in de koelkast; daarna is het beperkt houdbaar. Ontdooid vlees niet opnieuw invriezen.</li>
-        <li value="4">Wild moet goed worden verhit, tenzij de verpakking of BUYT uitdrukkelijk aangeeft dat het product geschikt is voor rosé of rauwe bereiding.</li>
+        <li value="1">BUYT laat haar producten maken door een erkende producent, met wild ganzenvlees van een erkende wildbewerkingsinrichting. BUYT levert de producten met de wettelijk verplichte etikettering, waaronder ingrediënten, allergenen, houdbaarheidsdatum en bewaar- en bereidingsinstructies.</li>
+        <li value="2">De producten zijn gemaakt van wild ganzenvlees en kunnen daardoor resten van hagel bevatten. BUYT en de producent werken volgens de HACCP-methode om dit risico zo veel mogelijk te beperken, en verwijderen hagel zo goed mogelijk. Toch kan een product ondanks deze inspanningen nog een hagelkorrel bevatten. Let daar bij het eten op. Een zakelijke afnemer die de producten aan zijn gasten serveert, wijst zijn gasten op dit risico, bijvoorbeeld op de menukaart.</li>
+        <li value="3">De afnemer bewaart de producten bevroren op −18 °C of kouder. Ontdooide producten niet opnieuw invriezen.</li>
+        <li value="4">De afnemer bereidt de producten volgens de instructies op de verpakking, zodat ze door en door verhit zijn.</li>
         <li value="5">Recepten en bereidingstips op de website of in pakketten zijn suggesties. De afnemer blijft verantwoordelijk voor een veilige bereiding.</li>
       </ol>
       <h2 id="artikel-10">Artikel 10 &ndash; Conformiteit en klachten</h2>
@@ -174,7 +168,7 @@
       </ol>
       <h2 id="artikel-12">Artikel 12 &ndash; Overmacht en seizoensgebonden aanvoer</h2>
       <ol class="legal__list">
-        <li value="1">BUYT is niet gehouden tot nakoming als dat door overmacht niet mogelijk is. Onder overmacht valt ook: het uitblijven van aanvoer door overheidsmaatregelen of wijzigingen in de regels voor faunabeheer en afschot, vogelgriep of andere dierziekten, extreme weersomstandigheden en het uitvallen van koeltransport of leveranciers.</li>
+        <li value="1">BUYT is niet gehouden tot nakoming als dat door overmacht niet mogelijk is. Onder overmacht valt ook: het uitblijven van aanvoer door overheidsmaatregelen of wijzigingen in de regels voor faunabeheer en afschot, vogelgriep of andere dierziekten, extreme weersomstandigheden, het uitvallen van koeltransport of leveranciers, en storingen of capaciteitsproblemen bij de producent.</li>
         <li value="2">BUYT meldt overmacht zo snel mogelijk. Duurt de overmacht langer dan 14 dagen, dan mogen beide partijen de overeenkomst kosteloos ontbinden. Een al betaald bedrag wordt binnen 14 dagen terugbetaald.</li>
         <li value="3">Bij overmacht mag BUYT in overleg met de afnemer een gelijkwaardig vervangend product aanbieden. De consument is niet verplicht dat te accepteren.</li>
       </ol>
@@ -182,11 +176,17 @@
       <ol class="legal__list">
         <li value="1">Dit artikel geldt alleen voor zakelijke afnemers en gaat voor op de rest van deze voorwaarden. Het herroepingsrecht (<a href="#artikel-8">artikel 8</a>) geldt niet voor zakelijke afnemers.</li>
         <li value="2">Prijzen voor zakelijke afnemers zijn exclusief btw, tenzij anders vermeld. Er geldt geen minimale afname.</li>
-        <li value="3">BUYT factureert per levering. De betaaltermijn is 14 dagen na factuurdatum. Bij te late betaling is de wettelijke handelsrente verschuldigd en mag BUYT verdere leveringen opschorten tot alles is betaald.</li>
-        <li value="4">Geleverde producten blijven eigendom van BUYT tot alles is betaald.</li>
-        <li value="5">De zakelijke afnemer meldt zichtbare gebreken direct bij levering en vermeldt ze op de afleverbon. Andere gebreken meldt hij binnen 24 uur nadat hij ze heeft ontdekt of redelijkerwijs had moeten ontdekken. Daarna vervalt elk recht op reclame.</li>
-        <li value="6">Annuleren of wijzigen van een zakelijke bestelling kan kosteloos tot 12:00 uur op de werkdag vóór het afgesproken levermoment. Daarna mag BUYT de kosten van de al ingeplande bezorging in rekening brengen. Voor producten die speciaal voor de afnemer zijn gesneden, geportioneerd of verpakt, mag BUYT na die termijn de volledige orderwaarde in rekening brengen.</li>
-        <li value="7">De zakelijke afnemer is na levering zelf verantwoordelijk voor de vriesketen, hygiëne en voedselveiligheid in zijn bedrijf.</li>
+        <li value="3">BUYT factureert per levering. De betaaltermijn is 7 dagen na factuurdatum.</li>
+        <li value="4">Voor bestellingen boven 200 euro exclusief btw mag BUYT een aanbetaling van 50% verlangen. De afnemer betaalt de aanbetaling voordat BUYT de bestelling bij haar leverancier plaatst. Het restant betaalt hij volgens lid 3.</li>
+        <li value="5">BUYT mag een kredietlimiet per afnemer hanteren. Bij een eerste bestelling, of als BUYT gegronde twijfel heeft over de betaalcapaciteit van de afnemer, mag BUYT vooruitbetaling of zekerheid verlangen.</li>
+        <li value="6">Betaalt de afnemer niet op tijd, dan is hij zonder ingebrekestelling in verzuim. Hij is dan de wettelijke handelsrente verschuldigd en buitengerechtelijke incassokosten van ten minste €40 (art. 6:96 lid 4 BW). Zolang een factuur na de vervaldatum openstaat, mag BUYT nieuwe leveringen opschorten.</li>
+        <li value="7">De afnemer mag zijn betaling niet opschorten of verrekenen met een tegenvordering, ook niet als hij een klacht heeft ingediend. Een terechte klacht wordt afgehandeld volgens <a href="#artikel-10">artikel 10</a>.</li>
+        <li value="8">Geleverde producten blijven eigendom van BUYT tot alles is betaald.</li>
+        <li value="9">BUYT levert diepvriesproducten op −15 °C of kouder. De pakbon of factuur vermeldt per product het batch- of lotnummer.</li>
+        <li value="10">De afnemer controleert de producten bij aflevering. Zijn ze zichtbaar ontdooid of is de temperatuur hoger dan −15 °C, dan weigert hij de zending aan de deur en noteert hij dit op de pakbon. Klachten over temperatuur of zichtbare schade die niet bij aflevering zijn gemeld, worden daarna niet meer aanvaard.</li>
+        <li value="11">Andere gebreken meldt de afnemer binnen 24 uur nadat hij ze heeft ontdekt of redelijkerwijs had moeten ontdekken. Daarna vervalt elk recht op reclame.</li>
+        <li value="12">Annuleren of wijzigen van een zakelijke bestelling kan kosteloos tot 12:00 uur op de werkdag vóór het afgesproken levermoment. Daarna mag BUYT de kosten van de al ingeplande bezorging in rekening brengen. Voor producten die speciaal voor de afnemer zijn gesneden, geportioneerd of verpakt, mag BUYT na die termijn de volledige orderwaarde in rekening brengen.</li>
+        <li value="13">De zakelijke afnemer is na aflevering zelf verantwoordelijk voor de vriesketen, hygiëne en voedselveiligheid in zijn bedrijf.</li>
       </ol>
       <h2 id="artikel-14">Artikel 14 &ndash; Privacy</h2>
       <p>BUYT verwerkt persoonsgegevens volgens de privacyverklaring op <a href="privacy.html">https://eetbuyt.nl/privacy</a></p>
@@ -212,7 +212,7 @@
           <p class="footer__brand"><a class="footer__brandlogo" href="index.html" aria-label="BUYT, naar de homepage" tabindex="-1"><img src="assets/logo-still-cream.svg" alt="" width="86" height="81" loading="lazy" decoding="async"></a><span>BUYT</span></p>
           <p><a href="mailto:info@eetbuyt.nl">info@eetbuyt.nl</a></p>
           <p class="footer__tel"><a class="footer__wa" href="https://wa.me/31625010639" target="_blank" rel="noopener" aria-label="App BUYT via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.1 19.9l1.1-3.9A8.4 8.4 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 7.9c-.3 0-.7.1-1 .5-.3.4-.8 1-.6 2.1.3 1.4 1.7 3.4 3.6 4.5 1.5.9 2.6 1 3.3.6.5-.3.8-.8.8-1.2 0-.2-.1-.4-.3-.5l-1.5-.7c-.3-.1-.5 0-.7.2l-.5.6c-.9-.3-2.1-1.4-2.5-2.3l.5-.6c.2-.2.2-.4.1-.7l-.6-1.5c-.1-.3-.3-.4-.6-.4z" fill="currentColor"/></svg></a><a href="tel:+31625010639" aria-label="Bel BUYT: +31 6 25 01 06 39"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3.6 6.1 3.5c-1.4 0-2.6 1.2-2.5 2.6.4 7.6 6.7 13.9 14.3 14.3 1.4.1 2.6-1.1 2.6-2.5v-2.1c0-.8-.6-1.5-1.4-1.6l-3-.4c-.6-.1-1.2.2-1.5.7l-.8 1.3a11.5 11.5 0 0 1-5.1-5.1l1.3-.8c.5-.3.8-.9.7-1.5l-.4-3c-.1-.8-.8-1.4-1.6-1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>+31 6 25 01 06 39</span></a></p>
-          <p class="footer__legal">KvK 42196561</p>
+          <p class="footer__legal">BUYT, handelsnaam van eetBUYT VOF<br>Vondelstraat 130, 1054 GS Amsterdam<br>KvK 42196561 &middot; btw NL870134735B01</p>
         </div>
         <ul class="footer__social" aria-label="BUYT op social media">
           <li><a href="https://www.instagram.com/eetbuyt/" target="_blank" rel="noopener" aria-label="BUYT op Instagram" data-social="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.1" cy="6.9" r="1.2" fill="currentColor"/></svg></a></li>
@@ -221,14 +221,6 @@
           <li><a href="https://www.tiktok.com/@eetbuyt" target="_blank" rel="noopener" aria-label="BUYT op TikTok" data-social="tiktok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 6.7a4.6 4.6 0 0 1-2.8-1.6 4.6 4.6 0 0 1-1.1-2.6h-3.2v12.4a2.7 2.7 0 1 1-1.9-2.6V7.1a6 6 0 1 0 5.1 5.9V9a7.8 7.8 0 0 0 3.9 1.2z" fill="currentColor"/></svg></a></li>
         </ul>
       </div>
-      <nav class="footer__col" aria-label="Shop">
-        <p class="footer__head">Shop</p>
-        <ul>
-          <li class="only-open"><a href="index.html#producten">Producten</a></li>
-          <li class="only-open"><a href="afrekenen.html">Winkelmandje</a></li>
-          <li><a href="index.html#faq">Veelgestelde vragen</a></li>
-        </ul>
-      </nav>
       <nav class="footer__col" aria-label="Over ons">
         <p class="footer__head">Over ons</p>
         <ul>
@@ -241,14 +233,15 @@
       <nav class="footer__col" aria-label="Zakelijk">
         <p class="footer__head">Zakelijk</p>
         <ul>
-          <li><a href="zakelijk-bestellen.html#afnemen">Afnemen</a></li>
-          <li><a href="zakelijk-bestellen.html#samenwerken">Samenwerken</a></li>
+          <li><a href="index.html#bestelformulier">Doos bestellen</a></li>
+          <li><a href="index.html#faq">Veelgestelde vragen</a></li>
+          <li><a href="verhaal.html#samenwerken">Jager of terreinbeheerder? Neem contact op</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer__scene" aria-hidden="true"><img src="assets/polder-footer.svg?v=7" alt="" width="1600" height="440" loading="lazy" decoding="async"></div>
     <div class="wrap footer__bottom">
-      <p>&copy; 2026 BUYT. Daar word je wild van. All rights reserved.</p>
+      <p>&copy; 2026 BUYT. Daar word je wild van. Alle rechten voorbehouden.</p>
     </div>
   </footer>
 </body>

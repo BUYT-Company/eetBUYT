@@ -150,6 +150,7 @@ textarea { min-height: 88px; resize: vertical; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr:hover td { background: var(--wash); }
 .table a.row-link { font-weight: 600; text-decoration: none; }
+.table a.row-link[href^="/admin/orders/"] { white-space: nowrap; }
 .table .num { text-align: right; }
 .cell-sub { display: block; color: var(--muted); font-size: .8125rem; }
 .row-actions { display: flex; justify-content: flex-end; }
@@ -355,6 +356,25 @@ details.more .more__body { padding: 4px 16px 16px; display: grid; gap: 12px; }
 .qr { width: 200px; height: 200px; margin: 6px 0 18px; }
 .key { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: .06em; word-break: break-all; background: var(--wash); padding: 10px 12px; border-radius: 10px; display: block; }
 pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; font-size: .8125rem; overflow-x: auto; margin: 8px 0 0; }
+
+/* Zakelijk: formulieren in kolommen en de factuurstand */
+.form-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); align-items: start; }
+.form-grid--3 { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
+.stack > h2, .stack > .field + h2 { margin: 8px 0 -4px; }
+.stack--top { margin-top: 14px; }
+.card--apart { margin-top: 28px; }
+.card + .card--apart { margin-top: 28px; }
+.actions--top { margin-top: 18px; }
+.dl--gap { margin-bottom: 14px; }
+.hint--gap { margin: 0 0 14px; }
+.stops--solo { padding-top: 4px; }
+.req__head strong { color: var(--green); font-weight: 600; }
+.badge--inv-te_factureren::before { background: var(--coral); }
+.badge--inv-open::before { background: var(--lime); box-shadow: 0 0 0 1px #A9BC10; }
+.badge--inv-te_laat { border-color: var(--coral); }
+.badge--inv-te_laat::before { background: var(--danger); }
+.badge--inv-betaald::before { background: var(--green); }
+.badge--inv-nvt { color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .side, .top, .tabbar { display: none; } .main { margin: 0; padding: 0; } }

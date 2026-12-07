@@ -145,14 +145,15 @@
     const target = document.getElementById(decodeURIComponent(hash.slice(1)));
     if (!target) return;
     e.preventDefault();
-    /* Op mobiel staat het verhaal op een eigen pagina: een anker naar een verborgen blok opent die pagina. */
-    if (!target.getClientRects().length && $('.story-teaser')) { location.href = `verhaal.html${hash}`; return; }
     glideTo(target, hash);
   });
-  if (location.hash.length > 1 && $('.story-teaser')) {
-    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t && !t.getClientRects().length) location.replace(`verhaal.html${location.hash}`);
-  }
+  /* Een link naar een uitklapblok (bijvoorbeeld #samenwerken) klapt het meteen open */
+  const openFromHash = () => {
+    const t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t && t.tagName === 'DETAILS') { t.open = true; t.scrollIntoView(); }
+  };
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
 
   /* Intro: logo, dan een groene golf. Eén keer per sessie, overslaan met een klik of toets. */
   const ready = () => {
@@ -285,99 +286,6 @@
     update();
   });
 
-  /* Producten: pijlen en slepen met de muis */
-  const scroller = $('.carousel');
-  if (scroller) {
-    const prev = $('[data-dir="-1"]');
-    const next = $('[data-dir="1"]');
-    const track = $('.track', scroller);
-    const first = $('.card', scroller);
-    const stepSize = () => first.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 24);
-    const updateArrows = () => {
-      prev.disabled = scroller.scrollLeft < 4;
-      next.disabled = scroller.scrollLeft > scroller.scrollWidth - scroller.clientWidth - 4;
-    };
-    [prev, next].forEach((btn) => btn.addEventListener('click', () => {
-      scroller.scrollBy({ left: Number(btn.dataset.dir) * stepSize(), behavior: reduceMotion ? 'auto' : 'smooth' });
-    }));
-    scroller.addEventListener('scroll', updateArrows, { passive: true });
-    window.addEventListener('resize', updateArrows);
-    updateArrows();
-    if (window.matchMedia('(min-width: 900px)').matches && scroller.scrollLeft < 4) scroller.scrollLeft = stepSize();
-
-    if (finePointer) {
-      let down = false, startX = 0, startLeft = 0, moved = 0;
-      scroller.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        down = true; startX = e.clientX; startLeft = scroller.scrollLeft; moved = 0;
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (!down) return;
-        const dx = e.clientX - startX;
-        moved = Math.max(moved, Math.abs(dx));
-        if (moved > 5) scroller.classList.add('is-drag');
-        scroller.scrollLeft = startLeft - dx;
-      });
-      window.addEventListener('pointerup', () => { down = false; scroller.classList.remove('is-drag'); });
-      scroller.addEventListener('click', (e) => {
-        if (moved > 5) { e.preventDefault(); e.stopPropagation(); moved = 0; }
-      }, true);
-    }
-  }
-
-  /* Vergelijken: onbenut of bord */
-  const ba = $('[data-ba]');
-  if (ba) {
-    const range = $('.ba__range', ba);
-    let touched = false;
-    const setPos = (v) => {
-      v = clamp(v, 0, 100);
-      ba.style.setProperty('--pos', `${v}%`);
-      range.value = String(Math.round(v));
-      range.setAttribute('aria-valuetext', v < 35 ? 'vooral onbenut' : v > 65 ? 'vooral het bord' : 'half onbenut, half bord');
-    };
-    let dragging = false;
-    const fromEvent = (e) => {
-      const r = ba.getBoundingClientRect();
-      setPos(((e.clientX - r.left) / r.width) * 100);
-    };
-    ba.addEventListener('pointerdown', (e) => {
-      touched = true; dragging = true;
-      ba.setPointerCapture(e.pointerId);
-      ba.classList.add('is-drag');
-      fromEvent(e);
-    });
-    ba.addEventListener('pointermove', (e) => { if (dragging) fromEvent(e); });
-    const stop = () => { dragging = false; ba.classList.remove('is-drag'); };
-    ba.addEventListener('pointerup', stop);
-    ba.addEventListener('pointercancel', stop);
-    range.addEventListener('input', () => { touched = true; setPos(Number(range.value)); });
-
-    if ('IntersectionObserver' in window && !reduceMotion) {
-      const nudge = new IntersectionObserver((entries) => {
-        if (!entries[0].isIntersecting) return;
-        nudge.disconnect();
-        const stops = [[50, 30, 600], [30, 68, 800], [68, 50, 600]];
-        let idx = 0;
-        const run = () => {
-          if (touched || idx >= stops.length) return;
-          const [a, b, dur] = stops[idx++];
-          const t0 = performance.now();
-          const tick = (now) => {
-            if (touched) return;
-            const p = Math.min((now - t0) / dur, 1);
-            const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            setPos(a + (b - a) * e);
-            if (p < 1) requestAnimationFrame(tick); else run();
-          };
-          requestAnimationFrame(tick);
-        };
-        setTimeout(run, 500);
-      }, { threshold: 0.6 });
-      nudge.observe(ba);
-    }
-  }
-
   /* Cursor-gans in het videoblok */
   const stage = $('[data-goose-stage]');
   const goose = stage && $('.cursor-goose', stage);
@@ -430,104 +338,154 @@
     });
   }
 
-  /* Kies je route: vul het formulier alvast voor */
-  $$('.route').forEach((card) => {
-    card.addEventListener('click', () => {
-      const radio = $(`input[name="type"][value="${card.dataset.type}"]`);
-      if (radio) radio.checked = true;
-    });
-  });
-
-  const form = $('form[name="bestellen"]');
-  if (form) {
+  /* Alle formulieren: versturen zonder de pagina te verlaten. De velden zelf controleert de Worker. */
+  const wireForm = (form, onSuccess) => {
     const ok = $('.form__msg--ok', form);
     const err = $('.form__msg--err', form);
+    const button = $('button[type="submit"]', form);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (button.classList.contains('is-done')) return;
       ok.hidden = true;
       err.hidden = true;
+      button.disabled = true;
       try {
         const data = Object.fromEntries(new FormData(form));
-        /* De database heeft geen telefoonkolom: een nummer bij een zakelijke aanvraag gaat bovenaan het bericht mee. */
-        const tel = (data.telefoon || '').trim();
-        delete data.telefoon;
-        if (tel && data.type === 'zakelijk') data.bericht = `Telefoon: ${tel}\n\n${data.bericht || ''}`.trim();
-        /* Op de zakelijke pagina kiest de bezoeker afnemen of samenwerken; dat gaat als regel in het bericht mee. */
-        const soort = data.soort;
-        delete data.soort;
-        if (soort === 'afnemen' || soort === 'samenwerken') data.bericht = `Soort aanvraag: ${soort}\n\n${data.bericht || ''}`.trim();
-        const res = await fetch('/api/request', {
+        const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...data, turnstile: data['cf-turnstile-response'] })
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
+        onSuccess(data);
+        if (button.classList.contains('vink')) await window.buytVink(button);
         ok.hidden = false;
-        if (window.buytTrack) window.buytTrack('generate_lead', { form: 'contact' });
       } catch (_) {
         err.hidden = false;
       }
+      button.disabled = false;
       /* Een Turnstile-token werkt maar één keer */
-      if (window.turnstile) window.turnstile.reset();
+      if (window.turnstile) window.turnstile.reset($('.cf-turnstile', form));
     });
-  }
-
-  /* Nieuwsbrief: het blok op de pagina en de pop-up sturen hetzelfde naar /api/newsletter.
-     De keuze onthouden we in localStorage, zodat de pop-up niemand opnieuw lastigvalt. */
-  const NEWS_KEY = 'buyt-nieuwsbrief';
-  const newsState = () => { try { return localStorage.getItem(NEWS_KEY); } catch (_) { return null; } };
-  const rememberNews = (value) => { try { localStorage.setItem(NEWS_KEY, value); } catch (_) {} };
-
-  const subscribe = async (form, ok, err, widget) => {
-    ok.hidden = true;
-    err.hidden = true;
-    let done = false;
-    try {
-      const data = Object.fromEntries(new FormData(form));
-      /* Het formulier in de hero (alleen zichtbaar bij dichte winkel) meldt aan voor de wachtlijst, met thuis/zakelijk en het nieuwsbriefvakje. Nieuwsbriefblok en pop-up zijn altijd gewoon de nieuwsbrief. */
-      const waitlist = form.name === 'wachtlijst';
-      const payload = { email: data.email, 'bot-field': data['bot-field'], turnstile: data['cf-turnstile-response'] };
-      if (waitlist) {
-        payload.segment = data.segment === 'zakelijk' ? 'zakelijk' : 'particulier';
-        payload.newsletter = Boolean(form.elements.newsletter && form.elements.newsletter.checked);
-      }
-      const res = await fetch(waitlist ? '/api/waitlist' : '/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      form.reset();
-      ok.hidden = false;
-      rememberNews('ingeschreven');
-      if (window.buytTrack) window.buytTrack('sign_up', { method: waitlist ? 'wachtlijst' : 'nieuwsbrief' });
-      done = true;
-    } catch (_) {
-      err.hidden = false;
-    }
-    /* Een Turnstile-token werkt maar één keer */
-    if (window.turnstile && widget) window.turnstile.reset(widget);
-    return done;
   };
+  const track = (name, params) => { if (window.buytTrack) window.buytTrack(name, params); };
+  $$('form[action="/api/request"]').forEach((f) => wireForm(f, (data) => track('generate_lead', { form: data.soort || 'contact' })));
+  $$('form[action="/api/newsletter"]').forEach((f) => wireForm(f, () => track('sign_up', { method: 'nieuwsbrief' })));
 
-  /* Wachtlijst in de hero (alleen zichtbaar zolang de winkel dicht is) */
-  const wait = $('form[name="wachtlijst"]');
-  if (wait) {
-    wait.addEventListener('submit', (e) => {
+  // FAQ: vragen en koppen rollen uit en weer in (zonder JS klapt <details> gewoon open)
+  if (!reduceMotion) document.querySelectorAll('.faq__item, .faq__group').forEach((el) => {
+    const head = el.querySelector(':scope > summary');
+    const body = head.nextElementSibling;
+    let anim;
+    head.addEventListener('click', (e) => {
       e.preventDefault();
-      subscribe(wait, $('.form__msg--ok', wait), $('.form__msg--err', wait), $('.cf-turnstile', wait));
+      const opening = !el.open || el.classList.contains('is-closing');
+      const from = el.open ? body.offsetHeight : 0;
+      if (anim) anim.cancel();
+      el.open = true;
+      el.classList.toggle('is-closing', !opening);
+      const pad = getComputedStyle(body).paddingBottom;
+      const shut = { height: '0px', paddingBottom: '0px', opacity: 0, overflow: 'clip' };
+      const now = { height: `${from}px`, paddingBottom: from ? pad : '0px', opacity: from ? 1 : 0, overflow: 'clip' };
+      const full = { height: `${body.offsetHeight}px`, paddingBottom: pad, opacity: 1, overflow: 'clip' };
+      anim = body.animate([now, opening ? full : shut], { duration: opening ? 480 : 340, easing: 'cubic-bezier(.25, .8, .25, 1)' });
+      anim.onfinish = () => { el.open = opening; el.classList.remove('is-closing'); };
     });
+  });
+
+  /* Bestelblok: aantal dozen met plus en min, en een menukaart die meetypt met de zaak */
+  const dozen = $('#f-dozen');
+  if (dozen) {
+    const form = dozen.form;
+    const hint = $('#f-dozen-hint');
+    const aantal = () => clamp(parseInt(dozen.value, 10) || 0, 0, 999);
+    const update = () => {
+      const n = aantal();
+      hint.textContent = `${n} ${n === 1 ? 'doos' : 'dozen'} = ${(n * 54).toLocaleString('nl-NL')} bitterballen`;
+    };
+    dozen.addEventListener('input', update);
+    $$('[data-stap]', form).forEach((knop) => knop.addEventListener('click', () => {
+      dozen.value = clamp(aantal() + Number(knop.dataset.stap), 1, 999);
+      update();
+    }));
+
+    const zaak = $('.kaart__zaak');
+    const soort = $('.kaart__soort');
+    const kaartBij = () => {
+      const naam = form.elements.bedrijf.value.trim() || 'Jouw zaak';
+      zaak.textContent = naam;
+      zaak.classList.toggle('is-lang', naam.length > 16);
+      soort.textContent = form.elements.zaak.value;
+      soort.hidden = !form.elements.zaak.value || form.elements.zaak.value === 'Anders';
+    };
+    form.elements.bedrijf.addEventListener('input', () => {
+      kaartBij();
+      if (!reduceMotion) zaak.animate?.([{ scale: 1.06 }, { scale: 1 }], { duration: 250, easing: 'ease-out' });
+    });
+    form.elements.zaak.addEventListener('change', kaartBij);
+    form.addEventListener('reset', () => setTimeout(() => { update(); kaartBij(); }));
+    update();
+    kaartBij(); // de browser kan velden al hebben ingevuld
   }
 
-  const news = $('form[name="nieuwsbrief"]');
-  if (news) {
-    const card = news.closest('.newsletter__panel');
-    const ok = $('.form__msg--ok', card);
-    const err = $('.form__msg--err', card);
-    news.addEventListener('submit', (e) => {
-      e.preventDefault();
-      subscribe(news, ok, err, $('.cf-turnstile', news));
+  /* Bestelroute (homepage, met gans) en bakroute (bitterbalpagina, met rollende bitterbal): de vliegroute tekent zich zo ver als je gescrold bent, de iconen lichten op als de lijn ze bereikt */
+  const route = $('.zb-steps__list--four');
+  if (route && !reduceMotion) {
+    route.classList.add('is-live');
+    const stops = $$('li', route);
+    const icons = stops.map((li) => $('.zb-steps__icon', li));
+    const box_ = route.parentElement;
+    const goose = document.createElement('span');
+    const ball = route.classList.contains('zb-steps__list--bal');
+    goose.className = ball ? 'route-bal' : 'route-goose';
+    goose.setAttribute('aria-hidden', 'true');
+    goose.innerHTML = ball ? '<i></i>' : '<i></i><i></i>';
+    box_.append(goose);
+
+    // Zet de gans op dezelfde golflijn als in de CSS, zodat de volle lijn precies achter hem ligt.
+    const fly = (p) => {
+      const centre = (i) => ({
+        x: stops[i].offsetLeft + icons[i].offsetLeft + icons[i].offsetWidth / 2,
+        y: stops[i].offsetTop + icons[i].offsetTop + icons[i].offsetHeight / 2,
+      });
+      const vertical = Math.abs(centre(1).x - centre(0).x) < 1;
+      const last = stops.length - 1;
+      // Onder elkaar (mobiel) begint en landt de gans tussen de rondjes, anders zit hij op het icoon.
+      const at = vertical ? Math.min(last - 0.45, Math.max(0.45, p * last)) : p * last;
+      const k = Math.min(last - 1, Math.floor(at));
+      const t = at - k;
+      const a = centre(k);
+      const b = centre(k + 1);
+      const wrap = b.x - a.x < -1; // tabletraster: rechts het beeld uit, links op de volgende rij terug
+      const bend = wrap ? 0 : (k === 1 ? -1 : 1) * (vertical ? 43.2 : -72);
+      const wave = bend * t * (1 - t);
+      const slope = bend * (1 - 2 * t);
+      // Bij een rondje gaat de lijn eronder; daar wipt de gans eroverheen.
+      const near = Math.max(0, 1 - Math.min(t, 1 - t) / 0.35);
+      const hop = vertical ? 0 : icons[0].offsetWidth * 0.55 * near * near * (3 - 2 * near);
+      let x = a.x + (b.x - a.x) * t + (vertical ? wave : 0);
+      let y = a.y + (b.y - a.y) * t + (vertical ? 0 : wave) - hop;
+      if (wrap) {
+        const from = t < 0.5 ? a : b;
+        x = from.x + (t < 0.5 ? t : t - 1) * 160;
+        y = from.y - hop;
+      }
+      // slope is de helling van de golf; onder elkaar kijkt de gans schuin omlaag.
+      const tilt = vertical ? 55 : wrap ? 0 : Math.atan2(b.y - a.y + slope, b.x - a.x) * 180 / Math.PI;
+      goose.style.opacity = wrap ? Math.abs(1 - 2 * t) : 1;
+      goose.style.translate = `${x}px ${y}px`;
+      // de bal helt niet maar rolt: draaihoek = afgelegde weg / straal
+      if (ball) goose.firstChild.style.rotate = `${(vertical ? y : x) / (goose.firstChild.offsetWidth * 0.435) * 180 / Math.PI}deg`;
+      else goose.style.rotate = `${tilt}deg`;
+    };
+    scrollTasks.push(() => {
+      const box = route.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.8 - box.top) / Math.max(innerHeight * 0.45, box.height * 0.9)));
+      route.style.setProperty('--p', p);
+      fly(p);
+      goose.classList.toggle('is-flying', p > 0.01 && p < 0.99); // bij stap 1 en 4 zit hij stil
+      stops.forEach((li, i) => li.classList.toggle('is-reached', p > 0 && p * (stops.length - 1) >= i - 0.02));
     });
   }
 

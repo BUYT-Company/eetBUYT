@@ -2,7 +2,9 @@
 // Fase 1: bestelaanvragen (POST /api/order) en zakelijke aanvragen (POST /api/request) vastleggen in Supabase.
 import baseCatalog from '../public/data/products.json';
 import { currentCatalog } from './lib/sheetPrices.js';
-import { validateOrder, validateRequest, formatEuro, isValidEmail } from './lib/validate.js';
+import { validateOrder, formatEuro } from './lib/validate.js';
+import { validateRequest, requestSummary } from './lib/requestForm.js';
+import { isValidEmail } from './lib/input.js';
 import { validateWaitlist } from './lib/waitlist.js';
 import { verifyTurnstile } from './lib/turnstile.js';
 import { rpc, insert, select, update, SupabaseError } from './lib/supabase.js';
@@ -14,10 +16,11 @@ import { orderConfirmationEmail, orderInternalEmail } from './lib/emailTemplates
 import { upcomingDates } from './lib/delivery.js';
 import { currentUserName, handleLogin, logoutResponse, redirectToLogin, setup2fa, csrfToken, checkPost } from './lib/adminAuth.js';
 import { assetResponse } from './lib/adminUi.js';
-import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNote } from './lib/adminOrders.js';
+import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNote, postInvoice } from './lib/adminOrders.js';
 import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './lib/adminDelivery.js';
 import { analyticsPage } from './lib/adminAnalytics.js';
-import { customersPage, customerDetailPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
+import { particulierPage, particulierDetailPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
+import { orderFormPage, postOrder, customersPage, newCustomerPage, customerPage, postCustomer, postWeekly, postPrice } from './lib/adminB2b.js';
 
 // Verkoopschakelaar: SALES_OPEN staat in wrangler.jsonc. Staat die niet op "true", dan kunnen alleen
 // ingelogde beheerders (/admin/login) bestellen. Dit is de echte afsluiting; de blur op de site is alleen de weergave.
@@ -72,10 +75,6 @@ async function readBody(request) {
 }
 
 const turnstileToken = (data) => data.turnstile ?? data['cf-turnstile-response'];
-
-// Opent het Supabase-dashboard (project buyt) op de tabel met bestellingen. Geen geheim:
-// het projectadres staat toch al in elke API-aanroep die deze Worker doet.
-const SUPABASE_DASHBOARD_URL = 'https://supabase.com/dashboard/project/hfaaufsdonsitjfwzvrk/editor';
 
 // Dataminimalisatie (art. 5 lid 1 sub c AVG): de pushmelding bevat alleen bestelnummer en bedrag,
 // geen naam, plaats, e-mailadres, producten of berichttekst. De details staan achter de link
@@ -238,7 +237,7 @@ async function handleRequest(request, env, ctx) {
   }
 
   const checked = validateRequest(data);
-  if (!checked.ok) return reject(400, 'invalid_input', 'Controleer je naam, e-mailadres en soort aanvraag en probeer het opnieuw.');
+  if (!checked.ok) return reject(400, 'invalid_input', 'Controleer de verplichte velden en probeer het opnieuw.');
 
   try {
     await insert(env, 'business_requests', checked.value);
@@ -247,17 +246,16 @@ async function handleRequest(request, env, ctx) {
     return reject(500, 'server_error', 'Je bericht is niet verstuurd. Probeer het later opnieuw.');
   }
 
-  const v = checked.value;
-  if (v.type === 'zakelijk') ctx.waitUntil(sendBusinessRequestMail(env, v));
+  ctx.waitUntil(sendBusinessRequestMail(env, { ...checked.value, message: requestSummary(checked.value) }));
   ctx.waitUntil(notifyOwner(env, {
-    title: `Nieuwe ${v.type === 'zakelijk' ? 'zakelijke aanvraag' : 'vraag'}`,
     // Geen naam, e-mailadres of berichttekst in de melding (dataminimalisatie).
-    message: v.type === 'zakelijk' ? 'Nieuwe zakelijke aanvraag binnen' : 'Nieuwe vraag binnen',
-    url: SUPABASE_DASHBOARD_URL,
-    urlTitle: 'Bekijk in Supabase'
+    title: checked.value.kind === 'vraag' ? 'Nieuwe vraag' : 'Nieuwe aanvraag',
+    message: `Nieuwe ${checked.value.kind === 'vraag' ? 'vraag' : 'aanvraag'} via de website binnen`,
+    url: `${new URL(request.url).origin}/admin/business`,
+    urlTitle: 'Bekijk in het beheer'
   }));
 
-  return wantsRedirect ? redirect(request, '/bedankt.html?s=aanvraag') : json(200, { ok: true });
+  return wantsRedirect ? redirect(request, '/bedankt.html') : json(200, { ok: true });
 }
 
 // Bronnen die een inschrijving mag meegeven; alles anders telt als 'website'.
@@ -337,6 +335,7 @@ async function handleWaitlist(request, env, ctx) {
         name: 'Wachtlijst (zakelijk)',
         email,
         type: 'zakelijk',
+        kind: 'wachtlijst',
         message: 'Aangemeld via de wachtlijst op de homepage. Geen bericht.'
       });
     } catch (e) {
@@ -349,8 +348,8 @@ async function handleWaitlist(request, env, ctx) {
       title: segment === 'zakelijk' ? 'Wachtlijst: zakelijk' : 'Wachtlijst: nieuwe aanmelding',
       // Geen e-mailadres in de melding (dataminimalisatie).
       message: segment === 'zakelijk' ? 'Nieuwe zakelijke aanmelding op de wachtlijst' : 'Nieuwe aanmelding op de wachtlijst',
-      url: SUPABASE_DASHBOARD_URL,
-      urlTitle: 'Bekijk in Supabase'
+      url: `${new URL(request.url).origin}/admin/business`,
+      urlTitle: 'Bekijk in het beheer'
     }));
   }
 
@@ -454,8 +453,15 @@ async function handleAdmin(request, env, ctx, url) {
     if (pathname === '/admin/business') return businessPage(env, request, user, url);
     if (pathname === '/admin/more') return morePage(env, request, user);
     if (pathname === '/admin/analytics') return analyticsPage(env, request, user, url);
-    const c = /^\/admin\/customers\/(\d+)$/.exec(pathname);
-    if (c) return customerDetailPage(env, request, user, c[1]);
+    if (pathname === '/admin/orders/new') return orderFormPage(env, request, user, url);
+    const edit = /^\/admin\/orders\/(\d{1,12})\/edit$/.exec(pathname);
+    if (edit) return orderFormPage(env, request, user, url, edit[1]);
+    if (pathname === '/admin/customers/new') return newCustomerPage(env, request, user);
+    const c = /^\/admin\/customers\/([0-9a-f-]{36})$/.exec(pathname);
+    if (c) return customerPage(env, request, user, c[1], url);
+    if (pathname === '/admin/particulier') return particulierPage(env, request, user, url);
+    const old = /^\/admin\/particulier\/(\d+)$/.exec(pathname);
+    if (old) return particulierDetailPage(env, request, user, old[1]);
     const m = /^\/admin\/orders\/(\d+)$/.exec(pathname);
     if (m) return orderDetailPage(env, request, user, m[1], url);
     return error(404, 'not_found');
@@ -470,6 +476,15 @@ async function handleAdmin(request, env, ctx, url) {
     if (pathname === '/admin/delivery/route') return postRoute(env, ctx, request, user, form);
     const q = /^\/admin\/requests\/([0-9a-f-]{36})\/status$/.exec(pathname);
     if (q) return postRequestStatus(env, request, user, q[1], form);
+    if (pathname === '/admin/orders/new') return postOrder(env, request, user, form);
+    const edit = /^\/admin\/orders\/(\d{1,12})\/edit$/.exec(pathname);
+    if (edit) return postOrder(env, request, user, form, edit[1]);
+    const inv = /^\/admin\/orders\/(\d{1,12})\/invoice$/.exec(pathname);
+    if (inv) return postInvoice(env, request, user, inv[1], form);
+    if (pathname === '/admin/customers/new') return postCustomer(env, request, user, form);
+    const cust = /^\/admin\/customers\/([0-9a-f-]{36})(\/weekly)?$/.exec(pathname);
+    if (cust) return cust[2] ? postWeekly(env, request, user, cust[1], form) : postCustomer(env, request, user, form, cust[1]);
+    if (pathname === '/admin/settings/price') return postPrice(env, request, form);
     const s = /^\/admin\/orders\/(\d+)\/(status|note)$/.exec(pathname);
     if (s) return s[2] === 'status' ? postStatus(env, ctx, request, user, s[1], form) : postNote(env, request, user, s[1], form);
     return error(404, 'not_found');
@@ -492,9 +507,10 @@ async function serveFavicon(request, env, url) {
 }
 
 export default {
-  // Elke 15 minuten (wrangler.jsonc, triggers): herinnering voor wie een betaling startte maar niet afrondde.
+  // Elke 15 minuten (wrangler.jsonc, triggers): betaalherinneringen en de vaste weekbestellingen.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sendReminders(env));
+    ctx.waitUntil(rpc(env, 'create_weekly_orders', {}).catch(() => console.error('weekly_orders_failed')));
   },
 
   async fetch(request, env, ctx) {
