@@ -1,7 +1,7 @@
 // Zakelijke klanten en het bestelformulier (nieuw, goedkeuren van een aanvraag, herhalen en wijzigen).
 // Opslaan van een bestelling gebeurt in één databasestap (save_b2b_order, migratie 0013).
 import { select, insert, update, rpc } from './supabase.js';
-import { esc, layout, badge, moneyBadge, flash } from './adminUi.js';
+import { esc, layout, badge, moneyBadge, flash, ICON } from './adminUi.js';
 import { eur, fmtDateTime, fmtDeliveryShort, fmtLongDay, orderTotal, amsterdamToday, isUuid } from './adminFormat.js';
 import { parseOrderForm, parseCustomerForm, parseWeeklyForm, parsePrice, priceValue, boxesOf, boxesText } from './b2b.js';
 import { checkPost } from './adminAuth.js';
@@ -14,7 +14,7 @@ const textarea = (name, label, v, max) => `<div class="field"><label for="${name
 const typeSelect = (v) => `<div class="field"><label for="business_type">Type zaak</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
 const timeFields = (v) => `${input('from', 'Tijd van', v, 'type="time"')}${input('to', 'Tijd tot', v, 'type="time"')}`;
 const addressFields = (v, required) => `${input('street', 'Straat en huisnummer', v, `maxlength="160" ${required}`)}
-<div class="form-grid">${input('postcode', 'Postcode', v, `maxlength="9" ${required}`)}${input('city', 'Plaats', v, `maxlength="100" ${required}`)}</div>`;
+<div class="form-grid form-grid--pair">${input('postcode', 'Postcode', v, `maxlength="9" ${required}`)}${input('city', 'Plaats', v, `maxlength="100" ${required}`)}</div>`;
 const splitWindow = (w) => { const [from = '', to = ''] = String(w || '').split('-'); return { from, to }; };
 
 const notFound = (user, csrf, counts, what, active) => layout(what, `<div class="card empty"><h2>${esc(what)} niet gevonden</h2></div>`, { user, csrf, active, counts, status: 404 });
@@ -29,23 +29,22 @@ function renderOrderForm({ user, csrf, counts }, { v, number, intro, newCustomer
   const title = number ? `BUYT-${number} wijzigen` : v.request_id ? 'Aanvraag goedkeuren' : 'Nieuwe bestelling';
   const action = number ? `/admin/orders/${number}/edit` : '/admin/orders/new';
   const hidden = ['client_request_id', 'request_id', 'customer_id'].map((k) => `<input type="hidden" name="${k}" value="${esc(v[k] ?? '')}">`).join('');
-  const body = `<a class="back" href="${number ? `/admin/orders/${number}` : v.request_id ? '/admin/business' : '/admin/orders'}">← Terug</a>
-<div class="page-head"><div><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ''}</div></div>
+  const body = `<div class="page-head"><div><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ''}</div></div>
 ${error ? flash(error, 'err') : ''}
 <form method="post" action="${action}" data-once class="card card__pad card--narrow stack">${csrfField(csrf)}${hidden}
 ${newCustomer ? `<h2>Klant</h2>${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
 <div class="form-grid">${input('email', 'E-mailadres', v, 'type="email" maxlength="200" required')}${typeSelect(v)}</div>` : ''}
 <h2>Bestelling</h2>
-${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input type="hidden" name="price" value="${esc(v.price)}">${v.sample ? '<input type="hidden" name="sample" value="on">' : ''}<p class="hint">De factuur is al verstuurd, dus aantal en prijs liggen vast. Klopt de factuur niet, wis dan eerst de factuurgegevens.</p>` : `<div class="form-grid">${input('boxes', 'Aantal dozen', v, 'type="number" min="1" max="2000" inputmode="numeric" required', '1 doos = 54 bitterballen')}${input('price', 'Prijs per doos (excl. btw)', v, 'inputmode="decimal" maxlength="12" placeholder="45,00"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
+${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input type="hidden" name="price" value="${esc(v.price)}">${v.sample ? '<input type="hidden" name="sample" value="on">' : ''}<p class="hint">De factuur is al verstuurd, dus aantal en prijs liggen vast. Klopt de factuur niet, wis dan eerst de factuurgegevens.</p>` : `<div class="form-grid">${input('boxes', 'Aantal dozen', v, 'type="number" min="1" max="2000" inputmode="numeric" data-step required', '1 doos = 54 bitterballen')}${input('price', 'Prijs per doos (excl. btw)', v, 'inputmode="decimal" maxlength="12" placeholder="45,00"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
 <label class="check"><input type="checkbox" name="sample"${v.sample ? ' checked' : ''}> Proefdoos: gratis, geen factuur</label>`}
 <h2>Bezorging</h2>
 <div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, 'type="date"', 'Leeg = nog in te plannen.')}${timeFields(v)}</div>
 ${addressFields(v, 'required')}
 <div class="form-grid">${input('contact_name', 'Contactpersoon', v, 'maxlength="120"')}${input('phone', 'Telefoon', v, 'type="tel" maxlength="40"')}</div>
 ${textarea('note', 'Opmerking voor de bezorger', v, 1000)}
-<button class="btn btn--primary btn--start" type="submit">${v.request_id ? 'Goedkeuren als bestelling' : 'Bestelling opslaan'}</button>
+<div class="dock"><button class="btn btn--primary" type="submit">${v.request_id ? 'Goedkeuren als bestelling' : 'Bestelling opslaan'}</button></div>
 </form>`;
-  return layout(title, body, { user, csrf, active: 'orders', counts, status });
+  return layout(title, body, { user, csrf, active: 'orders', counts, status, back: [number ? `/admin/orders/${number}` : v.request_id ? '/admin/business' : '/admin/orders', 'Terug'] });
 }
 
 // Wat het formulier laat zien, afgeleid van de aanvraag, de klant of de bestaande bestelling.
@@ -159,11 +158,11 @@ export async function customersPage(env, request, user, url) {
     return `<tr><td class="c-main"><a class="row-link" href="/admin/customers/${esc(c.id)}">${esc(c.company)}</a><span class="cell-sub">${esc([c.contact_name, c.city].filter(Boolean).join(' · '))}</span></td>
 <td class="c-status">${c.weekly_boxes ? `<span class="badge badge--c-ret">${boxesText(c.weekly_boxes)} per week</span>` : ''}</td>
 <td class="num tnum c-wide" data-label="Dozen:">${s.boxes}</td>
-<td class="c-wide" data-label="Laatste bestelling:">${s.last ? esc(fmtDateTime(s.last)) : '–'}</td>
-<td class="c-wide" data-label="Volgende actie:">${c.next_action_date ? `${esc(fmtDeliveryShort(c.next_action_date))}${c.next_action ? `<span class="cell-sub">${esc(c.next_action)}</span>` : ''}` : '–'}</td></tr>`;
+<td class="c-wide${s.last ? '' : ' c-empty'}" data-label="Laatste bestelling:">${s.last ? esc(fmtDateTime(s.last)) : '–'}</td>
+<td class="c-wide${c.next_action_date ? '' : ' c-empty'}" data-label="Volgende actie:">${c.next_action_date ? `${esc(fmtDeliveryShort(c.next_action_date))}${c.next_action ? `<span class="cell-sub">${esc(c.next_action)}</span>` : ''}` : '–'}</td></tr>`;
   }).join('');
 
-  const body = `<div class="page-head"><div><h1>Klanten</h1><p>De zaken die bij jullie bestellen.</p></div><a class="btn btn--primary" href="/admin/customers/new">Nieuwe klant</a></div>
+  const body = `<div class="page-head"><div><h1>Klanten</h1><p>De zaken die bij jullie bestellen.</p></div><a class="btn btn--primary" href="/admin/customers/new" data-fab><span class="only-m">${ICON.plus}</span>Nieuwe klant</a></div>
 ${msg ? flash(msg[1], msg[0]) : ''}
 ${customers.length
     ? `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">Klant</th><th scope="col">Vaste bestelling</th><th scope="col" class="num">Dozen totaal</th><th scope="col">Laatste bestelling</th><th scope="col">Volgende actie</th></tr></thead><tbody>${rows}</tbody></table></div>`
@@ -171,7 +170,7 @@ ${customers.length
 <section class="card card__pad card--narrow card--apart"><h2>Standaardprijs per doos</h2>
 <form method="post" action="/admin/settings/price" data-once class="toolbar toolbar--flat">${csrfField(csrf)}<label class="sr" for="price">Prijs per doos exclusief btw</label><input class="input" id="price" name="price" inputmode="decimal" maxlength="12" placeholder="45,00" value="${esc(priceValue(price))}"><button class="btn" type="submit">Opslaan</button></form>
 <p class="note">Exclusief btw, niet zichtbaar op de website. Per klant kun je een eigen prijs instellen. Bestaande bestellingen veranderen niet.</p></section>`;
-  return layout('Klanten', body, { user, csrf, active: 'customers', counts });
+  return layout('Klanten', body, { user, csrf, active: 'customers', counts, up: ['/admin/more', 'Meer'] });
 }
 
 const customerFields = (v) => `${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
@@ -188,15 +187,15 @@ ${textarea('note', 'Notities', v, 2000)}`;
 
 const formValues = (c) => ({ ...c, price: priceValue(c.box_price_cents) });
 
-function customerFormHtml(csrf, action, v, button) {
-  return `<form method="post" action="${action}" data-once class="stack">${csrfField(csrf)}${customerFields(v)}<button class="btn btn--start" type="submit">${button}</button></form>`;
+function customerFormHtml(csrf, action, v, button, dock = false) {
+  return `<form method="post" action="${action}" data-once class="stack">${csrfField(csrf)}${customerFields(v)}${dock ? `<div class="dock"><button class="btn btn--primary" type="submit">${button}</button></div>` : `<button class="btn btn--start" type="submit">${button}</button>`}</form>`;
 }
 
 export async function newCustomerPage(env, request, user, v = {}, error = null) {
   const { csrf, counts } = await chrome(env, request);
-  const body = `<a class="back" href="/admin/customers">← Alle klanten</a><div class="page-head"><div><h1>Nieuwe klant</h1></div></div>
-${error ? flash(error, 'err') : ''}<section class="card card__pad card--narrow">${customerFormHtml(csrf, '/admin/customers/new', v, 'Klant opslaan')}</section>`;
-  return layout('Nieuwe klant', body, { user, csrf, active: 'customers', counts, status: error ? 400 : 200 });
+  const body = `<div class="page-head"><div><h1>Nieuwe klant</h1></div></div>
+${error ? flash(error, 'err') : ''}<section class="card card__pad card--narrow">${customerFormHtml(csrf, '/admin/customers/new', v, 'Klant opslaan', true)}</section>`;
+  return layout('Nieuwe klant', body, { user, csrf, active: 'customers', counts, back: ['/admin/customers', 'Alle klanten'], status: error ? 400 : 200 });
 }
 
 export async function customerPage(env, request, user, id, url, v = null, error = null) {
@@ -217,27 +216,26 @@ export async function customerPage(env, request, user, id, url, v = null, error 
 
   const rows = orders.map((o) => `<tr><td class="c-main"><a class="row-link" href="/admin/orders/${o.order_number}">BUYT-${o.order_number}</a><span class="cell-sub">${boxesText(boxesOf(o))}</span></td>
 <td class="c-status">${badge(o.status)}${moneyBadge(o, today)}</td>
-<td class="c-wide" data-label="Bezorging:">${esc(fmtDeliveryShort(o.delivery_date, o.delivery_window))}</td>
-<td class="num tnum c-wide" data-label="Totaal:">${esc(orderTotal(o))}</td></tr>`).join('');
+<td class="c-wide c-del" data-label="Bezorging:">${esc(fmtDeliveryShort(o.delivery_date, o.delivery_window))}</td>
+<td class="num tnum c-wide c-total" data-label="Totaal:">${esc(orderTotal(o))}</td></tr>`).join('');
 
   const w = { boxes: c.weekly_boxes ?? (last ? boxesOf(last) : 1), next: c.weekly_next || '', ...splitWindow(c.weekly_window) };
   const weekly = `<section class="card card__pad"><h2>Vaste weekbestelling</h2>
 ${c.weekly_boxes ? `<p>${boxesText(c.weekly_boxes)} per week. Volgende die wordt klaargezet: ${esc(fmtLongDay(c.weekly_next))}.</p>` : '<p class="muted">Nog geen vaste bestelling.</p>'}
 <form method="post" action="/admin/customers/${esc(c.id)}/weekly" data-once class="stack stack--top">${csrfField(csrf)}
-<div class="form-grid">${input('boxes', 'Dozen per week', w, 'type="number" min="1" max="999" inputmode="numeric" required')}${input('next', 'Eerstvolgende bezorgdag', w, `type="date" min="${today}" required`)}${timeFields(w)}</div>
+<div class="form-grid">${input('boxes', 'Dozen per week', w, 'type="number" min="1" max="999" inputmode="numeric" data-step required')}${input('next', 'Eerstvolgende bezorgdag', w, `type="date" min="${today}" required`)}${timeFields(w)}</div>
 <button class="btn btn--sm btn--start" type="submit">${c.weekly_boxes ? 'Wijzigen' : 'Instellen'}</button></form>
 ${c.weekly_boxes ? `<form method="post" action="/admin/customers/${esc(c.id)}/weekly" data-once class="stack--top">${csrfField(csrf)}<input type="hidden" name="stop" value="1"><button class="linklike" type="submit">Vaste bestelling stoppen</button></form>` : ''}
 <p class="note">De bestelling staat een week vooruit klaar. Eén week anders? Wijzig dan die ene bestelling.</p></section>`;
 
-  const body = `<a class="back" href="/admin/customers">← Alle klanten</a>
-<div class="page-head"><div><h1>${esc(c.company)}</h1><p>${esc([c.business_type, c.city].filter(Boolean).join(' · '))}${open ? ` · openstaand ${esc(eur(open))}` : ''}</p></div>
-<div class="actions">${c.phone ? `<a class="btn" href="tel:${esc(c.phone)}">Bellen</a>` : ''}<a class="btn" href="mailto:${esc(c.email)}">Mailen</a><a class="btn btn--primary" href="/admin/orders/new?klant=${esc(c.id)}${last ? `&amp;dozen=${boxesOf(last)}` : ''}">Nieuwe bestelling</a></div></div>
+  const body = `<div class="page-head"><div><h1>${esc(c.company)}</h1><p>${esc([c.business_type, c.city].filter(Boolean).join(' · '))}${open ? ` · openstaand ${esc(eur(open))}` : ''}</p></div>
+<div class="actions dock">${c.phone ? `<a class="btn" href="tel:${esc(c.phone)}">Bellen</a>` : ''}<a class="btn" href="mailto:${esc(c.email)}">Mailen</a><a class="btn btn--primary" href="/admin/orders/new?klant=${esc(c.id)}${last ? `&amp;dozen=${boxesOf(last)}` : ''}">Nieuwe bestelling</a></div></div>
 ${error ? flash(error, 'err') : ''}${msg ? flash(msg[1], msg[0]) : ''}
 <div class="detail"><div class="stack">
-${orders.length ? `<section class="card table-wrap"><table class="table"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col">Bezorging</th><th scope="col" class="num">Totaal</th></tr></thead><tbody>${rows}</tbody></table></section>` : '<div class="card empty"><h2>Nog geen bestellingen</h2></div>'}
+${orders.length ? `<section class="card table-wrap"><table class="table table--mini"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col">Bezorging</th><th scope="col" class="num">Totaal</th></tr></thead><tbody>${rows}</tbody></table></section>` : '<div class="card empty"><h2>Nog geen bestellingen</h2></div>'}
 <section class="card card__pad"><h2>Gegevens</h2>${customerFormHtml(csrf, `/admin/customers/${esc(c.id)}`, v || formValues(c), 'Wijzigingen opslaan')}</section>
 </div><div class="stack">${weekly}</div></div>`;
-  return layout(c.company, body, { user, csrf, active: 'customers', counts, status: error ? 400 : 200 });
+  return layout(c.company, body, { user, csrf, active: 'customers', counts, back: ['/admin/customers', 'Alle klanten'], status: error ? 400 : 200 });
 }
 
 export async function postCustomer(env, request, user, form, id = null) {

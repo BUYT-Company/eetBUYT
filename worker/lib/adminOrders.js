@@ -5,7 +5,7 @@ import { select, rpc, update } from './supabase.js';
 import { esc, layout, badge, moneyBadge, flash, ICON } from './adminUi.js';
 import {
   paymentState, PAY_LABEL, eur, fmtDateTime, fmtDelivery, fmtDeliveryShort, orderTotal, delta, PERIODS, periodOr, TABS, tabOr,
-  PAGE_SIZE, pageOr, cleanQuery, greeting, amsterdamToday, channelOf, isYmd, fmtLongDay
+  PAGE_SIZE, pageOr, cleanQuery, greeting, amsterdamToday, channelOf, isYmd, fmtLongDay, mapsUrl
 } from './adminFormat.js';
 import { invoiceState, dueDate, payBefore, boxesOf, boxesText, periodFigures, INVOICE_LABEL } from './b2b.js';
 import {
@@ -99,7 +99,7 @@ export async function homePage(env, request, user, url) {
   }
 
   const day = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date());
-  let body = `<div class="hello"><h1>${esc(greeting())}, ${esc(user)}</h1><p>${esc(day)}</p></div>`;
+  let body = `<div class="hello"><h1>${esc(greeting())}, ${esc(user)}</h1><p>${esc(day)}</p><img class="hello__logo only-m" src="/assets/logo-still.svg" alt="" width="56" height="53"></div>`;
 
   if (failed) {
     body += flash('De cijfers konden niet worden opgehaald. Is de database bijgewerkt (migratie 0013)?', 'err');
@@ -140,7 +140,7 @@ ${kpiHtml('Bestellingen', String(current.orders), delta(current.orders, previous
 </div></section>
 <p class="note">Op besteldatum. Geannuleerde bestellingen en proefdozen tellen niet mee.${current.unpriced ? ' Bestellingen zonder prijs tellen als € 0.' : ''}${open ? ` Openstaand op facturen: ${esc(eur(open))}.` : ''}</p>`;
   }
-  return layout('Home', body, { user, csrf, active: 'home', counts });
+  return layout('Home', body, { user, csrf, active: 'home', counts, fresh: true });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -153,18 +153,18 @@ function rowHtml(o, csrf, back, today) {
     : '';
   const business = o.channel === 'zakelijk';
   return `<tr>
-<td class="c-main"><a class="row-link" href="/admin/orders/${o.order_number}">BUYT-${o.order_number}</a><span class="cell-sub">${esc(fmtDateTime(o.created_at))}${o.weekly ? ' · vaste bestelling' : ''}</span></td>
+<td class="c-main c-nr"><a class="row-link" href="/admin/orders/${o.order_number}">BUYT-${o.order_number}</a><span class="cell-sub">${esc(fmtDateTime(o.created_at))}${o.weekly ? ' · vaste bestelling' : ''}</span></td>
 <td class="c-status" data-label="">${badge(o.status)}${moneyBadge(o, today)}</td>
-<td class="c-wide">${esc(o.customer_name)}<span class="cell-sub">${business ? `${boxesText(boxesOf(o))} · ` : ''}${esc(o.city)}</span></td>
-<td class="c-wide" data-label="Bezorging:">${esc(fmtDeliveryShort(o.delivery_date, o.delivery_window))}</td>
-<td class="num tnum c-wide" data-label="Totaal:">${esc(orderTotal(o))}</td>
+<td class="c-wide c-cust">${esc(o.customer_name)}<span class="cell-sub">${business ? `${boxesText(boxesOf(o))} · ` : ''}${esc(o.city)}</span></td>
+<td class="c-wide c-del" data-label="Bezorging:">${esc(fmtDeliveryShort(o.delivery_date, o.delivery_window))}</td>
+<td class="num tnum c-wide c-total" data-label="Totaal:">${esc(orderTotal(o))}</td>
 <td class="c-act"><div class="row-actions">${action}</div></td>
 </tr>`;
 }
 
 function tableHtml(rows, csrf, back) {
   const today = amsterdamToday();
-  return `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col">Klant</th><th scope="col">Bezorging</th><th scope="col" class="num">Totaal</th><th scope="col"><span class="sr">Actie</span></th></tr></thead><tbody>${rows.map((o) => rowHtml(o, csrf, back, today)).join('')}</tbody></table></div>`;
+  return `<div class="card table-wrap"><table class="table table--orders"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col">Klant</th><th scope="col">Bezorging</th><th scope="col" class="num">Totaal</th><th scope="col"><span class="sr">Actie</span></th></tr></thead><tbody>${rows.map((o) => rowHtml(o, csrf, back, today)).join('')}</tbody></table></div>`;
 }
 
 const EMPTY = {
@@ -175,7 +175,7 @@ const EMPTY = {
   alle: ['Geen bestellingen', 'Keur een aanvraag goed of maak een bestelling bij een klant.']
 };
 
-const searchForm = (csrf, q = '') => `<form class="toolbar" method="post" action="/admin/orders" role="search">${csrfField(csrf)}<label class="sr" for="q">Zoek een bestelling</label><input class="input" id="q" name="q" type="search" value="${esc(q)}" placeholder="Zoek op bedrijf, plaats of nummer" autocomplete="off" maxlength="60"><button class="btn" type="submit">Zoeken</button></form>`;
+const searchForm = (csrf, q = '') => `<form class="toolbar" method="post" action="/admin/orders" role="search">${csrfField(csrf)}<label class="sr" for="q">Zoek een bestelling</label><input class="input" id="q" name="q" type="search" enterkeyhint="search" value="${esc(q)}" placeholder="Zoek op bedrijf, plaats of nummer" autocomplete="off" maxlength="60"><button class="btn" type="submit">Zoeken</button></form>`;
 
 // Factuurfilters op de lijst; "open" en "te laat" verschillen alleen in de betaaltermijn.
 const INVOICE_FILTERS = {
@@ -220,7 +220,7 @@ export async function ordersPage(env, request, user, url) {
     return `<a href="/admin/orders?tab=${t}${base}"${t === tab ? ' aria-current="page"' : ''}>${esc(t === 'alle' ? 'Alle' : STATUS_LABEL[t])}<span class="n">${n}</span></a>`;
   }).join('');
 
-  let body = `<div class="page-head"><div><h1>Bestellingen</h1>${channel === 'particulier' ? '<p>De oude particuliere bestellingen. <a href="/admin/orders">Terug naar zakelijk</a></p>' : ''}</div>${channel === 'zakelijk' ? '<a class="btn btn--primary" href="/admin/orders/new">Nieuwe bestelling</a>' : ''}</div>`;
+  let body = `<div class="page-head"><div><h1>Bestellingen</h1>${channel === 'particulier' ? '<p>De oude particuliere bestellingen. <a href="/admin/orders">Terug naar zakelijk</a></p>' : ''}</div>${channel === 'zakelijk' ? `<a class="btn btn--primary" href="/admin/orders/new" data-fab><span class="only-m">${ICON.plus}</span>Nieuwe bestelling</a>` : ''}</div>`;
   if (msg) body += flash(msg[1], msg[0]);
   body += `${searchForm(csrf)}<nav class="tabs" aria-label="Status">${tabsHtml}</nav>${filterHtml}`;
 
@@ -237,7 +237,7 @@ export async function ordersPage(env, request, user, url) {
       body += `<div class="pager">${prev}<span>Pagina ${page}</span>${next}</div>`;
     }
   }
-  return layout('Bestellingen', body, { user, csrf, active: 'orders', counts });
+  return layout('Bestellingen', body, { user, csrf, active: 'orders', counts, fresh: true });
 }
 
 // Zoeken gaat met een formulier (POST) zodat namen en e-mailadressen niet in het webadres terechtkomen.
@@ -285,8 +285,8 @@ function timelineHtml(order, events) {
 
 export async function orderDetailPage(env, request, user, number, url) {
   const { csrf, counts } = await chrome(env, request);
-  const back = '<a class="back" href="/admin/orders">← Alle bestellingen</a>';
-  if (!valid(number)) return layout('Bestelling', `${back}<div class="card empty"><h2>Bestelling niet gevonden</h2></div>`, { user, csrf, active: 'orders', counts, status: 404 });
+  const back = ['/admin/orders', 'Alle bestellingen'];
+  if (!valid(number)) return layout('Bestelling', `<div class="card empty"><h2>Bestelling niet gevonden</h2></div>`, { user, csrf, active: 'orders', counts, back, status: 404 });
 
   let o;
   let events = [];
@@ -297,9 +297,9 @@ export async function orderDetailPage(env, request, user, number, url) {
     if (o) events = await select(env, 'order_events', `select=*&order_id=eq.${o.id}&order=at.desc,id.desc`);
     if (o?.customer_id) [customer] = await select(env, 'customers', `select=id,company,invoice_email,invoice_address,kvk&id=eq.${o.customer_id}`);
   } catch (_) {
-    return layout('Bestelling', `${back}<p class="card card__pad error" role="alert">Kon de bestelling niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'orders', counts, status: 500 });
+    return layout('Bestelling', `<p class="card card__pad error" role="alert">Kon de bestelling niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'orders', counts, back, status: 500 });
   }
-  if (!o) return layout('Bestelling', `${back}<div class="card empty"><h2>Bestelling niet gevonden</h2><p>Deze bestelling bestaat niet (meer).</p></div>`, { user, csrf, active: 'orders', counts, status: 404 });
+  if (!o) return layout('Bestelling', `<div class="card empty"><h2>Bestelling niet gevonden</h2><p>Deze bestelling bestaat niet (meer).</p></div>`, { user, csrf, active: 'orders', counts, back, status: 404 });
 
   const msgKey = url.searchParams.get('m');
   const msg = MESSAGES[msgKey] || null;
@@ -352,13 +352,13 @@ ${o.note ? `<dt>Opmerking</dt><dd>${esc(o.note)}</dd>` : ''}
 <form method="post" action="${action}/note" class="stack stack--note">${csrfField(csrf)}<div class="field"><label for="note">Notitie toevoegen</label><textarea id="note" name="note" maxlength="1000" rows="2" required></textarea></div><button class="btn btn--sm btn--start" type="submit">Opslaan</button></form>
 ${timelineHtml(o, events)}</section>`;
 
-  const body = `${back}
-<div class="page-head"><div><h1>BUYT-${o.order_number} ${badge(o.status)}${moneyBadge(o, today)}</h1><p>${business ? `${esc(o.customer_name)} · aangemaakt` : 'Geplaatst'} op ${esc(fmtDateTime(o.created_at))}${o.weekly ? ' · vaste bestelling' : ''}</p></div>
-<div class="actions">${primary}</div></div>
+  const body = `<div class="page-head"><div><h1>BUYT-${o.order_number} ${badge(o.status)}${moneyBadge(o, today)}</h1><p>${business ? `${esc(o.customer_name)} · aangemaakt` : 'Geplaatst'} op ${esc(fmtDateTime(o.created_at))}${o.weekly ? ' · vaste bestelling' : ''}</p></div>
+${primary ? `<div class="actions dock">${primary}</div>` : ''}</div>
+<nav class="quick only-m" aria-label="Contact">${o.phone ? `<a href="tel:${esc(o.phone)}">${ICON.phone}Bellen</a>` : ''}<a href="${esc(mapsUrl(o))}" target="_blank" rel="noopener noreferrer">${ICON.pin}Route</a><a href="mailto:${esc(o.email)}">${ICON.mail}Mailen</a></nav>
 ${msg ? flash(msg[1], msg[0]) : ''}
 ${nextMail ? `<p class="note note--tight">${esc(nextMail)}</p>` : ''}
 <div class="detail"><div class="stack">${main}</div><div class="stack">${side}${more.length ? `<div class="stack">${more.join('')}</div>` : ''}</div></div>`;
-  return layout(`BUYT-${o.order_number}`, body, { user, csrf, active: 'orders', counts });
+  return layout(`BUYT-${o.order_number}`, body, { user, csrf, active: 'orders', counts, back });
 }
 
 // De zakelijke bestelling: wat er besteld is, de factuur, de klant en de bezorging.

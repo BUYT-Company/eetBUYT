@@ -244,5 +244,5 @@ export function setup2fa(url, user, csrf) {
       <p><strong>3.</strong> Zet de sleutel bij het juiste account in het geheim <code>ADMIN_ACCOUNTS</code> van de Worker:</p>
       <pre class="code">{"name": ${esc(JSON.stringify(naam))}, "password": "&lt;wachtwoord&gt;", "totp": "${esc(secret)}"}</pre>
       <p class="note">Ververs deze pagina niet voordat de sleutel is overgenomen: elk bezoek maakt een nieuwe.</p>
-    </div>`, { user, csrf, qr: true });
+    </div>`, { user, csrf, active: 'more', qr: true, up: ['/admin/more', 'Meer'] });
 }

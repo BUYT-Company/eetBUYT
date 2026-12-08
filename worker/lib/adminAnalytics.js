@@ -39,9 +39,18 @@ const shortDate = (d) => new Intl.DateTimeFormat('nl-NL', { day: 'numeric', mont
 
 // Staafgrafiek: deze periode als staven, de vorige periode als lichte lijn erachter (dag 1 naast dag 1). Echte reeks met
 // assen en waarden. Alles via attributen en klassen (geen inline stijl, anders blokkeert de Content-Security-Policy het).
-function chart({ series, prev, label, fmt = nf, title, compact = false }) {
+// Op telefoon staat een eigen, smallere tekening (adminMobielCss.js wisselt ze), want de brede wordt daar onleesbaar klein.
+function chart(opts) {
+  const svg = chartSvg(opts, opts.compact ? [520, 240, 62, ' chart--compact'] : [960, 230, 52, '']);
+  const phone = chartSvg(opts, [340, 220, 54, ' chart--phone']);
+  const line = opts.prev && opts.prev.some((p) => p.value > 0);
+  return `<figure class="chartbox"><figcaption class="chartbox__head"><h2>${esc(opts.title)}</h2><div class="legend"><span><i class="dot dot--new"></i>Deze periode</span>${line ? '<span><i class="key-line"></i>Vorige periode</span>' : ''}</div></figcaption>
+${svg}${phone}</figure>`;
+}
+
+function chartSvg({ series, prev, label, fmt = nf }, [W, H, L, cls]) {
   // Compact is voor grafieken die half breed staan: een kleinere tekening met grotere cijfers, zodat de labels leesbaar blijven.
-  const W = compact ? 520 : 960; const H = compact ? 240 : 230; const L = compact ? 62 : 52; const B = 30; const T = 12;
+  const B = 30; const T = 12;
   const max = Math.max(1, ...series.map((p) => p.value), ...(prev || []).map((p) => p.value));
   const top = niceMax(max);
   const plotH = H - B - T;
@@ -65,11 +74,10 @@ function chart({ series, prev, label, fmt = nf, title, compact = false }) {
   const xl = (i, anchor) => `<text class="chart__label" x="${anchor === 'end' ? W : anchor === 'start' ? L : cx(i).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}">${esc(shortDate(series[i].date))}</text>`;
   const midLabel = n > 6 ? xl(mid, 'middle') : '';
   const summary = `${label}. Deze periode ${fmt(sum(series))}${prev ? `, vorige periode ${fmt(sum(prev))}` : ''}.`;
-  return `<figure class="chartbox"><figcaption class="chartbox__head"><h2>${esc(title)}</h2><div class="legend"><span><i class="dot dot--new"></i>Deze periode</span>${line ? '<span><i class="key-line"></i>Vorige periode</span>' : ''}</div></figcaption>
-<svg class="chart${compact ? ' chart--compact' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}" preserveAspectRatio="xMidYMid meet">
+  return `<svg class="chart${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}" preserveAspectRatio="xMidYMid meet">
 <line class="chart__grid" x1="${L}" y1="${T}" x2="${W}" y2="${T}"/><line class="chart__grid" x1="${L}" y1="${T + plotH / 2}" x2="${W}" y2="${T + plotH / 2}"/><line class="chart__axis" x1="${L}" y1="${T + plotH}" x2="${W}" y2="${T + plotH}"/>
 <text class="chart__label" x="${L - 8}" y="${T + 4}" text-anchor="end">${esc(fmt(top))}</text><text class="chart__label" x="${L - 8}" y="${T + plotH / 2 + 4}" text-anchor="end">${esc(fmt(top / 2))}</text><text class="chart__label" x="${L - 8}" y="${T + plotH + 4}" text-anchor="end">${esc(fmt(0))}</text>
-${line}<g class="chart__bars">${bars}</g>${xl(0, 'start')}${midLabel}${xl(n - 1, 'end')}</svg></figure>`;
+${line}<g class="chart__bars">${bars}</g>${xl(0, 'start')}${midLabel}${xl(n - 1, 'end')}</svg>`;
 }
 
 const emptyChart = (title, text) => `<figure class="chartbox"><figcaption class="chartbox__head"><h2>${esc(title)}</h2></figcaption><p class="muted">${esc(text)}</p></figure>`;
@@ -185,7 +193,7 @@ export async function analyticsPage(env, request, user, url) {
 
   if (!parseServiceAccount(env)) {
     const html = body + setupCard() + await salesSection(env, r, period, allTime, mapPromise);
-    return layout('Analytics', html, { user, csrf, active: 'analytics', counts, maps: mapsOption(html, env) });
+    return layout('Analytics', html, { user, csrf, active: 'analytics', counts, up: ['/admin/more', 'Meer'], maps: mapsOption(html, env) });
   }
 
   const prop = env.GA4_PROPERTY_ID;
@@ -270,9 +278,9 @@ ${kpi('Gemiddelde positie', pos(cur.position), positionDelta(cur.position, prev.
         : emptyChart('Klikken vanuit Google per dag', 'Nog geen klikken. Een nieuwe site heeft even tijd nodig voor Google hem toont.')}</section>`;
     }
     body += queries.length
-      ? `<section class="card table-wrap grid-2--gap"><table class="table"><thead><tr><th scope="col">Zoekterm</th><th scope="col" class="num">Klikken</th><th scope="col" class="num">Vertoningen</th><th scope="col" class="num">Klikpercentage</th><th scope="col" class="num">Positie</th></tr></thead><tbody>${queries.map((q) => `<tr><td class="c-main">${esc(q.query)}</td><td class="num tnum c-wide" data-label="Klikken:">${nf(q.clicks)}</td><td class="num tnum c-wide" data-label="Vertoningen:">${nf(q.impressions)}</td><td class="num tnum c-wide" data-label="Klikpercentage:">${pct(q.ctr)}</td><td class="num tnum c-wide" data-label="Positie:">${pos(q.position)}</td></tr>`).join('')}</tbody></table></section>`
+      ? `<section class="card table-wrap grid-2--gap"><table class="table table--metrics"><thead><tr><th scope="col">Zoekterm</th><th scope="col" class="num">Klikken</th><th scope="col" class="num">Vertoningen</th><th scope="col" class="num">Klikpercentage</th><th scope="col" class="num">Positie</th></tr></thead><tbody>${queries.map((q) => `<tr><td class="c-main">${esc(q.query)}</td><td class="num tnum c-wide" data-label="Klikken:">${nf(q.clicks)}</td><td class="num tnum c-wide" data-label="Vertoningen:">${nf(q.impressions)}</td><td class="num tnum c-wide" data-label="Klikpercentage:">${pct(q.ctr)}</td><td class="num tnum c-wide" data-label="Positie:">${pos(q.position)}</td></tr>`).join('')}</tbody></table></section>`
       : '<section class="card card__pad grid-2--gap"><p class="muted">Nog geen zoektermen. Search Console loopt een paar dagen achter en een nieuwe site heeft even tijd nodig voor Google hem toont.</p></section>';
     body += `<p class="note">Search Console loopt twee tot drie dagen achter (${esc(rangeLabel(r.sc.current))}).</p>`;
   }
-  return layout('Analytics', body, { user, csrf, active: 'analytics', counts, maps: mapsOption(body, env) });
+  return layout('Analytics', body, { user, csrf, active: 'analytics', counts, up: ['/admin/more', 'Meer'], maps: mapsOption(body, env) });
 }

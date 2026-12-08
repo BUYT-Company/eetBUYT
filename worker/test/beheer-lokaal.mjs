@@ -1,0 +1,92 @@
+// Beheer lokaal bekijken met verzonnen gegevens: node --watch worker/test/beheer-lokaal.mjs (poort 8130).
+// Geen echte database, geen login en geen mail: alle aanroepen naar buiten worden hier opgevangen.
+import { registerHooks } from 'node:module';
+import { createHmac, randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+registerHooks({
+  load: (url, ctx, next) => next(url, url.endsWith('.json') ? { ...ctx, importAttributes: { type: 'json' } } : ctx)
+});
+const worker = (await import('../index.js')).default;
+const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
+
+const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const COMPANIES = [['Café Voorbeeld', 'Amsterdam', 'Sam de Test'], ['Restaurant De Proefpolder', 'Amsterdam', 'Robin Testers'], ['Hotel Fictief aan de Amstel', 'Amsterdam', 'Alex Proef'], ['Cateraar Verzonnen & Zonen', 'Haarlem', 'Kim Demo'], ['Festival Nergenshuizen', 'Utrecht', 'Noa Voorbeeld']];
+const customers = COMPANIES.map(([company, city, contact_name], i) => ({
+  id: uuid(i + 1), company, city, contact_name, email: `info${i}@example.com`, phone: '+31 20 000 00 0' + i, business_type: ['Café', 'Restaurant', 'Hotel', 'Catering', 'Evenement'][i],
+  street: `Teststraat ${i + 10}`, postcode: '1012 AB', invoice_email: '', invoice_address: '', kvk: '', box_price_cents: null, note: '',
+  next_action: i === 1 ? 'Bellen over de eerste week' : '', next_action_date: i === 1 ? day(-2) : null,
+  weekly_boxes: i === 0 ? 4 : null, weekly_next: i === 0 ? day(9) : null, weekly_window: i === 0 ? '10:00-12:00' : ''
+}));
+const STATUSES = ['nieuw', 'nieuw', 'klaargemaakt', 'klaargemaakt', 'onderweg', 'bezorgd', 'bezorgd', 'bezorgd', 'geannuleerd', 'nieuw', 'bezorgd', 'bezorgd'];
+const orders = STATUSES.map((status, i) => {
+  const c = customers[i % 5];
+  const qty = [3, 12, 1, 6, 2][i % 5];
+  return {
+    id: uuid(100 + i), order_number: 1040 + i, channel: 'zakelijk', customer_id: c.id, customer_name: c.company, contact_name: c.contact_name, email: c.email, phone: c.phone,
+    street: c.street, postcode: c.postcode, city: c.city, status, total_estimate_cents: qty * 4500, total_final_cents: null, is_indicative: false, has_unpriced: i === 1,
+    delivery_date: i === 9 ? null : status === 'bezorgd' ? day(-3 - i) : day(i < 3 ? 0 : 2), delivery_window: i % 2 ? '10:00-12:00' : '14:00-16:00',
+    created_at: new Date(Date.now() - (i * 1.4 + 0.1) * 86400000).toISOString(), is_sample: i === 2, weekly: i === 0, mollie_status: null,
+    invoiced_on: i === 5 ? day(-12) : i === 6 ? day(-3) : i === 7 ? day(-20) : null, invoice_paid_on: i === 7 ? day(-15) : null, invoice_number: i > 4 && i < 8 ? `2026-0${i}` : '',
+    note: i === 0 ? 'Leveren via de achterdeur, bel even aan bij de keuken.' : '', lat: null, lng: null,
+    order_lines: [{ qty, name: 'Ganzenbitterbal', unit_price_cents: i === 1 ? null : 4500, price_label: '' }]
+  };
+});
+const ask = (n, kind, status, extra) => ({ id: uuid(200 + n), type: 'zakelijk', kind, status, created_at: new Date(Date.now() - n * 7e6).toISOString(), name: 'Jo Testpersoon', email: 'jo@example.com', phone: '+31 20 000 00 99', company: '', street: '', postcode: '', city: '', message: '', boxes: null, wanted_day: '', business_type: '', order_number: null, handled_by: '', ...extra });
+const business_requests = [
+  ask(1, 'bestelling', 'nieuw', { company: 'Bistro Bestaat Niet', boxes: 5, street: 'Proefplein 1', postcode: '1017 AA', city: 'Amsterdam', wanted_day: 'Donderdag', business_type: 'Restaurant', message: 'Graag voor 11 uur, dan is de keuken nog rustig.' }),
+  ask(2, 'samenwerken', 'nieuw', { message: 'Ik beheer een stuk polder en wil graag meedenken over wat er met de ganzen gebeurt.' }),
+  ask(3, 'vraag', 'in_gesprek', { company: 'Lunchroom Fantasie', message: 'Kunnen de bitterballen ook in de airfryer?', handled_by: 'Skip' })
+];
+const db = {
+  customers, orders, business_requests, settings: [{ id: 1, box_price_cents: 4500 }], delivery_shares: [{ id: uuid(300), delivery_date: day(0), created_by: 'Skip', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 6e7).toISOString(), revoked_at: null, opened_count: 2 }],
+  order_events: [{ id: 1, at: new Date().toISOString(), type: 'note', actor: 'Skip', source: 'handmatig', note: 'Klant belde: graag een uur later.' }, { id: 2, at: new Date().toISOString(), type: 'status', from_status: 'nieuw', to_status: 'klaargemaakt', actor: 'Skip', source: 'handmatig', note: '' }]
+};
+const test = (value, op, want) => ({ eq: String(value) === want, neq: String(value) !== want, gte: value != null && value >= want, lte: value != null && value <= want, lt: value != null && value < want, is: want === 'null' ? value == null : String(value) === want, in: want.slice(1, -1).split(',').includes(String(value)), ilike: String(value).includes(want) }[op]);
+const query = (table, params) => db[table].filter((row) => [...params].every(([k, v]) => {
+  if (!(k in row)) return true;
+  const [, op, want] = /^([a-z]+)\.(.*)$/s.exec(v) || [];
+  return !op || test(row[k], op, want);
+}));
+const RPC = {
+  set_order_status: (p) => { const o = orders.find((x) => x.order_number === p.p_order_number); const from = o.status; o.status = p.p_to; return { changed: true, from }; },
+  set_request_status: (p) => { business_requests.find((x) => x.id === p.p_id).status = p.p_to; return null; },
+  save_b2b_order: () => orders[0].order_number,
+  delivery_share_create: () => ({ expires_at: new Date(Date.now() + 8e7).toISOString(), revoked: 1 }),
+  delivery_share_open: () => day(0)
+};
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url);
+  if (u.hostname !== 'nep.test') throw new Error(`geen verkeer naar buiten: ${u.hostname}`);
+  const name = u.pathname.replace('/rest/v1/', '');
+  if (name.startsWith('rpc/')) return Response.json((RPC[name.slice(4)] || (() => null))(JSON.parse(init.body)));
+  if (init.method === 'PATCH') return Response.json(query(name, u.searchParams).map((r) => Object.assign(r, JSON.parse(init.body))));
+  if (init.method === 'POST') { db[name].push({ ...customers[0], ...JSON.parse(init.body) }); return Response.json(null); }
+  return Response.json(query(name, u.searchParams).slice(0, Number(u.searchParams.get('limit') || 5000)));
+};
+
+const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.css': 'text/css', '.js': 'text/javascript', '.html': 'text/html' };
+const ASSETS = { async fetch(r) {
+  const path = normalize(join(PUBLIC, decodeURIComponent(new URL(r.url).pathname)));
+  if (!path.startsWith(normalize(PUBLIC))) return new Response('', { status: 404 });
+  try { return new Response(await readFile(path), { headers: { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' } }); } catch { return new Response('', { status: 404 }); }
+} };
+const secret = randomUUID();
+const payload = `${Date.now() + 864e5}|Skip`;
+const cookie = `buyt_admin=${btoa(payload)}.${createHmac('sha256', secret).update(payload).digest('hex')}`;
+const env = { SUPABASE_URL: 'https://nep.test', SUPABASE_SERVICE_ROLE_KEY: 'nep', ADMIN_SESSION_SECRET: secret, ADMIN_ACCOUNTS: '[]', ASSETS };
+
+createServer(async (req, res) => {
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const headers = { ...req.headers, cookie };
+  if (req.url.startsWith('/admin/login')) delete headers.cookie;
+  const body = chunks.length ? Buffer.concat(chunks) : undefined;
+  const out = await worker.fetch(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers, body }), env, { waitUntil() {} });
+  res.writeHead(out.status, Object.fromEntries(out.headers));
+  res.end(Buffer.from(await out.arrayBuffer()));
+}).listen(8130, () => console.log('http://localhost:8130/admin'));

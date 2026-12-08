@@ -15,7 +15,7 @@ import { sendOrderConfirmation, sendBusinessRequestMail } from './lib/resend.js'
 import { orderConfirmationEmail, orderInternalEmail } from './lib/emailTemplates.js';
 import { upcomingDates } from './lib/delivery.js';
 import { currentUserName, handleLogin, logoutResponse, redirectToLogin, setup2fa, csrfToken, checkPost } from './lib/adminAuth.js';
-import { assetResponse } from './lib/adminUi.js';
+import { assetResponse, manifestResponse } from './lib/adminUi.js';
 import { serveVideo, VIDEO_PATHS } from './lib/video.js';
 import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNote, postInvoice } from './lib/adminOrders.js';
 import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './lib/adminDelivery.js';
@@ -430,6 +430,7 @@ async function handleAdmin(request, env, ctx, url) {
   if (pathname === '/admin/admin.css' && method === 'GET') return assetResponse('css');
   if (pathname === '/admin/admin.js' && method === 'GET') return assetResponse('js');
   if (pathname === '/admin/map.js' && method === 'GET') return assetResponse('map');
+  if (pathname === '/admin/manifest.webmanifest' && method === 'GET') return manifestResponse();
   if (pathname === '/admin/login') {
     if (method === 'GET' || method === 'POST') return handleLogin(request, env);
     return error(405, 'method_not_allowed');

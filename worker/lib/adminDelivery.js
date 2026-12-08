@@ -36,7 +36,7 @@ function stopHtml(o, csrf) {
 ${check}
 <div class="stop__main">
 <div class="stop__top"><a class="row-link" href="/admin/orders/${o.order_number}">${esc(o.customer_name)}</a> ${badge(o.status)}${moneyBadge(o, amsterdamToday())}</div>
-<div class="stop__line"><a href="${esc(mapsUrl(o))}" target="_blank" rel="noopener noreferrer">${esc(addressLine(o))}</a>${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}</div>
+<div class="stop__line"><a href="${esc(mapsUrl(o))}" target="_blank" rel="noopener noreferrer">${esc(addressLine(o))}</a>${o.phone ? `<span class="sep"> · </span><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}</div>
 <div class="stop__line muted">${o.contact_name ? `${esc(o.contact_name)} · ` : ''}${esc(linesSummary(o.order_lines))}</div>
 ${o.note ? `<div class="stop__note">${esc(o.note)}</div>` : ''}
 </div></li>`;
@@ -114,7 +114,7 @@ export async function deliveryPage(env, request, user, url) {
 ${[...slots].map(([w, list]) => slotHtml(date, w, list, csrf, tab === 'komend')).join('')}</section>`;
     }
   }
-  return layout('Bezorging', body, { user, csrf, active: 'delivery', counts });
+  return layout('Bezorging', body, { user, csrf, active: 'delivery', counts, fresh: true });
 }
 
 // Maakt een link voor één bezorgdag. De code wordt maar één keer getoond; daarna is alleen de hash bekend.
@@ -131,14 +131,13 @@ export async function postShare(env, request, user, form) {
   }
   const link = `${new URL(request.url).origin}/bezorging/${token}`;
   const { csrf, counts } = await chrome(env, request);
-  return layout('Link voor de bezorgdienst', `<a class="back" href="/admin/delivery">← Terug naar Bezorging</a>
-<div class="page-head"><div><h1>Link voor de bezorgdienst</h1><p>${esc(fmtLongDay(date))}</p></div></div>
+  return layout('Link voor de bezorgdienst', `<div class="page-head"><div><h1>Link voor de bezorgdienst</h1><p>${esc(fmtLongDay(date))}</p></div></div>
 <section class="card card__pad card--narrow">
 <p><strong>Kopieer deze link nu.</strong> Hij wordt maar één keer getoond. Wie de link heeft, ziet de bezorglijst van deze dag: namen, adressen, telefoonnummers, producten en opmerkingen. Geen e-mailadressen en geen bedragen.</p>
 <div class="field field--section"><label for="link">Link</label><input class="input" id="link" type="text" readonly value="${esc(link)}" data-select></div>
 <div class="actions"><button class="btn btn--primary" type="button" data-copy="link">Kopieer link</button><a class="btn" href="/admin/delivery">Klaar</a></div>
 <p class="note">De link werkt tot ${esc(fmtDateTime(result.expires_at))} (24 uur) en kan op de pagina Bezorging worden ingetrokken. Deel hem alleen met de bezorgdienst.${result.revoked > 0 ? ' Een eerdere link voor deze dag is daarbij ingetrokken: er is per dag één actieve link.' : ''}</p>
-</section>`, { user, csrf, active: 'delivery', counts });
+</section>`, { user, csrf, active: 'delivery', counts, back: ['/admin/delivery', 'Terug naar Bezorging'] });
 }
 
 export async function postRevoke(env, request, form) {

@@ -2,6 +2,98 @@
 // Content-Security-Policy strikt blijft). Alles werkt ook zonder dit bestand.
 export default `
 (() => {
+  const phone = window.matchMedia('(max-width: 899px)');
+  const html = document.documentElement;
+
+  // Schermovergang op telefoon: dieper het beheer in schuift van rechts in (push), terug schuift weg (pop).
+  const depth = (path) => {
+    if (/\\/edit$/.test(path)) return 3;
+    if (/^\\/admin\\/(orders|customers|particulier)\\/./.test(path)) return 2;
+    return /^\\/admin\\/(customers|analytics|particulier|setup-2fa)/.test(path) ? 1 : 0;
+  };
+  const from = sessionStorage.getItem('buyt-diepte');
+  sessionStorage.setItem('buyt-diepte', depth(location.pathname));
+  window.addEventListener('pagereveal', (e) => {
+    const step = depth(location.pathname) - Number(from);
+    if (e.viewTransition && e.viewTransition.types && from !== null && step) e.viewTransition.types.add(step > 0 ? 'push' : 'pop');
+  });
+
+  // De balk bovenaan krijgt de titel zodra de grote titel eronder verdwijnt.
+  const h1 = document.querySelector('.main h1');
+  if (h1) new IntersectionObserver(([e]) => document.body.classList.toggle('is-scrolled', !e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: '-52px 0px 0px' }).observe(h1);
+
+  // Laadstreepje: als app is er geen adresbalk die laat zien dat er iets gebeurt. Een tab kleurt meteen bij het tikken.
+  const loading = () => html.classList.add('is-loading');
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || a.origin !== location.origin || a.getAttribute('href').startsWith('#')) return;
+    const tab = a.closest('.tabbar');
+    // Tik op de tab waar je al bent: eerst naar boven, daarna vernieuwen.
+    if (tab && a.pathname === location.pathname && !location.search && window.scrollY > 4) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
+    if (tab) {
+      tab.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+      a.setAttribute('aria-current', 'page');
+    }
+    loading();
+  });
+  document.addEventListener('submit', (e) => { if (!e.defaultPrevented) loading(); });
+  window.addEventListener('pageshow', (e) => {
+    html.classList.remove('is-loading');
+    if (!e.persisted) return;
+    sessionStorage.setItem('buyt-diepte', depth(location.pathname));
+    // Terug uit het geheugen van de browser: verstuurde formulieren weer vrijgeven.
+    document.querySelectorAll('form[data-sent]').forEach((f) => {
+      delete f.dataset.sent;
+      f.querySelectorAll('[aria-disabled]').forEach((b) => b.removeAttribute('aria-disabled'));
+    });
+  });
+
+  // Melding: één keer tonen (niet opnieuw na vernieuwen); op telefoon verdwijnt hij vanzelf of met een tik.
+  const here = new URL(location.href);
+  if (here.searchParams.has('m')) { here.searchParams.delete('m'); history.replaceState(null, '', here); }
+  if (phone.matches) document.querySelectorAll('.flash:not(.flash--err)').forEach((f) => {
+    const gone = () => f.classList.add('is-gone');
+    f.addEventListener('click', gone);
+    setTimeout(gone, 5000);
+  });
+
+  // Het gekozen tabblad of filter in beeld schuiven.
+  document.querySelectorAll('.tabs [aria-current], .filters [aria-current]').forEach((a) => {
+    const row = a.parentElement;
+    const r = row.getBoundingClientRect();
+    const t = a.getBoundingClientRect();
+    row.scrollLeft += t.left - r.left - (r.width - t.width) / 2;
+  });
+
+  // Aantal dozen met min en plus (alleen telefoon; op de laptop blijft het een gewoon veld).
+  if (phone.matches) document.querySelectorAll('input[data-step]').forEach((input) => {
+    const box = document.createElement('div');
+    box.className = 'step';
+    input.replaceWith(box);
+    const btn = (d, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.d = d;
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', () => { input.value = Math.min(Number(input.max), Math.max(Number(input.min), (Number(input.value) || 0) + d)); });
+      return b;
+    };
+    box.append(btn(-1, 'Een doos minder'), input, btn(1, 'Een doos meer'));
+  });
+
+  // De app na meer dan een minuut weer openen: lijsten vernieuwen, tenzij je iets aan het invullen bent.
+  let left = 0;
+  let dirty = false;
+  document.addEventListener('input', () => { dirty = true; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); return; }
+    if (phone.matches && 'fresh' in document.body.dataset && left && Date.now() - left > 60000 && !dirty) location.reload();
+  });
+
   // Authenticatiecode: alleen cijfers, maximaal 6. Ook bij plakken ("123 456" wordt "123456").
   document.querySelectorAll('input[data-otp]').forEach((input) => {
     const clean = () => {

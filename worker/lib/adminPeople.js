@@ -58,26 +58,25 @@ export async function particulierPage(env, request, user, url) {
     else if (!rows.length) body += '<div class="card empty"><h2>Geen berichten</h2><p>Vragen uit het contactformulier staan hier, met een knop om te antwoorden.</p></div>';
     else body += `<div class="stack">${rows.map((q) => requestCard(q, csrf, '/admin/particulier?tab=berichten')).join('')}</div>`;
   }
-  return layout('Particulier', body, { user, csrf, active: 'particulier', counts });
+  return layout('Particulier', body, { user, csrf, active: 'particulier', counts, up: ['/admin/more', 'Meer'] });
 }
 
 export async function particulierDetailPage(env, request, user, key) {
   const { csrf, counts } = await chrome(env, request);
-  const back = '<a class="back" href="/admin/particulier">← Particuliere klanten</a>';
+  const back = ['/admin/particulier', 'Particuliere klanten'];
   let orders = [];
   try {
     orders = await select(env, 'orders', 'select=order_number,customer_name,email,phone,street,postcode,city,status,created_at,total_estimate_cents,total_final_cents,is_indicative,has_unpriced&channel=eq.particulier&order=created_at.desc&limit=5000');
   } catch (_) {
-    return layout('Klant', `${back}<p class="card card__pad error" role="alert">Kon de klant niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'particulier', counts, status: 500 });
+    return layout('Klant', `<p class="card card__pad error" role="alert">Kon de klant niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'particulier', counts, back, status: 500 });
   }
   const customer = groupCustomers(orders).find((c) => c.orderNumbers.includes(Number(key)));
-  if (!customer) return layout('Klant', `${back}<div class="card empty"><h2>Klant niet gevonden</h2></div>`, { user, csrf, active: 'particulier', counts, status: 404 });
+  if (!customer) return layout('Klant', `<div class="card empty"><h2>Klant niet gevonden</h2></div>`, { user, csrf, active: 'particulier', counts, back, status: 404 });
   const mine = orders.filter((o) => customer.orderNumbers.includes(Number(o.order_number)) || (o.status === 'geannuleerd' && o.email && o.email.toLowerCase() === String(customer.email).toLowerCase()));
   const latest = mine[0];
-  const rows = mine.map((o) => `<tr><td class="c-main"><a class="row-link" href="/admin/orders/${o.order_number}">BUYT-${o.order_number}</a><span class="cell-sub">${esc(fmtDateTime(o.created_at))}</span></td><td class="c-status"><span class="badge badge--${esc(o.status)}">${esc({ nieuw: 'Nieuw', klaargemaakt: 'Klaargemaakt', onderweg: 'Onderweg', bezorgd: 'Bezorgd', geannuleerd: 'Geannuleerd' }[o.status] || o.status)}</span></td><td class="num tnum c-wide" data-label="Totaal:">${esc(eur(o.total_final_cents ?? o.total_estimate_cents))}</td></tr>`).join('');
-  const body = `${back}
-<div class="page-head"><div><h1>${esc(customer.name)} <span class="badge badge--${customer.returning ? 'c-ret' : 'c-new'}">${customer.returning ? 'Terugkerend' : 'Nieuw'}</span></h1><p>Eerste bestelling ${esc(fmtDateTime(customer.firstAt))}</p></div></div>
-<div class="detail"><div class="stack"><section class="card table-wrap"><table class="table"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col" class="num">Totaal</th></tr></thead><tbody>${rows}</tbody></table></section></div>
+  const rows = mine.map((o) => `<tr><td class="c-main"><a class="row-link" href="/admin/orders/${o.order_number}">BUYT-${o.order_number}</a><span class="cell-sub">${esc(fmtDateTime(o.created_at))}</span></td><td class="c-status"><span class="badge badge--${esc(o.status)}">${esc({ nieuw: 'Nieuw', klaargemaakt: 'Klaargemaakt', onderweg: 'Onderweg', bezorgd: 'Bezorgd', geannuleerd: 'Geannuleerd' }[o.status] || o.status)}</span></td><td class="num tnum c-wide c-total" data-label="Totaal:">${esc(eur(o.total_final_cents ?? o.total_estimate_cents))}</td></tr>`).join('');
+  const body = `<div class="page-head"><div><h1>${esc(customer.name)} <span class="badge badge--${customer.returning ? 'c-ret' : 'c-new'}">${customer.returning ? 'Terugkerend' : 'Nieuw'}</span></h1><p>Eerste bestelling ${esc(fmtDateTime(customer.firstAt))}</p></div></div>
+<div class="detail"><div class="stack"><section class="card table-wrap"><table class="table table--mini"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col" class="num">Totaal</th></tr></thead><tbody>${rows}</tbody></table></section></div>
 <div class="stack"><section class="card card__pad"><h2>Gegevens</h2><dl class="dl">
 <dt>E-mail</dt><dd><a href="mailto:${esc(customer.email)}">${esc(customer.email)}</a></dd>
 ${customer.phone ? `<dt>Telefoon</dt><dd><a href="tel:${esc(customer.phone)}">${esc(customer.phone)}</a></dd>` : ''}
@@ -85,7 +84,7 @@ ${latest ? `<dt>Adres</dt><dd>${esc(latest.street)}<br>${esc(latest.postcode)} $
 <dt>Bestellingen</dt><dd class="tnum">${customer.orders}</dd>
 <dt>Besteed</dt><dd class="tnum">${esc(eur(customer.totalCents))}</dd>
 </dl></section></div></div>`;
-  return layout(customer.name, body, { user, csrf, active: 'particulier', counts });
+  return layout(customer.name, body, { user, csrf, active: 'particulier', counts, back });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -163,7 +162,7 @@ export async function businessPage(env, request, user, url) {
     const back = `/admin/business?tab=${tab}${kind === 'alle' ? '' : `&soort=${kind}`}`;
     body += `<div class="stack">${shown.map((q) => requestCard(q, csrf, back)).join('')}</div>`;
   } else body += `<div class="card empty"><h2>${tab === 'open' ? 'Geen open aanvragen' : 'Niets in deze lijst'}</h2><p>Aanvragen van de formulieren op de website staan hier.</p></div>`;
-  return layout('Zakelijk', body, { user, csrf, active: 'business', counts });
+  return layout('Zakelijk', body, { user, csrf, active: 'business', counts, fresh: true });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -201,10 +200,10 @@ export async function morePage(env, request, user) {
   const { csrf, counts } = await chrome(env, request);
   const body = `<div class="page-head"><div><h1>Meer</h1></div></div>
 <section class="card"><ul class="todo">
-<li><a href="/admin/customers"><span>Klanten</span>${ICON.chevron}</a></li>
-<li><a href="/admin/analytics"><span>Analytics</span>${ICON.chevron}</a></li>
-<li><a href="/admin/particulier"><span>Particuliere kant</span>${ICON.chevron}</a></li>
-<li><a href="/admin/setup-2fa"><span>2FA-sleutel maken</span>${ICON.chevron}</a></li>
+<li><a href="/admin/customers"><i class="todo__icon">${ICON.people}</i><span>Klanten</span>${ICON.chevron}</a></li>
+<li><a href="/admin/analytics"><i class="todo__icon">${ICON.chart}</i><span>Analytics</span>${ICON.chevron}</a></li>
+<li><a href="/admin/particulier"><i class="todo__icon">${ICON.archive}</i><span>Particuliere kant</span>${ICON.chevron}</a></li>
+<li><a href="/admin/setup-2fa"><i class="todo__icon">${ICON.key}</i><span>2FA-sleutel maken</span>${ICON.chevron}</a></li>
 </ul></section>
 <form method="post" action="/admin/logout" class="more-out">${csrfField(csrf)}<button class="btn btn--block" type="submit">Uitloggen (${esc(user)})</button></form>`;
   return layout('Meer', body, { user, csrf, active: 'more', counts });

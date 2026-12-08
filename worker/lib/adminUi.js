@@ -3,7 +3,8 @@
 import { esc, paymentState, PAY_LABEL } from './adminFormat.js';
 import { STATUS_LABEL } from './orderStatus.js';
 import { invoiceState, INVOICE_LABEL } from './b2b.js';
-import css from './adminCss.js';
+import baseCss from './adminCss.js';
+import mobileCss from './adminMobielCss.js';
 import js from './adminJs.js';
 import mapJs from './adminMapJs.js';
 
@@ -15,9 +16,18 @@ const hash = (s) => {
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 };
+const css = baseCss + mobileCss;
 const CSS_V = hash(css);
 const JS_V = hash(js);
 const MAP_V = hash(mapJs);
+
+// Maakt van het beheer een app op het beginscherm van de telefoon (zonder adresbalk).
+const ICON_512 = { src: '/assets/beheer-512.png', sizes: '512x512', type: 'image/png' };
+const manifest = JSON.stringify({
+  id: '/admin', name: 'BUYT Beheer', short_name: 'BUYT Beheer', lang: 'nl', start_url: '/admin', scope: '/admin', display: 'standalone',
+  background_color: '#F1F5F2', theme_color: '#F1F5F2', icons: [{ ...ICON_512, purpose: 'any' }, { ...ICON_512, purpose: 'maskable' }]
+});
+export const manifestResponse = () => new Response(manifest, { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
 
 export const assetResponse = (kind) =>
   new Response(kind === 'css' ? css : kind === 'map' ? mapJs : js, {
@@ -40,6 +50,12 @@ export const ICON = {
   more: ico('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'),
   check: ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   chevron: ico('<path d="m9 6 6 6-6 6"/>'),
+  plus: ico('<path d="M12 5v14"/><path d="M5 12h14"/>'),
+  phone: ico('<path d="M8.2 3.8 6 3.7A2.4 2.4 0 0 0 3.7 6.2 15 15 0 0 0 17.8 20.3a2.4 2.4 0 0 0 2.5-2.3v-2.2a1.5 1.5 0 0 0-1.3-1.5l-3-.4a1.5 1.5 0 0 0-1.5.7l-.8 1.3a11.6 11.6 0 0 1-5.2-5.2l1.3-.8a1.5 1.5 0 0 0 .7-1.5l-.4-3a1.5 1.5 0 0 0-1.4-1.3z"/>'),
+  mail: ico('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/>'),
+  pin: ico('<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
+  key: ico('<circle cx="8" cy="14.5" r="4"/><path d="m11 11.5 8-8"/><path d="m16 6.5 2.5 2.5"/>'),
+  archive: ico('<rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v9.5h14V9"/><path d="M10 13h4"/>'),
   logout: ico('<path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/>')
 };
 
@@ -87,34 +103,41 @@ function headers(extraScript = '', maps = false) {
     'X-Frame-Options': 'DENY',
     'Content-Security-Policy': maps
       // Google Maps heeft een paar extra bronnen nodig (alleen op de pagina met de kaart): scripts, kaartbeelden, lettertypen en inline stijl.
-      ? "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://maps.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; connect-src https://*.googleapis.com https://*.google.com https://*.gstatic.com data: blob:; worker-src blob:; child-src blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
-      : `default-src 'none'; style-src 'self'; script-src 'self'${extraScript}; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`
+      ? "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://maps.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; connect-src https://*.googleapis.com https://*.google.com https://*.gstatic.com data: blob:; manifest-src 'self'; worker-src blob:; child-src blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+      : `default-src 'none'; style-src 'self'; script-src 'self'${extraScript}; font-src 'self'; img-src 'self' data:; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`
   };
 }
 
-const head = (title, brand = 'BUYT Beheer') => `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><title>${esc(title)} · ${esc(brand)}</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=${CSS_V}"></head>`;
+// De app-onderdelen horen bij het beheer, niet bij de gedeelde bezorglijst (die heeft een ander merk in de titel).
+const APP_HEAD = '<link rel="manifest" href="/admin/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/beheer-512.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BUYT Beheer">';
+// Het script laadt vóór de eerste weergave (blocking=render), anders mist de schermovergang zijn richting.
+const script = `<script src="/admin/admin.js?v=${JS_V}" defer blocking="render"></script>`;
+const head = (title, brand = 'BUYT Beheer') => `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><meta name="theme-color" content="#F1F5F2"><title>${esc(title)} · ${esc(brand)}</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=${CSS_V}">${brand === 'BUYT Beheer' ? APP_HEAD : ''}${script}</head>`;
 
 // Pagina zonder navigatie (inloggen).
 export function bare(title, body, { qr = false, brand = 'BUYT Beheer' } = {}) {
-  const scripts = `${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}<script src="/admin/admin.js?v=${JS_V}" defer></script>`;
+  const scripts = `${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}`;
   return new Response(`${head(title, brand)}<body>${body}${scripts}</body></html>`, { headers: headers(qr ? ' https://cdnjs.cloudflare.com' : '') });
 }
 
 // Pagina met navigatie. `user` is de naam van de ingelogde beheerder, `csrf` het token voor formulieren.
-export function layout(title, body, { user, csrf, active = '', counts = {}, status = 200, qr = false, maps = null } = {}) {
+// `back` ([adres, naam]) is het scherm erboven; `up` hetzelfde, maar alleen op telefoon (schermen onder Meer). `fresh`: op
+// telefoon vernieuwt de pagina zichzelf als je de app na een tijdje weer opent.
+export function layout(title, body, { user, csrf, active = '', counts = {}, status = 200, qr = false, maps = null, back = null, up = back, fresh = false } = {}) {
+  const cls = [up && 'has-back', /class="[^"]*\bdock\b/.test(body) && 'has-dock', body.includes('data-fab') && 'has-fab'].filter(Boolean).join(' ');
   const link = (n, cls = '', aliases = []) => {
     const c = n.count && counts[n.count] > 0 ? `<span class="count" aria-label="${counts[n.count]} nieuw">${counts[n.count]}</span>` : '';
     return `<a href="${n.href}"${active === n.key || aliases.includes(active) ? ' aria-current="page"' : ''}${cls}>${n.icon}<span>${esc(n.label)}</span>${c}</a>`;
   };
   const logout = `<form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="${esc(csrf)}"><button class="linklike" type="submit">Uitloggen</button></form>`;
   const logo = `<a class="brand" href="/admin"><img src="/assets/logo-still.svg" alt="" width="52" height="49"><span>BUYT <small>Beheer</small></span></a>`;
-  const html = `${head(title)}<body><a class="skip" href="#main">Naar de inhoud</a>
+  const html = `${head(title)}<body class="${cls}"${fresh ? ' data-fresh' : ''}><a class="skip" href="#main">Naar de inhoud</a>
 <div class="app">
 <aside class="side" aria-label="Hoofdmenu">${logo}<nav class="nav">${NAV.map((n) => link(n)).join('')}</nav>
 <div class="side__foot"><span class="who">${esc(user)}</span><a href="/admin/particulier" class="linklike">Particuliere kant</a><a href="/admin/setup-2fa" class="linklike">2FA-sleutel maken</a>${logout}</div></aside>
-<header class="top">${logo}${logout}</header>
-<main id="main" class="main">${body}</main>
-<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics'] : [])).join('')}</nav>
-</div>${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}<script src="/admin/admin.js?v=${JS_V}" defer></script>${maps ? `<script src="/admin/map.js?v=${MAP_V}"></script><script async defer src="https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(maps.key)}&amp;callback=initBuytMap&amp;loading=async&amp;v=weekly"></script>` : ''}</body></html>`;
+<header class="top${up ? '' : ' top--root'}">${up ? `<a class="top__back" href="${up[0]}" aria-label="Terug naar ${esc(up[1])}">${ICON.chevron}</a>` : ''}<span class="top__title" aria-hidden="true">${esc(title)}</span></header><div class="loadbar" aria-hidden="true"></div>
+<main id="main" class="main">${back ? `<a class="back" href="${back[0]}">← ${esc(back[1])}</a>` : ''}${body}</main>
+<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics', 'particulier'] : [])).join('')}</nav>
+</div>${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}${maps ? `<script src="/admin/map.js?v=${MAP_V}"></script><script async defer src="https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(maps.key)}&amp;callback=initBuytMap&amp;loading=async&amp;v=weekly"></script>` : ''}</body></html>`;
   return new Response(html, { status, headers: headers(qr ? ' https://cdnjs.cloudflare.com' : '', Boolean(maps)) });
 }
