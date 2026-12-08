@@ -179,3 +179,6 @@ main .zb-cases { padding-bottom: 0; }
 .news__card { box-shadow: none; }
 .news__submit { justify-content: center; }
 .news__submit .btn__label { flex: none; }
+
+/* Footerlogo: het bestand heeft links lege ruimte; het haar begint nu op de lijn van de tekst eronder, "BUYT" schuift mee */
+.footer .footer__brandlogo { margin-left: -.32em; }
