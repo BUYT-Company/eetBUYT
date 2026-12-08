@@ -70,6 +70,7 @@
     banner = document.createElement('div');
     banner.className = 'consent';
     banner.setAttribute('role', 'dialog');
+    banner.tabIndex = -1;
     banner.setAttribute('aria-labelledby', 'consent-title');
     banner.setAttribute('aria-describedby', 'consent-text');
     banner.innerHTML = `
@@ -91,8 +92,8 @@
     if (!banner) build();
     banner.hidden = false;
     requestAnimationFrame(() => banner.classList.add('is-open'));
-    const first = banner.querySelector('[data-consent="ja"]');
-    if (first) first.focus({ preventScroll: true });
+    /* Focus op de melding zelf, niet op Accepteren: beide keuzes staan gelijkwaardig. */
+    banner.focus({ preventScroll: true });
   };
 
   const choose = (choice) => {

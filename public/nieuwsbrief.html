@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Losse inschrijfpagina voor de nieuwsbrief, bedoeld voor de link in een Instagram-story (eetbuyt.nl/nieuwsbrief).
        Inschrijvingen komen in Supabase (newsletter_signups) met source 'instagram'. -->
   <title>Nieuwsbrief | BUYT</title>
@@ -29,9 +29,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=9">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20270123">
+  <link rel="stylesheet" href="css/style.css?v=20270125">
+  <link rel="stylesheet" href="css/mobiel.css?v=1" media="screen and (max-width: 720px)">
   <script>document.documentElement.classList.add('js')</script>
-  <script src="js/consent.js?v=3" defer></script>
+  <script src="js/consent.js?v=4" defer></script>
   <script src="js/vink.js" defer></script>
   <script src="js/nieuwsbrief.js?v=3" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -63,9 +64,9 @@
           <input type="hidden" name="source" value="instagram">
           <p class="hp"><label>Niet invullen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label class="news__field-label" for="n-email">Je e-mailadres</label>
-          <input class="news__input" id="n-email" name="email" type="email" inputmode="email" placeholder="naam@voorbeeld.nl" autocomplete="email" required>
+          <input class="news__input" id="n-email" enterkeyhint="send" name="email" type="email" inputmode="email" placeholder="naam@voorbeeld.nl" autocomplete="email" required>
           <button class="btn btn--primary news__submit vink" type="submit"><span class="vink__fill" aria-hidden="true"></span><span class="btn__label">Inschrijven</span><span class="btn__arrow" aria-hidden="true">&rarr;</span><span class="vink__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></span></button>
-          <div class="cf-turnstile" data-sitekey="0x4AAAAAAFDeT2-O8JOwUgcN" data-language="nl"></div>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAFDeT2-O8JOwUgcN" data-language="nl" data-theme="light"></div>
           <p class="form__msg form__msg--err" role="alert" hidden>Je inschrijving is niet gelukt. Controleer je e-mailadres en probeer het opnieuw.</p>
           <p class="news__privacy">Lees in onze <a href="privacy.html">privacyverklaring</a> hoe we met je gegevens omgaan.</p>
         </form>

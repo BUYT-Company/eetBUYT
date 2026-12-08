@@ -16,6 +16,7 @@ import { orderConfirmationEmail, orderInternalEmail } from './lib/emailTemplates
 import { upcomingDates } from './lib/delivery.js';
 import { currentUserName, handleLogin, logoutResponse, redirectToLogin, setup2fa, csrfToken, checkPost } from './lib/adminAuth.js';
 import { assetResponse } from './lib/adminUi.js';
+import { serveVideo, VIDEO_PATHS } from './lib/video.js';
 import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNote, postInvoice } from './lib/adminOrders.js';
 import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './lib/adminDelivery.js';
 import { analyticsPage } from './lib/adminAnalytics.js';
@@ -524,6 +525,8 @@ export default {
     if (pathname === '/admin' || pathname.startsWith('/admin/')) return handleAdmin(request, env, ctx, url);
 
     if (FAVICON_PATHS.has(pathname) && (request.method === 'GET' || request.method === 'HEAD')) return serveFavicon(request, env, url);
+
+    if (VIDEO_PATHS.has(pathname)) return serveVideo(request, env);
 
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 

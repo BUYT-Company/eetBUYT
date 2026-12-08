@@ -160,25 +160,25 @@
     root.classList.add('is-ready');
     $$('.hero [data-split]').forEach((el) => el.classList.add('in'));
   };
+  /* Weigert de telefoon het automatisch afspelen (bijv. energiebesparing), dan start de video bij de eerste aanraking. */
+  const heroVideo = reduceMotion ? null : $('.hero__video');
+  const playHero = () => { if (heroVideo && heroVideo.paused) heroVideo.play().catch(() => {}); };
+  window.addEventListener('touchend', playHero, { once: true, passive: true });
   const runIntro = () => {
     const intro = $('.intro');
     if (!intro || !root.classList.contains('intro-on')) { ready(); return; }
     const bg = $('.intro__bg', intro);
     const logo = $('.intro__logo', intro);
     const wave = $('.intro__wave', intro);
-    /* De hero-video wacht verborgen (wel alvast laden). Zodra de golf het hele scherm bedekt, start hij
-       vanaf het begin, zodat de golf hem bij het omhoog schuiven als een gordijn onthult. */
-    const heroVideo = $('.hero__video');
-    if (heroVideo) { heroVideo.autoplay = false; heroVideo.preload = 'auto'; heroVideo.pause(); }
+    /* De hero-video speelt al onzichtbaar; de golf onthult hem bij het omhoog schuiven als een gordijn.
+       Niet pauzeren of terugspoelen: daar loopt hij op de telefoon op vast. */
     let videoStarted = false;
     const startVideo = (instant) => {
       if (!heroVideo || videoStarted) return;
       videoStarted = true;
-      try { heroVideo.currentTime = 0; } catch (_) {}
       if (instant) heroVideo.style.transition = 'none';
       heroVideo.style.opacity = '1';
-      const p = heroVideo.play();
-      if (p && p.catch) p.catch(() => {});
+      playHero();
     };
     const timers = [];
     let finished = false;

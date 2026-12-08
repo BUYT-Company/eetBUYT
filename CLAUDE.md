@@ -15,12 +15,14 @@ BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). Sinds dece
 
 ## Techniek en deploy
 - Site: statische HTML/CSS/JS in `public/`, geen buildstap, geen npm voor de site. Vanilla animaties (WAAPI, CSS, IntersectionObserver), geen GSAP of Lenis. Respecteer `prefers-reduced-motion` en no-JS-fallbacks.
+- **Telefoon (max. 720px):** alle regels staan in `public/css/mobiel.css`, dat elke pagina ná `style.css` laadt. Nieuwe telefoonregels daar, niet in `style.css`.
+- Herovideo: loopt via `worker/lib/video.js` (deelverzoeken, nodig voor iPhone). Een nieuwe videonaam ook in `run_worker_first` (`wrangler.jsonc`) zetten. De video in de intro nooit pauzeren of terugspoelen.
 - Backend: Cloudflare Worker `buyt-website` (`worker/index.js`, `worker/lib/*`), config in `wrangler.jsonc`. Alleen `public/` wordt geserveerd. Supabase (EU, project "BUYT Website Database", ID `hfaaufsdonsitjfwzvrk`, het enige project) bewaart bestellingen: de browser praat nooit met Supabase, alleen de Worker (gewone `fetch` naar PostgREST, geen SDK). Migraties in `supabase/migrations/`.
 - **Live staat op Cloudflare, branch `cloudflare-supabase`.** Netlify is helemaal weg (map `netlify/` en `netlify.toml` zijn verwijderd) en `main` is achterhaald: stel niets voor voor Netlify. De Mollie- en bestelcode in de Worker slaapt sinds de overstap naar de bitterbal.
 - `public/data/products.json` en `worker/lib/sheetPrices.js` horen bij de slapende webshop: niet weghalen, de Worker importeert ze.
 - Formulieren (bestellen, contact, samenwerken) posten naar `/api/request`; `worker/lib/requestForm.js` controleert ze en zet extra velden als regels in het bericht. Oude adressen worden doorgestuurd via `public/_redirects`.
 - Beheerportaal onder `/admin` (wachtwoord plus code), ingericht op zakelijke verkoop: aanvragen, bestellingen met factuurstatus, klanten (CRM, vaste wekelijkse bestellingen), bezorging, analytics. De particuliere kant is bewaard onder `/admin/particulier`. Voorraad en de TringTring-koppeling zijn nog niet gebouwd. Zie [docs/ontwerp-beheerportaal.md](docs/ontwerp-beheerportaal.md) §11.
-- Tests: `node --test worker/test/*.test.mjs` (87 tests, allemaal geslaagd op 7 dec 2026).
+- Tests: `node --test worker/test/*.test.mjs` (90 tests, allemaal geslaagd op 8 dec 2026).
 - Lokaal bekijken: `.claude/launch.json` heeft `buyt-public` (poort 8124, map `public`). Let op: de Browser-pane toont verkeerde screenshots na echt scrollen; scroll met `document.body.style.marginTop = -Ypx` en wacht een paar seconden.
 
 ## Merk (bindend)

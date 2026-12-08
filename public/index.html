@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BUYT | Bitterballen van Nederlandse wilde gans</title>
   <meta name="description" content="Ganzenbitterballen voor horeca, cateraars en evenementen. Een ragout met diepe smaak van wilde gans uit de Nederlandse polder, in een krokant jasje.">
   <link rel="canonical" href="https://eetbuyt.nl/">
@@ -69,7 +69,8 @@
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/hero-video-poster.webp?v=20261206" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/style.css?v=20270123">
+  <link rel="stylesheet" href="css/style.css?v=20270125">
+  <link rel="stylesheet" href="css/mobiel.css?v=1" media="screen and (max-width: 720px)">
   <script>
     (function () {
       var d = document.documentElement;
@@ -79,7 +80,7 @@
         if (!still && !sessionStorage.getItem('buyt-intro')) {
           d.classList.add('intro-on');
           var l = document.createElement('link');
-          l.rel = 'preload'; l.as = 'image'; l.href = 'assets/logo-animatie.svg';
+          l.rel = 'preload'; l.as = 'image'; l.href = 'assets/logo-animatie.svg'; l.fetchPriority = 'high';
           document.head.appendChild(l);
         }
       } catch (e) {}
@@ -87,11 +88,11 @@
       setTimeout(function () { d.classList.remove('intro-on'); d.classList.add('is-ready', 'force'); }, 9000);
     })();
   </script>
-  <script src="js/consent.js?v=3" defer></script>
+  <script src="js/consent.js?v=4" defer></script>
   <script src="js/brand.js?v=2" defer></script>
   <script src="js/fade.js?v=2" defer></script>
   <script src="js/vink.js" defer></script>
-  <script src="js/main.js?v=20270102" defer></script>
+  <script src="js/main.js?v=20270103" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="js/header-hide.js" defer></script>
   <script src="js/waarom.js?v=6" defer></script>
@@ -143,9 +144,11 @@
       </div>
       <div class="wrap hero__inner">
         <div class="hero__copy">
+          <div class="hero__head">
           <h1 id="hero-title" data-split>Wild op de <em>borrelplank.</em></h1>
           <p class="hero__sub" data-in style="--d:1">Bitterballen van Nederlandse wilde gans.</p>
-          <p class="lead" data-in style="--d:1">In Nederland worden elk jaar meer dan 330.000<sup class="fn" id="bron-1-ref"><a href="#bron-1" aria-label="Bron 1, onderaan de pagina">1</a></sup> ganzen gedood om schade en overlast bij boeren te voorkomen. Van al die ganzen blijft een te groot deel onbenut. BUYT brengt de gans op het bord. <a class="lead__more" href="verhaal.html">Lees meer<span class="lead__arrow" aria-hidden="true">&rarr;</span></a></p>
+          </div>
+          <p class="lead" data-in style="--d:1">In Nederland worden elk jaar meer dan <span style="white-space:nowrap">330.000<sup class="fn" id="bron-1-ref"><a href="#bron-1" aria-label="Bron 1, onderaan de pagina">1</a></sup></span> ganzen gedood om schade en overlast bij boeren te voorkomen. Van al die ganzen blijft een te groot deel onbenut. BUYT brengt de gans op het bord. <a class="lead__more" href="verhaal.html">Lees meer<span class="lead__arrow" aria-hidden="true">&rarr;</span></a></p>
           <div class="hero__actions" data-in style="--d:2">
             <div class="hero__order">
               <a class="btn btn--primary" href="#bestelformulier"><span class="btn__label">Doos bestellen</span><span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
@@ -172,11 +175,11 @@
         <div class="waitlist__fields">
           <div class="waitlist__row">
             <label class="sr-only" for="f-nieuwsbrief">E-mailadres</label>
-            <input id="f-nieuwsbrief" name="email" type="email" placeholder="Jouw e-mailadres" autocomplete="email" required>
+            <input id="f-nieuwsbrief" name="email" type="email" placeholder="Jouw e-mailadres" enterkeyhint="send" autocomplete="email" required>
             <button class="btn btn--primary vink" type="submit"><span class="vink__fill" aria-hidden="true"></span><span class="btn__label">Abonneer me op de nieuwsbrief</span><span class="vink__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></span></button>
           </div>
           <p class="waitlist__privacy">Afmelden kan altijd. Lees de <a href="privacy.html">privacyverklaring</a>.</p>
-          <div class="cf-turnstile" data-sitekey="0x4AAAAAAFDeT2-O8JOwUgcN" data-language="nl" data-appearance="interaction-only"></div>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAFDeT2-O8JOwUgcN" data-language="nl" data-theme="light" data-appearance="interaction-only"></div>
           <p class="form__msg form__msg--ok" role="status" hidden>Bedankt, je bent ingeschreven. Wild!</p>
           <p class="form__msg form__msg--err" role="alert" hidden>Je inschrijving is niet gelukt. Probeer het later opnieuw.</p>
         </div>
@@ -411,7 +414,7 @@
             <div class="field-row">
               <div class="field">
                 <label for="f-postcode">Postcode <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" placeholder="1012 LG" pattern="\s*[1-9][0-9]{3}\s?[A-Za-z]{2}\s*" maxlength="9" required>
+                <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" placeholder="1012 LG" autocapitalize="characters" pattern="\s*[1-9][0-9]{3}\s?[A-Za-z]{2}\s*" maxlength="9" required>
               </div>
               <div class="field">
                 <label for="f-plaats">Plaats <span class="req" aria-hidden="true">*</span></label>
@@ -423,7 +426,7 @@
                 <label for="f-dozen">Aantal dozen <span class="req" aria-hidden="true">*</span></label>
                 <div class="teller">
                   <button type="button" class="teller__knop" data-stap="-1" aria-label="Een doos minder">&minus;</button>
-                  <input id="f-dozen" name="dozen" type="number" min="1" max="999" step="1" value="1" aria-describedby="f-dozen-hint" required>
+                  <input id="f-dozen" name="dozen" type="number" inputmode="numeric" min="1" max="999" step="1" value="1" aria-describedby="f-dozen-hint" required>
                   <button type="button" class="teller__knop" data-stap="1" aria-label="Een doos meer">+</button>
                 </div>
                 <span class="teller__hint" id="f-dozen-hint" aria-live="polite">1 doos = 54 bitterballen</span>

@@ -13,7 +13,7 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 - SEO meenemen bij elke tekst- of paginawijziging (`/seo`; weigert localhost).
 - Code netjes, simpel en georganiseerd (plugin ponytail).
 - Nooit committen of pushen zonder duidelijk ja.
-- Cache-versie ophogen bij elke wijziging in CSS of JS, in alle HTML-pagina's (nu `style.css?v=20270123`, `main.js?v=20270102`). Anders ziet de eigenaar de oude versie.
+- Cache-versie ophogen bij elke wijziging in CSS of JS, in alle HTML-pagina's (nu `style.css?v=20270125`, `mobiel.css?v=1`, `main.js?v=20270103`). Anders ziet de eigenaar de oude versie.
 
 ## Ontwerpbesluiten
 **Vorm**
@@ -53,6 +53,13 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 - "Verstuur aanvraag" is zo breed als zijn tekst (op telefoon volle breedte) en heeft bij succes dezelfde vink-animatie als de nieuwsbriefknop.
 
 - Geen vaste knop "Doos bestellen" meer onderin op telefoon (besluit eigenaar, 7 dec 2026); bestellen kan via de knoppen op de pagina en het menu.
+
+**Telefoon (besluit eigenaar, 8 dec 2026; `css/mobiel.css`)**
+- Zijmarge 20px, 56px tussen blokken, koppen links, hoofdknoppen over de volle breedte. Foto's en kleurvlakken van rand tot rand.
+- Homepage: hero met alleen kop en knoppen, het 330.000-verhaal eronder; product vóór de nieuwsbrief (limoen, na het bestelformulier); formulier vóór de borrelkaart.
+- Ons verhaal: regels in plaats van kaarten, partnertekst onder de foto, stappen als veegrij, videoblok verborgen tot er een video is.
+- Cookiemelding: beide keuzes even zwaar.
+- Skill `mobile-native` toegepast: hover alleen bij een muis (`@media (hover: hover) and (pointer: fine)`), invoervelden minstens 16px, veilige randen via `env()`. Verversen door omlaag te trekken blijft bewust werken.
 
 **FAQ**
 - Rustig, inhoud voorop. Koppen en vragen klappen uit en in met een rolanimatie; + draait naar een limoen −. "Bestellen" staat standaard open.
