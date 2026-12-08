@@ -5,14 +5,16 @@ Wat al klaar is staat onderaan. Vink af en verwijder wat klaar is.
 ## Ganzenbitterbal (live sinds 7 december 2026)
 De site is omgebouwd naar één product voor zakelijke afnemers; migratie 0013 is uitgevoerd. Verkoop start in de week van 14 december. Nog te doen:
 - [ ] **Na het uitrollen:** standaard dozenprijs invullen onder Beheer > Klanten, en de drie formulieren op de echte site testen (Turnstile, mail, pushmelding).
-- [ ] **Voorwaarden artikel 7** gaat uit van een keuze uit bezorgmomenten; in werkelijkheid noemt de klant een gewenste dag en bevestigt BUYT of die kan. De juridische collega kijkt hiernaar (8 dec).
+- [x] **Voorwaarden en privacyverklaring van 8 december 2026** staan op de site (artikel 7: gewenste dag, BUYT bevestigt).
 - [ ] **Voorraad (fase 2)** en daarna de **TringTring-koppeling (fase 3)**, zie [ontwerp-beheerportaal.md](ontwerp-beheerportaal.md) §11.
-- [ ] **Vóór verkoop: de ingrediëntenlijst** (wettelijk verplicht) op `public/ingredientenlijst.html` zetten; daar staat nu "onderweg". Verwacht 8 dec 2026.
-- [ ] **Definitieve ingrediënten- en allergenenlijst** van de producent; nu staat er een voorlopige op `bitterbal.html`.
+- [x] **Ingrediëntenlijst** (concept, 8 dec 2026) op `public/ingredientenlijst.html`, met pdf in `public/assets/legal/`. De pdf is de pagina zelf, afgedrukt met `chrome --headless=new --no-pdf-header-footer --print-to-pdf=...`: na elke wijziging opnieuw afdrukken.
+- [ ] **Vóór verkoop: lijst definitief maken.** De verwerker moet "kan sporen bevatten van" invullen; daarna "Concept" en `noindex` weghalen, pagina in `sitemap.xml`, pdf opnieuw.
+- [ ] **FAQ "Wat zit er in de bitterbal?"** op de homepage noemt ganzenborst, gekarameliseerde ui, salie, jeneverbes en gerookt zeezout; dat volgt niet uit de ingrediëntenlijst. Eigenaar controleert.
 - [ ] **Foto's en video's van de bitterbal**; nu een tijdelijke foto (`assets/bitterbal-*.jpg`) en de bestaande herovideo.
 - [ ] **Levertijd van TringTring** invullen (stappen en FAQ op de homepage, `levering-verzending.html`).
-- [ ] **Prijs:** artikel 4.5 van de voorwaarden belooft een prijs bij elk product; op de site staat "prijs op aanvraag". De eigenaar komt later met de prijs per doos; tot dan zo laten.
-- [ ] **Privacy nalezen:** TringTring en de facturen staan nu in de verklaring; ook het verwerkingsregister bijwerken.
+- [ ] **Prijs:** op de site "prijs op aanvraag" (de voorwaarden van 8 dec gaan uit van een prijsvoorstel). De eigenaar komt later met de prijs per doos.
+- [ ] **Privacyverklaring: boekhoudpakket** (GoDutch of Moneybird) toevoegen zodra gekozen; de zin staat nu niet online (HTML-opmerking in `privacy.html`).
+- [ ] **Verwerkingsregister** bijwerken; de verklaring zegt dat er verwerkersovereenkomsten zijn, dus die van Supabase, Cloudflare, Resend en TransIP vastleggen.
 
 De onderdelen hieronder over Mollie, de webshop en `zakelijk-bestellen.html` gelden niet meer zolang er alleen zakelijk verkocht wordt.
 

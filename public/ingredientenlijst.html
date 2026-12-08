@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=9">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20270123">
+  <link rel="stylesheet" href="css/style.css?v=20261208">
   <script>document.documentElement.classList.add('js')</script>
   <script src="js/consent.js?v=3" defer></script>
   <script src="js/brand.js?v=2" defer></script>
@@ -28,7 +28,7 @@
   <script src="js/subpage.js" defer></script>
   <script src="js/header-hide.js" defer></script>
 </head>
-<body>
+<body class="ing-page">
   <a class="skip" href="#main">Naar de inhoud</a>
 
   <header class="site-header">
@@ -52,15 +52,77 @@
     </div>
   </header>
 
-  <main id="main" class="thanks-page">
-    <div class="wrap thanks">
-      <div class="thanks__status">
-        <span class="thanks__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>
-        <h1>De ingredi&euml;ntenlijst is <em>onderweg</em></h1>
-        <p>We zetten de volledige lijst binnenkort hier neer. Bij elke levering staat de volledige informatie op het etiket.</p>
-        <p>Nu al een vraag over ingredi&euml;nten of allergenen? <span style="white-space:nowrap"><a href="index.html#vragen">Stuur ons een bericht</a>.</span></p>
-        <a class="btn btn--dark" href="bitterbal.html"><span class="btn__label">Naar onze bitterbal</span></a>
+  <main id="main" class="ing">
+    <div class="wrap ing__wrap">
+      <div class="ing__letterhead" aria-hidden="true">
+        <span class="ing__mark"></span><span class="ing__brand">BUYT</span>
+        <span class="ing__doc">Ingredi&euml;ntenlijst en productinformatie</span>
       </div>
+
+      <header class="ing__head">
+        <h1>Wild ganzenvlees <em>bitterbal</em></h1>
+        <p class="ing__sub">Ingredi&euml;ntenlijst en productinformatie van onze diepvriesbitterbal voor de horeca.</p>
+        <p class="ing__meta"><span class="ing__concept">Concept</span> Versie 8 december 2026</p>
+        <a class="btn btn--dark btn--sm ing__download" href="assets/legal/ingredientenlijst-ganzenbitterbal-08122026.pdf" download><span class="btn__label">Download als PDF</span></a>
+      </header>
+
+      <dl class="ing__facts">
+        <div><dt>Inhoud</dt><dd>54 stuks van 30 g (1,62 kg)</dd></div>
+        <div><dt>Ganzenvlees</dt><dd>25%</dd></div>
+        <div><dt>EAN</dt><dd>8721284441328</dd></div>
+        <div><dt>Erkenningsnummer verwerker</dt><dd>NL 224856 EG</dd></div>
+      </dl>
+
+      <section class="ing__hagel" aria-labelledby="hagel-title">
+        <h2 id="hagel-title">Let op: kan hagel bevatten</h2>
+        <p>Dit product is gemaakt van vlees van wilde ganzen die tijdens de jacht met hagel zijn gedood. Ondanks zorgvuldige verwerking kunnen er <strong>hagelkorrels</strong> (kleine metalen bolletjes) in het product achterblijven. Wees hierop bedacht bij het serveren en eten.</p>
+      </section>
+
+      <section class="ing__block" aria-labelledby="lijst-title">
+        <h2 id="lijst-title">Ingredi&euml;nten</h2>
+        <p class="ing__list">Wild ganzenvlees 25% (kan hagel bevatten), groentebouillon (<strong>SELDERIJ</strong>), water, paneermeel (<strong>TARWEBLOEM</strong>, gist, zout), <strong>TARWEBLOEM</strong>, margarine (plantaardige oli&euml;n en vetten (palmolie, raapolie), water, zout, emulgator: E471, citroensap, vitamine A, vitamine D3), ui, battermix (<strong>SOJABLOEM</strong>, zetmeel (<strong>TARWE</strong>), <strong>TARWEBLOEM</strong>, erwteneiwit, verdikkingsmiddelen: E466, E415, E412, mineraalzout: E508, geleermiddel: E407a, zout, peulvruchten), rundergelatine, ma&iuml;szetmeel, verdikkingsmiddel: E461, kruiden en specerijen.</p>
+        <p class="ing__note">Allergenen staan in HOOFDLETTERS en vetgedrukt.</p>
+      </section>
+
+      <div class="ing__cols">
+        <section class="ing__block" aria-labelledby="allergenen-title">
+          <h2 id="allergenen-title">Allergenen</h2>
+          <ul class="ing__bevat" aria-label="Bevat">
+            <li>Gluten (tarwe)</li>
+            <li>Soja</li>
+            <li>Selderij</li>
+          </ul>
+          <p class="ing__niet"><strong>Bevat niet:</strong> melk, ei, vis, schaaldieren, weekdieren, pinda, noten, mosterd, sesamzaad, lupine, zwaveldioxide en sulfiet (meer dan 10 mg/kg).</p>
+          <p class="ing__niet"><strong>Kan sporen bevatten van:</strong> wordt nog bevestigd door de verwerker.</p>
+
+          <h2>Bewaren</h2>
+          <p>In de diepvries op &minus;18&nbsp;&deg;C of kouder. Ten minste houdbaar tot: zie verpakking.</p>
+          <p>Na ontdooien maximaal 2 dagen houdbaar bij maximaal 4&nbsp;&deg;C.</p>
+
+          <h2>Bereiden</h2>
+          <p>In de friteuse op 180&nbsp;&deg;C.</p>
+          <p>Bevroren: 4 &agrave; 5 minuten (maximaal 6).<br>Ontdooid: 3 &agrave; 4 minuten (maximaal 5).</p>
+        </section>
+
+        <section class="ing__block" aria-labelledby="voeding-title">
+          <h2 id="voeding-title">Voedingswaarden</h2>
+          <table class="ing__table">
+            <thead><tr><td></td><th scope="col">Per 100 g</th><th scope="col">Per stuk (30 g)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Energie</th><td>760 kJ<br>181 kcal</td><td>228 kJ<br>54 kcal</td></tr>
+              <tr><th scope="row">Vetten</th><td>9,7 g</td><td>2,9 g</td></tr>
+              <tr class="ing__sub-row"><th scope="row">waarvan verzadigd</th><td>4,8 g</td><td>1,4 g</td></tr>
+              <tr><th scope="row">Koolhydraten</th><td>14,5 g</td><td>4,4 g</td></tr>
+              <tr class="ing__sub-row"><th scope="row">waarvan suikers</th><td>0,5 g</td><td>0,2 g</td></tr>
+              <tr><th scope="row">Eiwitten</th><td>8,6 g</td><td>2,6 g</td></tr>
+              <tr><th scope="row">Zout</th><td>1,2 g</td><td>0,36 g</td></tr>
+            </tbody>
+          </table>
+          <p class="ing__note">Waarden van het onbereide (bevroren) product.</p>
+        </section>
+      </div>
+
+      <p class="ing__foot"><span>BUYT &middot; eetbuyt.nl &middot; orders@eetbuyt.nl</span><span>De informatie op de verpakking is altijd leidend.</span></p>
     </div>
   </main>
 

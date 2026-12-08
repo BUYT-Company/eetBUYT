@@ -34,13 +34,13 @@ Confirmed facts that may be stated on the site:
 
 - More than 330,000 geese were killed in the Netherlands in 2022, by shooting and gassing during moult capture (ruivangst) (Dierenbescherming factsheet, Feb 2024, p. 3). On the site the word is "gedood", never "geschoten" (owner's decision, 16 Nov 2026). No percentage for unused meat is confirmed: on the site use "een te groot deel" (owner's decision, 23 Oct 2026; earlier "het overgrote deel"). "~70%" is only an own calculation (see Onderzoek/Buyt-Bronnenoverzicht-Ganzencijfers.pdf); "95%" and "80%" must not be used.
 - The meat is wild and from Dutch soil.
-- Product (owner's PDF, Dec 2026): ganzenbitterbal. Box of 54 pieces, ca. 30 g each; 12 months at -18 °C; thaw, then fry 4 to 5 minutes (max. 6) at 180 °C; use within 3 days after thawing, do not refreeze. Ordered from 1 box. Ingredients on `bitterbal.html` are provisional; contains at least wheat (gluten).
+- Product (owner's concept ingredient list, 8 Dec 2026, `public/ingredientenlijst.html` is the source): "Wild ganzenvlees bitterbal", 25% goose meat. Box of 54 pieces of 30 g (1.62 kg), EAN 8721284441328. Store at -18 °C or colder (best before: see packaging). Deep fry at 180 °C: from frozen 4 to 5 minutes (max. 6), thawed 3 to 4 (max. 5). After thawing max. 2 days at max. 4 °C. Allergens: gluten (wheat), soy, celery. Ordered from 1 box. "May contain traces of" is still to be confirmed by the processor.
 - BUYT provides the goose, the recipe and the story; a recognised bitterballen factory makes them. Never name the factory or the meat processor. Say BUYT's own role first.
 - May contain shot (hagel); business customers must warn their guests (terms, article 9).
 - Price on request: quote within 2 working days. No free box or discount on the site.
 - The "ganzen met een betere bestemming" counter (set to 0 on 5 Oct 2026; fictive before) is hidden on the site since 16 Nov 2026 (`hidden` on `.stat--impact-count` in `index.html` and `verhaal.html`; the code stays). Owner's decision: show it only once the number is impactful. Later it will be filled automatically from BUYT's sales to horeca (one per goose).
 
-Explicitly undecided (do not present as fact): prices, TringTring lead time, the final ingredient and allergen list of the producer, bitterbal photos and videos.
+Explicitly undecided (do not present as fact): prices, TringTring lead time, "may contain traces of" and the final version of the ingredient list, bitterbal photos and videos.
 
 Terminology: Dutch throughout; "gans/ganzen", "ganzenbitterbal", "horeca"; the order button is always "Doos bestellen".
 
