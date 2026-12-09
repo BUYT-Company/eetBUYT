@@ -20,7 +20,7 @@ Het beheerportaal (`/admin`) inrichten voor de zakelijke verkoop. BUYT verkoopt 
 ## Hoe een aanvraag nu binnenkomt
 | Formulier | Plek | `soort` | Velden |
 |---|---|---|---|
-| Doos bestellen | `index.html#bestelformulier` | `bestelling` | bedrijf, naam, zaak, email, telefoon, adres, dozen, dag, bericht, akkoord |
+| Doos aanvragen | `index.html#bestelformulier` | `bestelling` | bedrijf, naam, zaak, email, telefoon, adres, dozen, dag, bericht, akkoord |
 | Contact | `index.html#vragen` | geen | naam, email, bericht |
 | Samenwerken | `verhaal.html#samenwerken` | `samenwerken` | naam, bedrijf, email, telefoon, bericht |
 

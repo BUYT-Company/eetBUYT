@@ -162,7 +162,6 @@ main .zb-cases { padding-bottom: 0; }
 .consent__title { margin-bottom: 2px; font-size: 1.02rem; }
 .consent__text { margin-bottom: 12px; font-size: .84rem; line-height: 1.4; }
 .consent__btn { min-height: 44px; padding: .5rem 1rem; }
-.consent__btn--yes { background: transparent; border-color: var(--ink); color: var(--ink); }
 
 /* Voettekst: van rand tot rand */
 .footer { padding-top: 0; }

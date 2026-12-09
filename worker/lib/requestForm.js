@@ -1,4 +1,4 @@
-// Invoercontrole voor de formulieren die naar /api/request gaan: doos bestellen, contact en samenwerken.
+// Invoercontrole voor de formulieren die naar /api/request gaan: doos aanvragen, contact en samenwerken.
 import { EMAIL, clean, normPostcode } from './input.js';
 
 export const KIND_LABEL = { bestelling: 'Bestelaanvraag', samenwerken: 'Samenwerken', vraag: 'Vraag', wachtlijst: 'Wachtlijst' };

@@ -13,7 +13,7 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 - SEO meenemen bij elke tekst- of paginawijziging (`/seo`; weigert localhost).
 - Code netjes, simpel en georganiseerd (plugin ponytail).
 - Nooit committen of pushen zonder duidelijk ja.
-- Cache-versie ophogen bij elke wijziging in CSS of JS, in alle HTML-pagina's (nu `style.css?v=20270125`, `mobiel.css?v=1`, `main.js?v=20270103`). Anders ziet de eigenaar de oude versie.
+- Cache-versie ophogen bij elke wijziging in CSS of JS, in alle HTML-pagina's (nu `style.css?v=20270125`, `mobiel.css?v=3`, `main.js?v=20270103`). Anders ziet de eigenaar de oude versie.
 
 ## Ontwerpbesluiten
 **Vorm**
@@ -33,7 +33,7 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 - Het partnerblok (met het formulier "Wil jij de volgende zijn?", `#samenwerken`) staat op `verhaal.html` na "Wie is BUYT?".
 - "wilde gans." en "BUYT-bitterballen"; "Een ragout met diepe smaak van wilde gans, in een krokant jasje."
 - Keuzekaarten: koppen uitgelijnd, niet in hoofdletters.
-- Blokkop "Bestellen"; de knoppen blijven "Doos bestellen" en linken naar `#bestelformulier` (niet naar de stappen `#bestellen`).
+- Blokkop "Bestellen"; de knoppen heten "Doos aanvragen" (sinds 9 dec 2026, eerder "Doos bestellen") en linken naar `#bestelformulier` (niet naar de stappen `#bestellen`).
 
 **Pijlen en knoppen**
 - Pijlen in ronde knoppen delen één stijl (`.arrow`). In tekstknoppen blijft de gewone `&rarr;`.
@@ -52,7 +52,7 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 
 - "Verstuur aanvraag" is zo breed als zijn tekst (op telefoon volle breedte) en heeft bij succes dezelfde vink-animatie als de nieuwsbriefknop.
 
-- Geen vaste knop "Doos bestellen" meer onderin op telefoon (besluit eigenaar, 7 dec 2026); bestellen kan via de knoppen op de pagina en het menu.
+- Geen vaste knop "Doos aanvragen" meer onderin op telefoon (besluit eigenaar, 7 dec 2026); bestellen kan via de knoppen op de pagina en het menu.
 
 **Telefoon (besluit eigenaar, 8 dec 2026; `css/mobiel.css`)**
 - Zijmarge 20px, 56px tussen blokken, koppen links, hoofdknoppen over de volle breedte. Foto's en kleurvlakken van rand tot rand.
@@ -67,7 +67,7 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 - Eén kaart: groene kopkolom links, vragen op wit. Zakelijk en rustig, want het is belangrijke informatie. Een spreekballon met gans is afgewezen.
 
 **Contactblok en bronnen**
-- Links kop, mail, telefoon, WhatsApp en een gans; rechts het formulier in een zandkleurige kaart. "Verstuur" blijft donker, zodat "Doos bestellen" de enige koraalknop is.
+- Links kop, mail, telefoon, WhatsApp en een gans; rechts het formulier in een zandkleurige kaart. "Verstuur" blijft donker, zodat "Doos aanvragen" de enige koraalknop is.
 - Bronnen blijven rustig, met een dunne lijn erboven.
 
 ## Nog open

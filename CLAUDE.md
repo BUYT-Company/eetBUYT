@@ -33,7 +33,8 @@ Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-
 - Contrast: diepgroen op koraal (4,76:1), room op groen (4,78:1) en diepgroen op limoen zijn goed; roomwitte tekst op koraal (2,73:1) is te laag; limoen op poldergroen alleen voor grote tekst of decoratie.
 - Toon (herzien3): warm en helder, uitnodigend en verbindend, niet confronterend of activistisch (BUYT is "De Ontdekker" met "De Zorger" eronder). Woorden als ontdekken, herkomst, benutten, delen. De slogan is **"Daar word je wild van!"** (volgens de eigenaar, 21 okt 2026; het huisstijl-PDF noemt "Wild van hier. Met zorg op tafel." en vervangt daarmee de oude slogan "Van prullenbak naar bord", die niet meer gebruikt wordt). Onderbouw duurzaamheidsclaims; leg herkomst en verantwoord gebruik concreet uit.
 - Logo altijd één kleur (groen op room, room op groen, donker op limoen). Bestanden `public/assets/logo-animatie.svg` en `logo-still.svg` blijven enkelkleurig poldergroen.
-- Verdienprincipe: wat geld oplevert ("Doos bestellen") zo hoog mogelijk op de pagina, bestellen in zo min mogelijk klikken. Alle bestelknoppen wijzen naar hetzelfde formulier.
+- Verdienprincipe: wat geld oplevert ("Doos aanvragen") zo hoog mogelijk op de pagina, aanvragen in zo min mogelijk klikken. Alle aanvraagknoppen wijzen naar hetzelfde formulier.
+- **Knoptekst "Doos aanvragen", niet "Doos bestellen"** (besluit eigenaar, 9 dec 2026): het is zakelijk en een aanvraag, geen webshop waar je direct afrekent. De site wordt later verder omgebouwd naar "aanvragen".
 
 ## Merkidee, doelgroep en kanalen
 Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-merkidee-doelgroep-en-kanalen.pdf` (strategisch voorstel, 3 pagina's).

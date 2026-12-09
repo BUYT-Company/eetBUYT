@@ -42,7 +42,7 @@ Confirmed facts that may be stated on the site:
 
 Explicitly undecided (do not present as fact): prices, TringTring lead time, "may contain traces of" and the final version of the ingredient list, bitterbal photos and videos.
 
-Terminology: Dutch throughout; "gans/ganzen", "ganzenbitterbal", "horeca"; the order button is always "Doos bestellen".
+Terminology: Dutch throughout; "gans/ganzen", "ganzenbitterbal", "horeca"; the order button is always "Doos aanvragen" (owner's decision, 9 Dec 2026: it is a business request, not a webshop checkout; was "Doos bestellen").
 
 ## Brand Commitments
 
@@ -59,7 +59,7 @@ Terminology: Dutch throughout; "gans/ganzen", "ganzenbitterbal", "horeca"; the o
 
 ## Product Principles
 
-1. **Money first.** What earns money ("Doos bestellen") sits as high as possible on the page, and ordering takes as few clicks as possible.
+1. **Money first.** What earns money ("Doos aanvragen") sits as high as possible on the page, and ordering takes as few clicks as possible.
 2. **Only state what is true.** Facts stay limited to the confirmed list; open decisions stay visibly open in the source, not on the page as invented claims.
 3. **One route to order.** Every order button leads to the one form at `/#bestellen`; not by mail or WhatsApp.
 4. **Honest and positive about origin.** Wild and Dutch, from bin to plate, without shock imagery.
