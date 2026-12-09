@@ -157,13 +157,27 @@
 
   /* Intro: logo, dan een groene golf. Eén keer per sessie, overslaan met een klik of toets. */
   const ready = () => {
+    setTimeout(loadTurnstile, 1500);
     root.classList.add('is-ready');
     $$('.hero [data-split]').forEach((el) => el.classList.add('in'));
   };
   /* Weigert de telefoon het automatisch afspelen (bijv. energiebesparing), dan start de video bij de eerste aanraking. */
   const heroVideo = reduceMotion ? null : $('.hero__video');
   const playHero = () => { if (heroVideo && heroVideo.paused) heroVideo.play().catch(() => {}); };
-  window.addEventListener('touchend', playHero, { once: true, passive: true });
+  /* Niet "once": een aanraking die een scroll afsluit telt op iOS niet als gebaar, dus blijf proberen tot hij speelt. */
+  if (heroVideo) {
+    ['touchend', 'click'].forEach((t) => window.addEventListener(t, playHero, { passive: true }));
+    heroVideo.addEventListener('playing', () => ['touchend', 'click'].forEach((t) => window.removeEventListener(t, playHero)), { once: true });
+  }
+  /* Turnstile (spamcheck) pas laden na de intro of bij het eerste invullen: het script is zwaar en liet de intro haperen. */
+  const loadTurnstile = () => {
+    if (!$('.cf-turnstile') || $('script[src*="challenges.cloudflare.com/turnstile"]')) return;
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    s.async = true;
+    document.head.appendChild(s);
+  };
+  document.addEventListener('focusin', loadTurnstile, { once: true });
   const runIntro = () => {
     const intro = $('.intro');
     if (!intro || !root.classList.contains('intro-on')) { ready(); return; }

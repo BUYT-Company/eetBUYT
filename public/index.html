@@ -92,8 +92,7 @@
   <script src="js/brand.js?v=2" defer></script>
   <script src="js/fade.js?v=2" defer></script>
   <script src="js/vink.js" defer></script>
-  <script src="js/main.js?v=20270103" defer></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="js/main.js?v=20270104" defer></script>
   <script src="js/header-hide.js" defer></script>
   <script src="js/waarom.js?v=6" defer></script>
 </head>
@@ -136,10 +135,11 @@
         <img src="assets/hero-video-poster.webp?v=20261206" alt="" width="1672" height="940" fetchpriority="high" decoding="async">
         <video class="hero__video" autoplay muted loop playsinline preload="metadata" poster="assets/hero-video-poster.webp?v=20261206" aria-hidden="true" tabindex="-1" disablepictureinpicture>
           <!-- Telefoon rechtop: staande uitsnede (540x960) van dezelfde video, zelfde kader als object-position 58%. Nieuwe video? Maak ook deze twee opnieuw. -->
-          <source src="assets/hero-video-mobiel.webm?v=20261207" type="video/webm" media="(max-width: 600px) and (orientation: portrait)">
+          <!-- MP4 (H.264) eerst: elke telefoon decodeert dat met de chip; Safari kiest anders soms WebM en blijft dan hangen. -->
           <source src="assets/hero-video-mobiel.mp4?v=20261207" type="video/mp4" media="(max-width: 600px) and (orientation: portrait)">
-          <source src="assets/hero-video.webm?v=20261206" type="video/webm">
+          <source src="assets/hero-video-mobiel.webm?v=20261207" type="video/webm" media="(max-width: 600px) and (orientation: portrait)">
           <source src="assets/hero-video.mp4?v=20261206" type="video/mp4">
+          <source src="assets/hero-video.webm?v=20261206" type="video/webm">
         </video>
       </div>
       <div class="wrap hero__inner">
