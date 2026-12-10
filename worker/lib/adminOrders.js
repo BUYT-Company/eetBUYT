@@ -46,17 +46,19 @@ const valid = (n) => /^\d{1,12}$/.test(String(n));
 // Wat elke pagina nodig heeft: CSRF-token en de getallen in de navigatie.
 export async function chrome(env, request) {
   const csrf = await csrfToken(request, env);
-  const counts = { newOrders: 0, newBusiness: 0, newQuestions: 0 };
+  const counts = { newOrders: 0, newBusiness: 0, newQuestions: 0, newPrivate: 0 };
   // Elke teller staat op zichzelf: faalt de ene, dan blijft de andere werken.
   const [orders, requests] = await Promise.allSettled([
     select(env, 'orders', 'select=order_number&channel=eq.zakelijk&status=eq.nieuw&limit=100'),
-    select(env, 'business_requests', 'select=id,kind&type=eq.zakelijk&status=eq.nieuw&limit=100')
+    select(env, 'business_requests', 'select=id,kind,type&type=in.(zakelijk,particulier)&status=eq.nieuw&limit=200')
   ]);
   if (orders.status === 'fulfilled') counts.newOrders = orders.value.length;
   if (requests.status === 'fulfilled') {
-    counts.newBusiness = requests.value.length;
-    // Een vraag (ook van particulieren) is geen aanvraag; de wachtlijst telt bij de vragen.
-    counts.newQuestions = requests.value.filter((q) => q.kind !== 'bestelling' && q.kind !== 'samenwerken').length;
+    const biz = requests.value.filter((q) => q.type === 'zakelijk');
+    counts.newBusiness = biz.length;
+    counts.newPrivate = requests.value.length - biz.length;
+    // Een vraag is geen aanvraag; de wachtlijst telt bij de vragen.
+    counts.newQuestions = biz.filter((q) => q.kind !== 'bestelling' && q.kind !== 'samenwerken').length;
   }
   return { csrf, counts };
 }

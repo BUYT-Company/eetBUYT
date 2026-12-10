@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Since December 2026 BUYT sells one product, the **ganzenbitterbal**, to **business customers only** (b2b): horeca, caterers and events in Amsterdam. They request a box through the form on the home page (`/#bestellen`); BUYT confirms, sends an invoice and delivers. Consumers cannot order; they can read the story and subscribe to the newsletter.
+Since December 2026 BUYT sells one product, the **ganzenbitterbal**, to **business customers only** (b2b): horeca, caterers and events in Amsterdam. They request a box through the form on the home page (`/#bestellen`); BUYT confirms, sends an invoice and delivers. Consumers cannot order online. Since 10 Dec 2026 (owner's decision) private persons can request a larger order for a party, borrel or other occasion through the separate page `/particulier`, linked from the FAQ ("Kan ik als particulier bestellen?"); it lands in the admin under "Particuliere aanvragen" and BUYT looks at what is possible. All other business wording on the site stays as it is.
 
 ## Product Purpose
 

@@ -16,14 +16,12 @@ const mailto = (email, subject) => `mailto:${esc(email)}?subject=${encodeURIComp
 // Klanten
 // ---------------------------------------------------------------------------------------------
 export async function particulierPage(env, request, user, url) {
-  const tab = url.searchParams.get('tab') === 'berichten' ? 'berichten' : 'klanten';
   const msg = MESSAGES[url.searchParams.get('m')] || null;
   const { csrf, counts } = await chrome(env, request);
-  let body = `<div class="page-head"><div><h1>Particulier</h1><p>De bewaarde kant van de oude webshop. <a href="/admin/orders?kanaal=particulier&amp;tab=alle">Bestellingen</a> · <a href="/admin/delivery?kanaal=particulier">Bezorging</a></p></div></div>
-<nav class="tabs" aria-label="Particulier"><a href="/admin/particulier"${tab === 'klanten' ? ' aria-current="page"' : ''}>Klanten</a><a href="/admin/particulier?tab=berichten"${tab === 'berichten' ? ' aria-current="page"' : ''}>Berichten</a></nav>`;
+  let body = `<div class="page-head"><div><h1>Particulier</h1><p>De bewaarde kant van de oude webshop. <a href="/admin/orders?kanaal=particulier&amp;tab=alle">Bestellingen</a> · <a href="/admin/delivery?kanaal=particulier">Bezorging</a> · <a href="/admin/particulier-aanvragen">Aanvragen en berichten</a></p></div></div>`;
   if (msg) body += flash(msg[1], msg[0]);
 
-  if (tab === 'klanten') {
+  {
     let orders = [];
     let failed = false;
     try {
@@ -46,19 +44,27 @@ export async function particulierPage(env, request, user, url) {
 <td class="c-status"><span class="badge badge--${c.returning ? 'c-ret' : 'c-new'}">${c.returning ? 'Terugkerend' : 'Nieuw'}</span></td>
 </tr>`).join('')}</tbody></table></div>`;
     }
-  } else {
-    let rows = [];
-    let failed = false;
-    try {
-      rows = await select(env, 'business_requests', 'select=id,created_at,name,email,message,status,handled_by&type=eq.particulier&order=created_at.desc&limit=100');
-    } catch (_) {
-      failed = true;
-    }
-    if (failed) body += '<p class="card card__pad error" role="alert">Kon de berichten niet ophalen. Probeer het later opnieuw.</p>';
-    else if (!rows.length) body += '<div class="card empty"><h2>Geen berichten</h2><p>Vragen uit het contactformulier staan hier, met een knop om te antwoorden.</p></div>';
-    else body += `<div class="stack">${rows.map((q) => requestCard(q, csrf, '/admin/particulier?tab=berichten')).join('')}</div>`;
   }
   return layout('Particulier', body, { user, csrf, active: 'particulier', counts, up: ['/admin/more', 'Meer'] });
+}
+
+// Particuliere aanvragen (formulier in de FAQ op de homepage), samen met de oude berichten van particulieren.
+export async function privateRequestsPage(env, request, user, url) {
+  const msg = MESSAGES[url.searchParams.get('m')] || null;
+  const { csrf, counts } = await chrome(env, request);
+  let body = '<div class="page-head"><div><h1>Particuliere aanvragen</h1><p>Feesten, borrels en andere gelegenheden: aanvragen van particulieren via de FAQ op de website.</p></div></div>';
+  if (msg) body += flash(msg[1], msg[0]);
+  let rows = [];
+  let failed = false;
+  try {
+    rows = await select(env, 'business_requests', 'select=id,created_at,type,kind,name,email,message,status,handled_by&type=eq.particulier&order=created_at.desc&limit=200');
+  } catch (_) {
+    failed = true;
+  }
+  if (failed) body += '<p class="card card__pad error" role="alert">Kon de aanvragen niet ophalen. Probeer het later opnieuw.</p>';
+  else if (!rows.length) body += '<div class="card empty"><h2>Nog geen particuliere aanvragen</h2><p>Aanvragen uit het formulier bij &ldquo;Kan ik als particulier bestellen?&rdquo; staan hier, met een knop om te antwoorden.</p></div>';
+  else body += `<div class="stack">${rows.map((q) => requestCard(q, csrf, '/admin/particulier-aanvragen')).join('')}</div>`;
+  return layout('Particuliere aanvragen', body, { user, csrf, active: 'private', counts, up: ['/admin/more', 'Meer'], fresh: true });
 }
 
 export async function particulierDetailPage(env, request, user, key) {
@@ -169,7 +175,7 @@ export async function businessPage(env, request, user, url) {
 // Status van een bericht of aanvraag wijzigen
 // ---------------------------------------------------------------------------------------------
 const backTo = (back) => {
-  if (back === '/admin/particulier?tab=berichten') return back;
+  if (back === '/admin/particulier-aanvragen') return back;
   const m = /^\/admin\/business\?tab=([a-z]+)(?:&soort=([a-z]+))?$/.exec(back || '');
   return m && pick(BIZ_TABS, m[1], '') && (!m[2] || pick(BIZ_KINDS, m[2], '')) ? back : '/admin/business';
 };
@@ -200,6 +206,7 @@ export async function morePage(env, request, user) {
   const { csrf, counts } = await chrome(env, request);
   const body = `<div class="page-head"><div><h1>Meer</h1></div></div>
 <section class="card"><ul class="todo">
+<li><a href="/admin/particulier-aanvragen"><i class="todo__icon">${ICON.people}</i><span>Particuliere aanvragen</span>${counts.newPrivate ? `<span class="count">${counts.newPrivate}</span>` : ''}${ICON.chevron}</a></li>
 <li><a href="/admin/customers"><i class="todo__icon">${ICON.people}</i><span>Klanten</span>${ICON.chevron}</a></li>
 <li><a href="/admin/analytics"><i class="todo__icon">${ICON.chart}</i><span>Analytics</span>${ICON.chevron}</a></li>
 <li><a href="/admin/particulier"><i class="todo__icon">${ICON.archive}</i><span>Particuliere kant</span>${ICON.chevron}</a></li>

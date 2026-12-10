@@ -1,13 +1,12 @@
-/* Losse nieuwsbriefpagina (eetbuyt.nl/nieuwsbrief, link in Instagram-story).
-   Stuurt hetzelfde naar /api/newsletter als het blok op de homepage, met source 'instagram'.
-   Zonder JavaScript post het formulier gewoon naar /api/newsletter en komt de bezoeker terug op ?ingeschreven=1.
+/* Losse formulierpagina's in dezelfde stijl: de nieuwsbrief (eetbuyt.nl/nieuwsbrief, link in Instagram-story, naar
+   /api/newsletter met source 'instagram') en de particuliere aanvraag (eetbuyt.nl/particulier, naar /api/request).
+   Het formulier post naar zijn eigen action, met alle velden. Zonder JavaScript post het gewoon (nieuwsbrief: terug op ?ingeschreven=1).
    Bij succes: de knop vult zich van links naar rechts met limoen, er popt een vinkje in, daarna verschijnt de bevestiging. */
 (() => {
-  const form = document.querySelector('form[name="nieuwsbrief-pagina"]');
+  const form = document.querySelector('form.news__form');
   if (!form) return;
   const done = document.querySelector('.news__done');
   const err = form.querySelector('.form__msg--err');
-  const email = form.elements.email;
   const button = form.querySelector('button[type="submit"]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canAnimate = !reduceMotion && typeof button.animate === 'function';
@@ -46,9 +45,10 @@
     e.preventDefault();
     if (button.classList.contains('is-done')) return;
     err.hidden = true;
-    if (!email.checkValidity()) {
+    const invalid = form.querySelector(':invalid');
+    if (invalid) {
       err.hidden = false;
-      email.focus();
+      invalid.focus();
       return;
     }
     button.disabled = true;
@@ -56,15 +56,10 @@
     let ok = false;
     try {
       const data = Object.fromEntries(new FormData(form));
-      const res = await fetch('/api/newsletter', {
+      const res = await fetch(form.getAttribute('action'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: data.email,
-          source: 'instagram',
-          'bot-field': data['bot-field'],
-          turnstile: data['cf-turnstile-response']
-        })
+        body: JSON.stringify({ ...data, turnstile: data['cf-turnstile-response'] })
       });
       if (!res.ok) throw new Error(String(res.status));
       ok = true;
@@ -78,8 +73,9 @@
       button.disabled = false;
       return;
     }
-    try { localStorage.setItem('buyt-nieuwsbrief', 'ingeschreven'); } catch (_) {}
-    if (window.buytTrack) window.buytTrack('sign_up', { method: 'nieuwsbrief-instagram' });
+    const lead = form.getAttribute('action') === '/api/request';
+    if (!lead) try { localStorage.setItem('buyt-nieuwsbrief', 'ingeschreven'); } catch (_) {}
+    if (window.buytTrack) window.buytTrack(lead ? 'generate_lead' : 'sign_up', lead ? { form: 'particulier' } : { method: 'nieuwsbrief-instagram' });
     celebrate();
   });
 })();

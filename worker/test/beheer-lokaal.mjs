@@ -40,7 +40,8 @@ const ask = (n, kind, status, extra) => ({ id: uuid(200 + n), type: 'zakelijk', 
 const business_requests = [
   ask(1, 'bestelling', 'nieuw', { company: 'Bistro Bestaat Niet', boxes: 5, street: 'Proefplein 1', postcode: '1017 AA', city: 'Amsterdam', wanted_day: 'Donderdag', business_type: 'Restaurant', message: 'Graag voor 11 uur, dan is de keuken nog rustig.' }),
   ask(2, 'samenwerken', 'nieuw', { message: 'Ik beheer een stuk polder en wil graag meedenken over wat er met de ganzen gebeurt.' }),
-  ask(3, 'vraag', 'in_gesprek', { company: 'Lunchroom Fantasie', message: 'Kunnen de bitterballen ook in de airfryer?', handled_by: 'Skip' })
+  ask(3, 'vraag', 'in_gesprek', { company: 'Lunchroom Fantasie', message: 'Kunnen de bitterballen ook in de airfryer?', handled_by: 'Skip' }),
+  ask(4, 'bestelling', 'nieuw', { type: 'particulier', phone: '', name: 'Sam Verzonnen', email: 'sam@example.com', message: 'Verjaardagsborrel op 14 maart in Amsterdam, zo\'n 60 gasten.' })
 ];
 const db = {
   customers, orders, business_requests, settings: [{ id: 1, box_price_cents: 4500 }], delivery_shares: [{ id: uuid(300), delivery_date: day(0), created_by: 'Skip', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 6e7).toISOString(), revoked_at: null, opened_count: 2 }],

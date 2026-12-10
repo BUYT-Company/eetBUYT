@@ -9,6 +9,13 @@ export function validateRequest(data) {
   const email = clean(data.email, 200);
   if (!name || !EMAIL.test(email)) return { ok: false };
 
+  // Particuliere aanvraag (FAQ op de homepage): naam, e-mail en een bericht over de gelegenheid.
+  if (data.soort === 'particulier') {
+    const message = clean(data.bericht, 3000);
+    if (!message) return { ok: false };
+    return { ok: true, value: { name, email, type: 'particulier', kind: 'bestelling', message } };
+  }
+
   const kind = data.soort === 'bestelling' || data.soort === 'samenwerken' ? data.soort : 'vraag';
   const value = {
     name,
@@ -44,7 +51,7 @@ export function validateRequest(data) {
 // Leesbare tekst voor de mail naar de zakelijke mailbox.
 export function requestSummary(v) {
   const lines = [
-    ['Soort aanvraag', KIND_LABEL[v.kind]],
+    ['Soort aanvraag', v.type === 'particulier' ? 'Particuliere aanvraag' : KIND_LABEL[v.kind]],
     ['Bedrijf', v.company],
     ['Telefoon', v.phone],
     ['Type zaak', v.business_type],

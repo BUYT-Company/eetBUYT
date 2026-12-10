@@ -88,7 +88,8 @@ export default `
   .todo { overflow: hidden; border-radius: 0 0 var(--radius) var(--radius); }
   .todo:first-child { border-radius: var(--radius); }
   .todo a { min-height: 56px; padding: 12px var(--gut); }
-  .todo a > span { flex: 1; }
+  .todo a > span:not(.count) { flex: 1; }
+  .todo .count { flex: none; }
   .todo__icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--green-50); color: var(--green); }
   .todo .todo__icon svg { width: 21px; height: 21px; color: inherit; }
   .todo__empty { padding: 8px var(--gut) 18px; }

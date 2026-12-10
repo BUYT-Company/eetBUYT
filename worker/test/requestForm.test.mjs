@@ -26,3 +26,10 @@ test('aanvraag: gewoon bericht heeft alleen naam en e-mail nodig', () => {
   assert.equal(validateRequest({ email: 'jan@cafe.nl' }).ok, false);
   assert.equal(validateRequest(null).ok, false);
 });
+
+test('aanvraag: particulier heeft naam, e-mail en een bericht nodig en wordt geen zakelijke aanvraag', () => {
+  const r = validateRequest({ soort: 'particulier', naam: 'Sam', email: 'sam@voorbeeld.nl', bericht: 'Borrel voor 60 gasten', bedrijf: 'X' });
+  assert.deepEqual(r, { ok: true, value: { name: 'Sam', email: 'sam@voorbeeld.nl', type: 'particulier', kind: 'bestelling', message: 'Borrel voor 60 gasten' } });
+  assert.equal(validateRequest({ soort: 'particulier', naam: 'Sam', email: 'sam@voorbeeld.nl' }).ok, false);
+  assert.match(requestSummary(r.value), /^Soort aanvraag: Particuliere aanvraag/);
+});

@@ -63,6 +63,7 @@ export const ICON = {
 const NAV = [
   { key: 'home', href: '/admin', label: 'Home', icon: ICON.home },
   { key: 'business', href: '/admin/business', label: 'Zakelijk', icon: ICON.business, count: 'newBusiness' },
+  { key: 'private', href: '/admin/particulier-aanvragen', label: 'Particuliere aanvragen', icon: ICON.people, count: 'newPrivate' },
   { key: 'orders', href: '/admin/orders', label: 'Bestellingen', icon: ICON.orders, count: 'newOrders' },
   { key: 'customers', href: '/admin/customers', label: 'Klanten', icon: ICON.people },
   { key: 'delivery', href: '/admin/delivery', label: 'Bezorging', icon: ICON.delivery },
@@ -137,7 +138,7 @@ export function layout(title, body, { user, csrf, active = '', counts = {}, stat
 <div class="side__foot"><span class="who">${esc(user)}</span><a href="/admin/particulier" class="linklike">Particuliere kant</a><a href="/admin/setup-2fa" class="linklike">2FA-sleutel maken</a>${logout}</div></aside>
 <header class="top${up ? '' : ' top--root'}">${up ? `<a class="top__back" href="${up[0]}" aria-label="Terug naar ${esc(up[1])}">${ICON.chevron}</a>` : ''}<span class="top__title" aria-hidden="true">${esc(title)}</span></header><div class="loadbar" aria-hidden="true"></div>
 <main id="main" class="main">${back ? `<a class="back" href="${back[0]}">← ${esc(back[1])}</a>` : ''}${body}</main>
-<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics', 'particulier'] : [])).join('')}</nav>
+<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics', 'particulier', 'private'] : [])).join('')}</nav>
 </div>${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}${maps ? `<script src="/admin/map.js?v=${MAP_V}"></script><script async defer src="https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(maps.key)}&amp;callback=initBuytMap&amp;loading=async&amp;v=weekly"></script>` : ''}</body></html>`;
   return new Response(html, { status, headers: headers(qr ? ' https://cdnjs.cloudflare.com' : '', Boolean(maps)) });
 }

@@ -20,7 +20,7 @@ import { serveVideo, VIDEO_PATHS } from './lib/video.js';
 import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNote, postInvoice } from './lib/adminOrders.js';
 import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './lib/adminDelivery.js';
 import { analyticsPage } from './lib/adminAnalytics.js';
-import { particulierPage, particulierDetailPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
+import { particulierPage, particulierDetailPage, privateRequestsPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
 import { orderFormPage, postOrder, customersPage, newCustomerPage, customerPage, postCustomer, postWeekly, postPrice } from './lib/adminB2b.js';
 
 // Verkoopschakelaar: SALES_OPEN staat in wrangler.jsonc. Staat die niet op "true", dan kunnen alleen
@@ -250,9 +250,9 @@ async function handleRequest(request, env, ctx) {
   ctx.waitUntil(sendBusinessRequestMail(env, { ...checked.value, message: requestSummary(checked.value) }));
   ctx.waitUntil(notifyOwner(env, {
     // Geen naam, e-mailadres of berichttekst in de melding (dataminimalisatie).
-    title: checked.value.kind === 'vraag' ? 'Nieuwe vraag' : 'Nieuwe aanvraag',
-    message: `Nieuwe ${checked.value.kind === 'vraag' ? 'vraag' : 'aanvraag'} via de website binnen`,
-    url: `${new URL(request.url).origin}/admin/business`,
+    title: checked.value.type === 'particulier' ? 'Nieuwe particuliere aanvraag' : checked.value.kind === 'vraag' ? 'Nieuwe vraag' : 'Nieuwe aanvraag',
+    message: `Nieuwe ${checked.value.type === 'particulier' ? 'particuliere aanvraag' : checked.value.kind === 'vraag' ? 'vraag' : 'aanvraag'} via de website binnen`,
+    url: `${new URL(request.url).origin}/admin/${checked.value.type === 'particulier' ? 'particulier-aanvragen' : 'business'}`,
     urlTitle: 'Bekijk in het beheer'
   }));
 
@@ -462,6 +462,7 @@ async function handleAdmin(request, env, ctx, url) {
     const c = /^\/admin\/customers\/([0-9a-f-]{36})$/.exec(pathname);
     if (c) return customerPage(env, request, user, c[1], url);
     if (pathname === '/admin/particulier') return particulierPage(env, request, user, url);
+    if (pathname === '/admin/particulier-aanvragen') return privateRequestsPage(env, request, user, url);
     const old = /^\/admin\/particulier\/(\d+)$/.exec(pathname);
     if (old) return particulierDetailPage(env, request, user, old[1]);
     const m = /^\/admin\/orders\/(\d+)$/.exec(pathname);

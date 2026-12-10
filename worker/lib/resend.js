@@ -30,10 +30,10 @@ export async function sendOrderConfirmation(env, { to, subject, html, text }) {
 const BUSINESS_INBOX = 'zakelijk@eetbuyt.nl';
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export async function sendBusinessRequestMail(env, { name, email, message, kind }) {
+export async function sendBusinessRequestMail(env, { name, email, message, kind, type }) {
   if (!env.RESEND_API_KEY) return { sent: false };
   try {
-    const what = kind === 'vraag' ? 'Vraag' : 'Zakelijke aanvraag';
+    const what = type === 'particulier' ? 'Particuliere aanvraag' : kind === 'vraag' ? 'Vraag' : 'Zakelijke aanvraag';
     const text = `Nieuw via de website: ${what.toLowerCase()}\n\nNaam: ${name}\nE-mail: ${email}\n\n${message || '(geen bericht)'}`;
     const html = `<p><strong>Nieuw via de website: ${what.toLowerCase()}</strong></p><p>Naam: ${escapeHtml(name)}<br>E-mail: <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p><p>${escapeHtml(message || '(geen bericht)').replace(/\n/g, '<br>')}</p>`;
     const res = await fetch('https://api.resend.com/emails', {
