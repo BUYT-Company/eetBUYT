@@ -69,8 +69,8 @@
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/hero-video-poster.webp?v=20261206" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/style.css?v=20270126">
-  <link rel="stylesheet" href="css/mobiel.css?v=3" media="screen and (max-width: 720px)">
+  <link rel="stylesheet" href="css/style.css?v=20270127">
+  <link rel="stylesheet" href="css/mobiel.css?v=4" media="screen and (max-width: 720px)">
   <script>
     (function () {
       var d = document.documentElement;
@@ -173,6 +173,8 @@
           <p class="waitlist__lead">We nemen je mee in alles wat er bij BUYT gebeurt, van de polder tot op je bord.</p>
         </div>
         <div class="waitlist__fields">
+          <label class="sr-only" for="f-voornaam">Voornaam (mag leeg)</label>
+          <input class="waitlist__name" id="f-voornaam" name="first_name" type="text" placeholder="Je voornaam (mag leeg)" maxlength="60" enterkeyhint="next" autocomplete="given-name" autocapitalize="words">
           <div class="waitlist__row">
             <label class="sr-only" for="f-nieuwsbrief">E-mailadres</label>
             <input id="f-nieuwsbrief" name="email" type="email" placeholder="Jouw e-mailadres" enterkeyhint="send" autocomplete="email" required>

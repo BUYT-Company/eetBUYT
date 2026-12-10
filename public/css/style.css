@@ -1211,6 +1211,11 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .hero .waitlist em { color: var(--green); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q12.5 1 25 6T50 6T75 6T100 6' fill='none' stroke='%23FF6652' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left bottom / 100% .2em; }
 .waitlist__row { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 20px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 5px 5px 0 var(--ink); transition: box-shadow .25s ease; }
 .waitlist__row:focus-within { box-shadow: 5px 5px 0 var(--coral); }
+/* Optionele voornaam: dezelfde pil als het e-mailveld, zonder knop */
+.waitlist__name { width: 100%; min-width: 0; min-height: 56px; padding: .6rem 20px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 5px 5px 0 var(--ink); font: 700 1.02rem var(--font-body); color: var(--ink); outline: none; transition: box-shadow .25s ease; }
+.waitlist__name::placeholder { color: var(--muted); }
+.waitlist__name:focus-visible { box-shadow: 5px 5px 0 var(--coral); }
+.news__optional { font-weight: 400; color: var(--muted); }
 .waitlist__row input { flex: 1; min-width: 0; border: 0; background: transparent; font: 700 1.02rem var(--font-body); color: var(--ink); padding: .6rem 0; outline: none; }
 .waitlist__row input::placeholder { color: var(--muted); }
 .waitlist__row .btn { flex: none; }
@@ -1326,6 +1331,8 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .waitband .waitlist .form__msg { color: var(--ink); } /* anders erft de bevestiging de roomkleur: onleesbaar op limoen */
 .waitband .waitlist__row { box-shadow: none; border-color: var(--cream); }
 .waitband .waitlist__row:focus-within { box-shadow: 0 0 0 3px var(--lime); }
+.waitband .waitlist__name { min-height: 62px; box-shadow: none; border-color: var(--cream); } /* even hoog als de e-mailpil met knop */
+.waitband .waitlist__name:focus-visible { box-shadow: 0 0 0 3px var(--lime); }
 .waitband .waitlist__privacy { color: var(--cream); }
 .waitband .waitlist__privacy a { color: var(--cream); }
 .waitband .form__msg { color: var(--cream); }

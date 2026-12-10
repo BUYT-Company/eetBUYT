@@ -19,3 +19,12 @@ test('wachtlijst: nieuwsbriefvakje als boolean of als formulierwaarde', () => {
   for (const n of [true, 'on', 'true', '1']) assert.equal(validateWaitlist({ email: 'a@b.nl', newsletter: n }).value.newsletter, true);
   for (const n of [false, undefined, '', 'off', 'nee']) assert.equal(validateWaitlist({ email: 'a@b.nl', newsletter: n }).value.newsletter, false);
 });
+
+test('nieuwsbrief: voornaam optioneel, één regel, hooguit 60 tekens', async () => {
+  const { firstNameField } = await import('../lib/input.js');
+  assert.equal(firstNameField('  Skip '), 'Skip');
+  assert.equal(firstNameField('Anne\nMarie'), 'Anne Marie');
+  assert.equal(firstNameField(''), null);
+  assert.equal(firstNameField(undefined), null);
+  assert.equal(firstNameField('x'.repeat(80)).length, 60);
+});

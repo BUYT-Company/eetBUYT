@@ -4,7 +4,7 @@ import baseCatalog from '../public/data/products.json';
 import { currentCatalog } from './lib/sheetPrices.js';
 import { validateOrder, formatEuro } from './lib/validate.js';
 import { validateRequest, requestSummary } from './lib/requestForm.js';
-import { isValidEmail } from './lib/input.js';
+import { isValidEmail, firstNameField } from './lib/input.js';
 import { validateWaitlist } from './lib/waitlist.js';
 import { verifyTurnstile } from './lib/turnstile.js';
 import { rpc, insert, select, update, SupabaseError } from './lib/supabase.js';
@@ -280,11 +280,22 @@ async function handleNewsletter(request, env) {
   const email = typeof data.email === 'string' ? data.email.trim() : '';
   if (!isValidEmail(email)) return reject(400, 'invalid_input', 'Dit e-mailadres klopt niet. Probeer het opnieuw.');
   const source = NEWSLETTER_SOURCES.has(data.source) ? data.source : 'website';
+  const first_name = firstNameField(data.first_name);
 
   try {
-    await insert(env, 'newsletter_signups', { email, source });
+    try {
+      await insert(env, 'newsletter_signups', first_name ? { email, source, first_name } : { email, source });
+    } catch (e) {
+      // shortcut: zonder migratie 0014 kent de tabel first_name nog niet (400); dan zonder naam. Weg te halen als 0014 draait.
+      if (!(first_name && e instanceof SupabaseError && e.status === 400)) throw e;
+      await insert(env, 'newsletter_signups', { email, source });
+    }
   } catch (e) {
-    // 409 = dit adres stond er al in: voor de bezoeker is dat hetzelfde als net ingeschreven.
+    // 409 = dit adres stond er al in: voor de bezoeker is dat hetzelfde als net ingeschreven. Geeft hij nu een voornaam,
+    // dan vullen we die aan, maar alleen als er nog geen stond.
+    if (e instanceof SupabaseError && e.status === 409 && first_name) {
+      await update(env, 'newsletter_signups', `email=eq.${encodeURIComponent(email)}&first_name=is.null`, { first_name }).catch(() => {});
+    }
     if (!(e instanceof SupabaseError && e.status === 409)) {
       console.error('newsletter_failed', e instanceof SupabaseError ? e.status : 'unknown');
       return reject(500, 'server_error', 'Je inschrijving is niet gelukt. Probeer het later opnieuw.');

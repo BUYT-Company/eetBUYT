@@ -22,7 +22,7 @@ BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). Sinds dece
 - `public/data/products.json` en `worker/lib/sheetPrices.js` horen bij de slapende webshop: niet weghalen, de Worker importeert ze.
 - Formulieren (bestellen, contact, samenwerken) posten naar `/api/request`; `worker/lib/requestForm.js` controleert ze en zet extra velden als regels in het bericht. Oude adressen worden doorgestuurd via `public/_redirects`.
 - Beheerportaal onder `/admin` (wachtwoord plus code), ingericht op zakelijke verkoop: aanvragen, bestellingen met factuurstatus, klanten (CRM, vaste wekelijkse bestellingen), bezorging, analytics. Particuliere aanvragen (knop in de FAQ "Kan ik als particulier bestellen?" naar de losse pagina `/particulier`, `soort=particulier`, besluit eigenaar 10 dec 2026) staan onder `/admin/particulier-aanvragen`; verder blijven alle zakelijke teksten op de site staan. De oude particuliere kant is bewaard onder `/admin/particulier`. Op telefoon is het een app (te installeren op het beginscherm): alle telefoonregels staan in `worker/lib/adminMobielCss.js` (tot 899px). Lokaal bekijken met verzonnen gegevens: `node --watch worker/test/beheer-lokaal.mjs` (poort 8130). Voorraad en de TringTring-koppeling zijn nog niet gebouwd. Zie [docs/ontwerp-beheerportaal.md](docs/ontwerp-beheerportaal.md) §11.
-- Tests: `node --test worker/test/*.test.mjs` (94 tests, allemaal geslaagd op 10 dec 2026).
+- Tests: `node --test worker/test/*.test.mjs` (95 tests, allemaal geslaagd op 10 dec 2026).
 - Lokaal bekijken: `.claude/launch.json` heeft `buyt-public` (poort 8124, map `public`). Let op: de Browser-pane toont verkeerde screenshots na echt scrollen; scroll met `document.body.style.marginTop = -Ypx` en wacht een paar seconden.
 
 ## Merk (bindend)

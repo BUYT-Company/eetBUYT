@@ -13,7 +13,7 @@ Startpunt voor een nieuwe chat. Feiten en merk staan in `CLAUDE.md` en `PRODUCT.
 - SEO meenemen bij elke tekst- of paginawijziging (`/seo`; weigert localhost).
 - Code netjes, simpel en georganiseerd (plugin ponytail).
 - Nooit committen of pushen zonder duidelijk ja.
-- Cache-versie ophogen bij elke wijziging in CSS of JS, in alle HTML-pagina's (nu `style.css?v=20270125`, `mobiel.css?v=3`, `main.js?v=20270103`). Anders ziet de eigenaar de oude versie.
+- Cache-versie ophogen bij elke wijziging in CSS of JS, in alle HTML-pagina's (nu `style.css?v=20270127`, `mobiel.css?v=4`, `main.js?v=20270103`). Anders ziet de eigenaar de oude versie.
 
 ## Ontwerpbesluiten
 **Vorm**

@@ -9,4 +9,6 @@ export function normPostcode(value) {
   const m = /^\s*([1-9]\d{3})\s?([a-z]{2})\s*$/i.exec(typeof value === 'string' ? value : '');
   return m ? `${m[1]} ${m[2].toUpperCase()}` : null;
 }
+// Optionele voornaam (nieuwsbrief): één regel, hooguit 60 tekens; leeg wordt null.
+export const firstNameField = (value) => clean(value, 60).replace(/\s+/g, ' ') || null;
 export const isValidEmail = (value) => typeof value === 'string' && value.length <= 200 && EMAIL.test(value);

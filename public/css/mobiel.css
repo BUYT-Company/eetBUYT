@@ -51,7 +51,8 @@ main :is(#zakelijk-title, #wg-title, #bitterbal-title, #product-title, #form-tit
 .waitband .waitlist__lead { font-size: 1rem; text-wrap: pretty; }
 .waitband .waitlist__fields { width: 100%; justify-items: stretch; }
 .waitband .waitlist__row .btn { justify-content: center; }
-.waitband .waitlist__row:focus-within { box-shadow: 0 0 0 3px var(--ink); }
+.waitband .waitlist__row:focus-within, .waitband .waitlist__name:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
+.waitlist__name { min-height: 54px; padding-left: 18px; font-size: 16px; } /* tekst lijnt uit met het e-mailveld; 16px: geen zoom op iPhone */
 
 /* Product */
 .product__photo { margin-inline: calc(-1 * var(--gutter)); }
