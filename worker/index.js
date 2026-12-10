@@ -283,13 +283,7 @@ async function handleNewsletter(request, env) {
   const first_name = firstNameField(data.first_name);
 
   try {
-    try {
-      await insert(env, 'newsletter_signups', first_name ? { email, source, first_name } : { email, source });
-    } catch (e) {
-      // shortcut: zonder migratie 0014 kent de tabel first_name nog niet (400); dan zonder naam. Weg te halen als 0014 draait.
-      if (!(first_name && e instanceof SupabaseError && e.status === 400)) throw e;
-      await insert(env, 'newsletter_signups', { email, source });
-    }
+    await insert(env, 'newsletter_signups', { email, source, first_name });
   } catch (e) {
     // 409 = dit adres stond er al in: voor de bezoeker is dat hetzelfde als net ingeschreven. Geeft hij nu een voornaam,
     // dan vullen we die aan, maar alleen als er nog geen stond.

@@ -19,7 +19,7 @@ De site is omgebouwd naar één product voor zakelijke afnemers; migratie 0013 i
 De onderdelen hieronder over Mollie, de webshop en `zakelijk-bestellen.html` gelden niet meer zolang er alleen zakelijk verkocht wordt.
 
 ## Nieuwsbrief en Brevo (10 december 2026)
-- [ ] **Migratie `supabase/migrations/0014_nieuwsbrief_voornaam.sql`** draaien in de Supabase SQL Editor. Tot dan slaat de Worker de voornaam over (inschrijven werkt gewoon). Daarna de terugval in `handleNewsletter` (`shortcut:`) weghalen.
+- [x] **Migratie `0014_nieuwsbrief_voornaam.sql`** gedraaid (10 dec 2026); terugval in `handleNewsletter` weggehaald.
 - [ ] **Inschrijvingen naar Brevo:** export uit `newsletter_signups` (email, first_name) importeren in Brevo en `first_name` koppelen aan het voornaamveld (`FIRSTNAME`).
 - [ ] **Verwerkersovereenkomst Brevo** controleren (zit in hun voorwaarden) en Brevo opnemen in `intern/verwerkingsregister.xlsx`. De privacyverklaring noemt Brevo al.
 - [ ] **Bestaande inschrijvers zonder voornaam:** in een volgende nieuwsbrief vragen "Hoe mogen we je noemen?" met het Brevo-formulier voor profiel bijwerken.
