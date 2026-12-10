@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateRequest, requestSummary } from '../lib/requestForm.js';
+import { sendBusinessRequestMail } from '../lib/resend.js';
 
 const order = { soort: 'bestelling', naam: 'Jan', email: 'jan@cafe.nl', bedrijf: 'Café Jan', straat: 'Damrak 1', postcode: '1012lg', plaats: 'Amsterdam', dozen: '2', akkoord: 'ja' };
 
@@ -33,4 +34,14 @@ test('aanvraag: particulier heeft naam, e-mail en een bericht nodig en wordt gee
   assert.equal(validateRequest({ soort: 'particulier', naam: 'Sam', email: 'sam@voorbeeld.nl', dozen: '3' }).ok, false);
   assert.equal(validateRequest({ soort: 'particulier', naam: 'Sam', email: 'sam@voorbeeld.nl', bericht: 'x', dozen: '0' }).ok, false);
   assert.match(requestSummary(r.value), /^Soort aanvraag: Particuliere aanvraag\nGeschat aantal dozen: 3/);
+});
+
+test('aanvraagmail: bestellingen naar orders@, samenwerken en vragen naar zakelijk@, antwoorden naar de aanvrager', async (t) => {
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (_, init) => { sent.push(JSON.parse(init.body)); return { ok: true }; });
+  for (const [type, kind] of [['zakelijk', 'bestelling'], ['particulier', 'bestelling'], ['zakelijk', 'samenwerken'], ['zakelijk', 'vraag']]) {
+    await sendBusinessRequestMail({ RESEND_API_KEY: 'test' }, { name: 'Sam', email: 'sam@voorbeeld.nl', kind, type, message: 'x' });
+  }
+  assert.deepEqual(sent.map((m) => m.to), ['orders@eetbuyt.nl', 'orders@eetbuyt.nl', 'zakelijk@eetbuyt.nl', 'zakelijk@eetbuyt.nl']);
+  assert.ok(sent.every((m) => m.reply_to === 'sam@voorbeeld.nl'));
 });

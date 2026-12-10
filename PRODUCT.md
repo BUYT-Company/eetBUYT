@@ -24,7 +24,7 @@ Wild goose from Dutch soil that would otherwise be thrown away: "van polder naar
 
 - Company: BUYT, based in Amsterdam, Netherlands.
 - Site is static HTML/CSS/JS in a GitHub repository, served by a Cloudflare Worker (eetbuyt.nl, branch `cloudflare-supabase`). No build step.
-- Orders: every request goes through `/api/request` into Supabase (`business_requests`) and to the business mailbox. Flow: request, BUYT confirms, invoice, delivery. The consumer checkout (Mollie, cart, time slots) has been removed from the site; its Worker code is dormant.
+- Orders: every request goes through `/api/request` into Supabase (`business_requests`) and by mail: order requests to `orders@eetbuyt.nl`, partnership requests and contact questions to `zakelijk@eetbuyt.nl`. Order flow: request, one of the founders picks it up, BUYT confirms, invoice (sent manually from `orders@eetbuyt.nl`), delivery. The consumer checkout (Mollie, cart, time slots) has been removed from the site; its Worker code is dormant.
 - Delivery: frozen, through TringTring, in Amsterdam (other cities by agreement). Lead time is not decided yet. Payment: invoice, 7 days (terms of 24 Nov 2026).
 - Content, prices and imagery are still being defined by the owner; ChatGPT will be used to generate photos and product images.
 

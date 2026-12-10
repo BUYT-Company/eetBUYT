@@ -49,7 +49,7 @@ export function validateRequest(data) {
   return { ok: true, value };
 }
 
-// Leesbare tekst voor de mail naar de zakelijke mailbox.
+// Leesbare tekst voor de mail naar de mailbox (orders@ of zakelijk@, zie resend.js).
 export function requestSummary(v) {
   const lines = [
     ['Soort aanvraag', v.type === 'particulier' ? 'Particuliere aanvraag' : KIND_LABEL[v.kind]],

@@ -18,6 +18,13 @@ De site is omgebouwd naar één product voor zakelijke afnemers; migratie 0013 i
 
 De onderdelen hieronder over Mollie, de webshop en `zakelijk-bestellen.html` gelden niet meer zolang er alleen zakelijk verkocht wordt.
 
+## Aanvraagmail en facturen via orders@ (10 december 2026)
+Route: [ontwerp-beheerportaal.md](ontwerp-beheerportaal.md) §11, "Mail en factuur".
+- [ ] **Toegang tot `orders@eetbuyt.nl`** (TransIP) voor alle drie de oprichters: de mailbox toevoegen in hun mailprogramma, ook om vanaf dat adres te versturen. Controleer dat `skip@`, `timme@` en `hidde@` bestaan.
+- [ ] **Na het uitrollen:** testen (ook in de spammap kijken): een zakelijke en een particuliere bestelaanvraag moeten op `orders@` aankomen, een contactvraag op `zakelijk@`; "Beantwoorden" moet naar de aanvrager gaan.
+- [ ] **`zakelijk@eetbuyt.nl`:** oude bestelaanvragen daarin nalopen.
+- [ ] **Boekhoudpakket kiezen** en instellen dat facturen vanaf `orders@eetbuyt.nl` gaan (of de pdf met de hand vanuit die mailbox versturen).
+
 ## Nieuwsbrief en Brevo (10 december 2026)
 - [x] **Migratie `0014_nieuwsbrief_voornaam.sql`** gedraaid (10 dec 2026); terugval in `handleNewsletter` weggehaald.
 - [ ] **Inschrijvingen naar Brevo:** export uit `newsletter_signups` (email, first_name) importeren in Brevo en `first_name` koppelen aan het voornaamveld (`FIRSTNAME`).

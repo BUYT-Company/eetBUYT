@@ -110,6 +110,11 @@ Dit deel gaat voor op §3, §4 en §8 waar die over particulieren gaan. Verkoop 
 
 **Route:** formulier op de site -> aanvraag onder Zakelijk -> **Goedkeuren** maakt er een klant en een bestelling van -> factuur maken in het boekhoudpakket, nummer en datum in het beheer vastleggen -> bezorgen -> "betaald" aanvinken. Betaaltermijn 7 dagen; te laat staat op Home.
 
+**Mail en factuur (besluit eigenaar, 10 december 2026)**
+1. Bestelaanvragen (zakelijk en particulier) komen als mail op `orders@eetbuyt.nl`; samenwerken en contactvragen op `zakelijk@eetbuyt.nl` (afzender `orders@mail.eetbuyt.nl` via Resend, `worker/lib/resend.js`).
+2. Een van de oprichters (`skip@`, `timme@`, `hidde@eetbuyt.nl`) pakt de aanvraag op. "Beantwoorden" in de mail gaat direct naar de aanvrager. Zet `orders@eetbuyt.nl` in cc (of antwoord vanaf dat adres), dan zien de anderen dat de aanvraag is opgepakt. Zakelijk: zet de aanvraag in het beheer op "In gesprek", dan staat erbij wie dat deed.
+3. Wordt het een order: **Goedkeuren** in het beheer, factuur maken in het boekhoudpakket, **met de hand versturen vanaf `orders@eetbuyt.nl`** en nummer en datum in het beheer vastleggen. De site verstuurt zelf geen facturen.
+
 - **Aanvragen:** bestelling, samenwerken, vraag of wachtlijst, met vaste velden in `business_requests`.
 - **Bestellingen:** staan in `orders` met `channel='zakelijk'` en gebruiken dezelfde statussen, tijdlijn, bezorglijst en deellink als voorheen. Proefdozen tellen apart. Na het factureren liggen aantal dozen en prijs vast.
 - **Klanten:** eigen CRM achter 2FA (niet in Notion: dan staan klantgegevens op een tweede plek met een tweede login). Per klant een eigen dozenprijs (anders de standaardprijs), notitie en volgende actie. Een contactpersoon en een bezorgadres per klant.
@@ -123,4 +128,4 @@ Dit deel gaat voor op §3, §4 en §8 waar die over particulieren gaan. Verkoop 
 2. Hierna, handmatig bij te houden: **voorraad** bij TringTring per batch (batchnummer, houdbaarheidsdatum, aantal volgens de factuur van de producent; circa 320 dozen per pallet maar wisselend; eerste levering een halve pallet van 160), uitgaand per bezorging, proefdozen apart.
 3. Zodra TringTring de documentatie geeft: automatische koppeling voor bezorging en voorraad.
 
-**Open:** boekhoudpakket (GoDutch of Moneybird).
+**Open:** boekhoudpakket (GoDutch of Moneybird). Verstuurt het pakket de factuur zelf met `orders@eetbuyt.nl` als afzender, dan moet het pakket eerst voor dit domein zijn ingesteld (DKIM/SPF in de DNS bij Cloudflare), anders belandt de factuur door de strenge DMARC (`p=quarantine`) in de spam.

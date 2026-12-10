@@ -381,7 +381,7 @@ function businessSections(o, customer, csrf, today) {
 <dt>Adres</dt><dd>${esc(customer?.invoice_address || `${o.street}, ${o.postcode} ${o.city}`)}</dd>
 <dt>E-mail</dt><dd>${esc(customer?.invoice_email || o.email)}</dd>
 <dt>Regel</dt><dd>${boxesText(boxes)} ganzenbitterballen${price != null ? ` × ${esc(eur(price))} excl. btw` : ' (prijs nog invullen via Wijzigen)'}</dd></dl>
-<p class="hint hint--gap">Maak de factuur in je boekhoudpakket en leg hier het nummer vast.</p>
+<p class="hint hint--gap">Maak de factuur in je boekhoudpakket, verstuur hem vanaf orders@eetbuyt.nl en leg hier het nummer vast.</p>
 ${invoiceForm('sent', `<div class="form-grid"><div class="field"><label for="number">Factuurnummer</label><input class="input" id="number" name="number" maxlength="40" required></div><div class="field"><label for="date">Factuurdatum</label><input class="input" type="date" id="date" name="date" value="${today}" required></div></div>`, 'Factuur verstuurd', 'btn btn--sm btn--start')}`;
   } else if (state) {
     invoice = `<dl class="dl dl--gap"><dt>Nummer</dt><dd>${esc(o.invoice_number)}</dd><dt>Verstuurd</dt><dd>${esc(fmtLongDay(o.invoiced_on))}</dd>

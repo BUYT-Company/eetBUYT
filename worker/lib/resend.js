@@ -25,9 +25,8 @@ export async function sendOrderConfirmation(env, { to, subject, html, text }) {
   }
 }
 
-// Zakelijke aanvraag door naar de zakelijke mailbox. Verzonden vanaf mail.eetbuyt.nl; reply_to is het
-// adres van de aanvrager, zodat "beantwoorden" direct naar de klant gaat. Faalt nooit hardop.
-const BUSINESS_INBOX = 'zakelijk@eetbuyt.nl';
+// Formulier van /api/request door naar de mailbox: bestelaanvragen (zakelijk en particulier) naar orders@, samenwerken
+// en vragen naar zakelijk@. Verzonden vanaf mail.eetbuyt.nl; reply_to is het adres van de aanvrager. Faalt nooit hardop.
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export async function sendBusinessRequestMail(env, { name, email, message, kind, type }) {
@@ -39,7 +38,7 @@ export async function sendBusinessRequestMail(env, { name, email, message, kind,
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM, to: BUSINESS_INBOX, reply_to: email, subject: `${what} van ${name}`, html, text })
+      body: JSON.stringify({ from: FROM, to: kind === 'bestelling' ? 'orders@eetbuyt.nl' : 'zakelijk@eetbuyt.nl', reply_to: email, subject: `${what} van ${name}`, html, text })
     });
     if (!res.ok) console.error('resend_business_failed', res.status);
     return { sent: res.ok };
