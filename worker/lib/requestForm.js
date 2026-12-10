@@ -12,8 +12,9 @@ export function validateRequest(data) {
   // Particuliere aanvraag (FAQ op de homepage): naam, e-mail en een bericht over de gelegenheid.
   if (data.soort === 'particulier') {
     const message = clean(data.bericht, 3000);
-    if (!message) return { ok: false };
-    return { ok: true, value: { name, email, type: 'particulier', kind: 'bestelling', message } };
+    const boxes = clean(data.dozen, 10);
+    if (!message || !/^[1-9][0-9]{0,2}$/.test(boxes)) return { ok: false };
+    return { ok: true, value: { name, email, type: 'particulier', kind: 'bestelling', boxes: Number(boxes), message } };
   }
 
   const kind = data.soort === 'bestelling' || data.soort === 'samenwerken' ? data.soort : 'vraag';
@@ -56,7 +57,7 @@ export function requestSummary(v) {
     ['Telefoon', v.phone],
     ['Type zaak', v.business_type],
     ['Bezorgadres', v.street && `${v.street}, ${v.postcode} ${v.city}`],
-    ['Aantal dozen', v.boxes],
+    [v.type === 'particulier' ? 'Geschat aantal dozen' : 'Aantal dozen', v.boxes],
     ['Gewenste dag', v.wanted_day],
     ['Akkoord met algemene voorwaarden', v.terms_accepted_at && 'ja']
   ].filter(([, val]) => val).map(([label, val]) => `${label}: ${val}`);

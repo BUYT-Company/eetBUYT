@@ -57,7 +57,7 @@ export async function privateRequestsPage(env, request, user, url) {
   let rows = [];
   let failed = false;
   try {
-    rows = await select(env, 'business_requests', 'select=id,created_at,type,kind,name,email,message,status,handled_by&type=eq.particulier&order=created_at.desc&limit=200');
+    rows = await select(env, 'business_requests', 'select=id,created_at,type,kind,name,email,boxes,message,status,handled_by&type=eq.particulier&order=created_at.desc&limit=200');
   } catch (_) {
     failed = true;
   }
@@ -104,7 +104,7 @@ function requestCard(q, csrf, back) {
   const title = business && q.company ? q.company : q.name;
   const contact = [business ? `<strong>${esc(KIND_LABEL[q.kind] || KIND_LABEL.vraag)}</strong>` : '', business && q.company ? esc(q.name) : '', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`, q.phone ? `<a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>` : '', esc(fmtDateTime(q.created_at))].filter(Boolean).join(' · ');
   const facts = [
-    ['Aantal', q.boxes && boxesText(q.boxes)],
+    [q.type === 'particulier' ? 'Geschat aantal' : 'Aantal', q.boxes && boxesText(q.boxes)],
     ['Adres', q.street && `${q.street}, ${q.postcode} ${q.city}`],
     ['Gewenste dag', q.wanted_day],
     ['Type zaak', q.business_type]
