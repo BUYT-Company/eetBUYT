@@ -2009,11 +2009,12 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; -webkit-to
 }
 .nbfly { position: fixed; inset: 0; z-index: 95; color: var(--ink); pointer-events: none; }
 .nbfly__shape { position: absolute; inset: 0; background: var(--lime); pointer-events: auto; cursor: pointer; will-change: clip-path; }
+.nbfly__veil { position: absolute; inset: 0; background: rgba(18, 51, 38, .66); }
 .nbfly__label { position: absolute; display: flex; align-items: center; gap: .6em; font: 700 clamp(.95rem, 4.4vw, 1.25rem)/1 var(--font-body); white-space: nowrap; translate: -50% -50%; }
 .nbfly svg { width: 1.2em; height: 1.2em; }
 .nbpop { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); padding: 10px; border: 0; border-radius: 30px; background: var(--sand); color: var(--ink); overflow: auto; overscroll-behavior: contain; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); }
 .nbpop::backdrop { background: rgba(18, 51, 38, .66); animation: nbpop-fade .35s ease both; }
-.nbpop.is-closing::backdrop { animation: nbpop-fade .24s ease reverse both; }
+.nbpop.is-closing::backdrop { animation: nbpop-fade .28s ease reverse both; }
 @keyframes nbpop-fade { from { opacity: 0; } }
 html:has(.nbpop[open]) { overflow: hidden; }
 .nbpop__head { display: grid; justify-items: center; gap: 10px; padding: 22px 14px 20px; text-align: center; }

@@ -27,7 +27,7 @@
   /* Zuigeffect: de vorm van de melding als veelhoek, van rechthoek (from) naar knop (to). De voorkant is er het eerst,
      de zijkanten knijpen als een trechter samen en de achterkant schiet er versneld achteraan.
      up = omhoog (telefoon), anders naar links. a loopt in de vliegrichting, c staat daar dwars op. */
-  const suckFrames = (from, to, up) => {
+  const suckFrames = (from, to, up, corner = 12) => {
     const box = (r) => (up ? [r.top, r.bottom, r.left, r.right] : [r.left, r.right, r.top, r.bottom]);
     const [a0, a1, c0, c1] = box(from);
     const [b0, b1, d0, d1] = box(to);
@@ -38,7 +38,7 @@
       const lo = mix(a0, b0, lead);
       const hi = mix(a1, b1, clamp((t - .2) / .8) ** 2.4);
       const funnel = smooth(clamp(t / .38));
-      const radius = Math.min(12, (hi - lo) / 2);
+      const radius = Math.min(mix(corner, 12, lead), (hi - lo) / 2);
       const near = [];
       const far = [];
       for (let i = 0; i <= POINTS; i++) {
@@ -61,7 +61,7 @@
     if (!fly) return;
     fly.remove();
     fly = null;
-    tab.style.visibility = '';
+    tab.style.opacity = '';
     if (!gulp) return;
     /* Knop floept uit de opening: eerst klein, dan even te groot en terug */
     const hit = small.matches ? ['.6 .8', '1.14 .9', '.97 1.04'] : ['.7 .85', '.93 1.22', '1.03 .95'];
@@ -69,40 +69,47 @@
     tab.querySelector('svg').animate([{ rotate: '0deg' }, { rotate: '-16deg' }, { rotate: '12deg' }, { rotate: '-6deg' }, { rotate: '0deg' }], { duration: 600, delay: 160 });
   };
 
-  const appear = () => {
-    tab.hidden = false;
-    if (!fresh || still || window.scrollY > 120) return;
-    tab.style.visibility = 'hidden';
+  /* Losse limoen laag met icoon en tekst op (x, y), die daarna de knop in gezogen wordt */
+  const makeFly = (x, y, text) => {
+    tab.style.opacity = '0';
     fly = document.createElement('div');
     fly.className = 'nbfly';
     fly.setAttribute('aria-hidden', 'true');
-    fly.innerHTML = `<div class="nbfly__shape"></div><span class="nbfly__label">${tab.querySelector('svg').outerHTML}Inschrijven voor de nieuwsbrief</span>`;
+    fly.innerHTML = `<div class="nbfly__shape"></div><span class="nbfly__label">${tab.querySelector('svg').outerHTML}${text}</span>`;
     document.body.appendChild(fly);
     const [shape, label] = fly.children;
-    const x = innerWidth / 2;
-    const y = innerHeight * .45;
     label.style.left = `${x}px`;
     label.style.top = `${y}px`;
-    const w = Math.min(innerWidth - 16, label.offsetWidth + 48);
-    const h = 64;
-    const from = { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
+    return [shape, label];
+  };
+
+  const suck = (shape, label, from, x, y, delay, corner) => {
+    /* Alles verdwijnt in een smalle opening in het midden van de knop: dat geeft het zuigende gevoel */
     const to = tab.getBoundingClientRect();
-    /* De melding verdwijnt in een smalle opening in het midden van de knop: dat geeft het zuigende gevoel */
     const cx = to.left + to.width / 2;
     const cy = to.top + to.height / 2;
     const mouth = small.matches
       ? { left: cx - 14, right: cx + 14, top: cy - 10, bottom: cy + 10 }
       : { left: 0, right: 16, top: cy - 12, bottom: cy + 12 };
-    const timing = { delay: 1200, duration: 720, fill: 'both' };
+    label.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${(cx - x) * .35}px, ${(cy - y) * .35}px) scale(.4)` }],
+      { delay, duration: 240, easing: EASE_OUT, fill: 'forwards' }
+    );
+    shape.animate(suckFrames(from, mouth, small.matches, corner), { delay, duration: 720, fill: 'both' }).onfinish = () => land(true);
+    shape.addEventListener('click', open);
+  };
 
+  const appear = () => {
+    tab.hidden = false;
+    if (!fresh || still || window.scrollY > 120) return;
+    const x = innerWidth / 2;
+    const y = innerHeight * .45;
+    const [shape, label] = makeFly(x, y, 'Inschrijven voor de nieuwsbrief');
+    const w = Math.min(innerWidth - 16, label.offsetWidth + 48);
+    const h = 64;
     fly.style.transformOrigin = `${x}px ${y}px`;
     fly.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
-    label.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${(to.left + to.width / 2 - x) * .35}px, ${(to.top + to.height / 2 - y) * .35}px) scale(.4)` }],
-      { delay: timing.delay, duration: 240, easing: EASE_OUT, fill: 'both' }
-    );
-    shape.animate(suckFrames(from, mouth, small.matches), timing).onfinish = () => land(true);
-    shape.addEventListener('click', open);
+    suck(shape, label, { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 }, x, y, 1200);
   };
 
   const afterIntro = () => new Promise((resolve) => {
@@ -121,7 +128,7 @@
   });
   afterIntro().then(videoPlaying).then(() => setTimeout(appear, fresh ? 700 : 0));
 
-  /* Het venster groeit uit de knop en krimpt er weer in terug */
+  /* Het venster groeit uit de knop */
   const atTab = () => {
     const t = tab.getBoundingClientRect();
     const p = pop.getBoundingClientRect();
@@ -149,20 +156,40 @@
     ));
   };
 
+  /* Sluiten: het venster kleurt limoen en wordt de knop in gezogen. Na inschrijven is er geen knop meer: rustig vervagen. */
   let closing = false;
   const close = async () => {
     if (closing || !pop.open) return;
     closing = true;
-    if (signedUp()) tab.hidden = true;
-    if (!still) {
+    const done = signedUp();
+    if (done) tab.hidden = true;
+    if (still) {
+      pop.close();
+    } else if (done) {
       pop.classList.add('is-closing');
-      const out = pop.animate([shown, atTab()], { duration: 240, easing: EASE_OUT, fill: 'forwards' });
+      const out = pop.animate([shown, { transform: 'scale(.95)', opacity: 0 }], { duration: 280, easing: EASE_OUT, fill: 'forwards' });
       await out.finished.catch(() => {});
       pop.close();
       out.cancel();
       pop.classList.remove('is-closing');
     } else {
+      const from = pop.getBoundingClientRect();
+      const turn = [
+        pop.animate([{ backgroundColor: 'var(--sand)' }, { backgroundColor: 'var(--lime)' }], { duration: 260, easing: 'ease', fill: 'forwards' }),
+        ...[...pop.children].map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }))
+      ];
+      await turn[0].finished.catch(() => {});
+      const x = from.left + from.width / 2;
+      const y = from.top + from.height / 2;
+      const [shape, label] = makeFly(x, y, 'Nieuwsbrief');
+      const veil = document.createElement('div');
+      veil.className = 'nbfly__veil';
+      fly.prepend(veil);
       pop.close();
+      turn.forEach((a) => a.cancel());
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease', fill: 'forwards' });
+      label.animate([{ opacity: 0 }, { opacity: 1 }], 160);
+      suck(shape, label, from, x, y, 180, 30);
     }
     closing = false;
   };
