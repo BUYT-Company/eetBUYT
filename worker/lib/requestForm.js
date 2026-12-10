@@ -55,7 +55,7 @@ export function requestSummary(v) {
     ['Soort aanvraag', v.type === 'particulier' ? 'Particuliere aanvraag' : KIND_LABEL[v.kind]],
     ['Bedrijf', v.company],
     ['Telefoon', v.phone],
-    ['Type zaak', v.business_type],
+    ['Type onderneming', v.business_type],
     ['Bezorgadres', v.street && `${v.street}, ${v.postcode} ${v.city}`],
     [v.type === 'particulier' ? 'Geschat aantal dozen' : 'Aantal dozen', v.boxes],
     ['Gewenste dag', v.wanted_day],

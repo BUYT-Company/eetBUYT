@@ -107,7 +107,7 @@ function requestCard(q, csrf, back) {
     [q.type === 'particulier' ? 'Geschat aantal' : 'Aantal', q.boxes && boxesText(q.boxes)],
     ['Adres', q.street && `${q.street}, ${q.postcode} ${q.city}`],
     ['Gewenste dag', q.wanted_day],
-    ['Type zaak', q.business_type]
+    ['Type onderneming', q.business_type]
   ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
 
   const actions = [`<a class="btn btn--sm" href="${mailto(q.email, order || q.kind === 'samenwerken' ? 'Je aanvraag bij BUYT' : 'Je vraag aan BUYT')}">Antwoorden via e-mail</a>`];

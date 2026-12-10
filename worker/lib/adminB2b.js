@@ -11,7 +11,7 @@ const TYPES = ['Restaurant', 'Café', 'Hotel', 'Catering', 'Evenement', 'Anders'
 
 const input = (name, label, v, attrs = '', hint = '') => `<div class="field"><label for="${name}">${label}</label><input class="input" id="${name}" name="${name}" value="${esc(v[name] ?? '')}" ${attrs}>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`;
 const textarea = (name, label, v, max) => `<div class="field"><label for="${name}">${label}</label><textarea id="${name}" name="${name}" rows="2" maxlength="${max}">${esc(v[name] ?? '')}</textarea></div>`;
-const typeSelect = (v) => `<div class="field"><label for="business_type">Type zaak</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+const typeSelect = (v) => `<div class="field"><label for="business_type">Type onderneming</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
 const timeFields = (v) => `${input('from', 'Tijd van', v, 'type="time"')}${input('to', 'Tijd tot', v, 'type="time"')}`;
 const addressFields = (v, required) => `${input('street', 'Straat en huisnummer', v, `maxlength="160" ${required}`)}
 <div class="form-grid form-grid--pair">${input('postcode', 'Postcode', v, `maxlength="9" ${required}`)}${input('city', 'Plaats', v, `maxlength="100" ${required}`)}</div>`;
@@ -162,7 +162,7 @@ export async function customersPage(env, request, user, url) {
 <td class="c-wide${c.next_action_date ? '' : ' c-empty'}" data-label="Volgende actie:">${c.next_action_date ? `${esc(fmtDeliveryShort(c.next_action_date))}${c.next_action ? `<span class="cell-sub">${esc(c.next_action)}</span>` : ''}` : '–'}</td></tr>`;
   }).join('');
 
-  const body = `<div class="page-head"><div><h1>Klanten</h1><p>De zaken die bij jullie bestellen.</p></div><a class="btn btn--primary" href="/admin/customers/new" data-fab><span class="only-m">${ICON.plus}</span>Nieuwe klant</a></div>
+  const body = `<div class="page-head"><div><h1>Klanten</h1><p>De ondernemingen die bij jullie bestellen.</p></div><a class="btn btn--primary" href="/admin/customers/new" data-fab><span class="only-m">${ICON.plus}</span>Nieuwe klant</a></div>
 ${msg ? flash(msg[1], msg[0]) : ''}
 ${customers.length
     ? `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">Klant</th><th scope="col">Vaste bestelling</th><th scope="col" class="num">Dozen totaal</th><th scope="col">Laatste bestelling</th><th scope="col">Volgende actie</th></tr></thead><tbody>${rows}</tbody></table></div>`
