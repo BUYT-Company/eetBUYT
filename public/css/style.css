@@ -1375,12 +1375,14 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .choose > .wrap, .wg > .wrap { position: relative; z-index: 1; }
 /* Zakelijk blok: gans met twee wolken rechts, als tegenhanger van de illustraties links en rechts elders. De set schaalt als geheel. */
 .skyset { position: absolute; display: block; width: var(--sw); aspect-ratio: 3 / 2; pointer-events: none; }
-.skyset--zakelijk { --sw: clamp(260px, 28vw, 380px); top: -36px; right: var(--gutter); }
+.skyset--zakelijk { --sw: clamp(260px, 28vw, 380px); top: -36px; right: max(-320px, calc((100% - 100vw) / 2 + 32px)); }
 .sky--z-g { --w: 38%; --ar: 516 / 614; top: -14%; right: 2%; animation-delay: -4s; }
 .sky--z-c1 { --w: 62%; --ar: 640 / 177; top: 48%; left: 0; animation-delay: -9s; }
 .sky--z-c2 { --w: 40%; --ar: 520 / 94; bottom: 2%; right: 0; animation-delay: -2s; }
 /* Brede schermen: naast de kolom, in de lege rand rechts */
-@media (min-width: 1600px) { .skyset--zakelijk { --sw: clamp(360px, 21vw, 460px); top: -110px; right: max(-320px, calc((100% - 100vw) / 2 + 32px)); } }
+@media (min-width: 1600px) { .skyset--zakelijk { --sw: clamp(360px, 21vw, 460px); top: -110px; } }
+/* Kleinere laptops: weinig rand naast de kop, dus de grote wolk binnen de set naar rechts */
+@media (min-width: 901px) and (max-width: 1500px) { .sky--z-c1 { left: 30%; } }
 /* Tablet en telefoon: de kop is daar even breed als de pagina, dus klein in de ruimte erboven */
 @media (max-width: 900px) { .skyset--zakelijk { --sw: 150px; top: -92px; right: var(--gutter); } }
 @keyframes sky-drift { from { translate: -8px 0; } to { translate: 12px -6px; } }
