@@ -1732,6 +1732,8 @@ body .wg__tab, body .wg__more:not(.btn) { font-size: .95rem; }
 .zb-steps > .wrap { position: relative; }
 .route-goose { position: absolute; top: 0; left: 0; z-index: 2; width: 0; height: 0; pointer-events: none; filter: drop-shadow(0 0 2px var(--cream)) drop-shadow(0 0 2px var(--cream)); }
 .route-goose i { position: absolute; left: -54px; top: -78px; width: 108px; aspect-ratio: 360 / 369; background: var(--ink); -webkit-mask: url("../assets/sky/gans-flap-op.webp") center / contain no-repeat; mask: url("../assets/sky/gans-flap-op.webp") center / contain no-repeat; }
+/* Lege rand van 3px rond het masker: anders tekent de browser bij een schuine gans soms een streep langs de rand van het vak. */
+.route-goose i { box-sizing: content-box; padding: 3px; margin: -3px; -webkit-mask-origin: content-box; mask-origin: content-box; }
 .route-goose i + i { -webkit-mask-image: url("../assets/sky/gans-flap-neer.webp"); mask-image: url("../assets/sky/gans-flap-neer.webp"); opacity: 0; }
 .route-goose.is-flying i { animation: flap .66s steps(1) infinite; }
 .route-goose.is-flying i + i { opacity: 1; animation-delay: -.33s; }
