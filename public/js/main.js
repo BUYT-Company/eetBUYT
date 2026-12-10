@@ -217,8 +217,10 @@
     const begin = () => {
       if (started || finished) return;
       started = true;
+      /* De golf stopt net boven beeld (zijn golvende bovenrand is maximaal 9vh): anders schemert de video er bovenlangs doorheen. */
+      const COVER = 'translateY(-10vh)';
       const rise = wave.animate(
-        [{ transform: 'translateY(100vh)' }, { transform: 'translateY(0)' }],
+        [{ transform: 'translateY(100vh)' }, { transform: COVER }],
         { duration: 560, delay: LOGO_MS + HOLD_MS, easing: 'cubic-bezier(.55, 0, .35, 1)', fill: 'both' }
       );
       rise.onfinish = () => {
@@ -227,7 +229,7 @@
         bg.style.opacity = '0';
         logo.style.visibility = 'hidden';
         const out = wave.animate(
-          [{ transform: 'translateY(0)' }, { transform: 'translateY(-215vh)' }],
+          [{ transform: COVER }, { transform: 'translateY(-215vh)' }],
           { duration: 800, delay: 140, easing: 'cubic-bezier(.6, .05, .3, 1)', fill: 'forwards' }
         );
         timers.push(setTimeout(ready, 470));
