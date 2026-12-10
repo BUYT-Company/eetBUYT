@@ -159,7 +159,7 @@
 
   /* Intro: logo, dan een groene golf. Eén keer per sessie, overslaan met een klik of toets. */
   const ready = () => {
-    setTimeout(loadTurnstile, 1500);
+    setTimeout(loadTurnstile, 6000); // pas na de nieuwsbriefanimatie (popup.js); invullen laadt hem direct
     root.classList.add('is-ready');
     $$('.hero [data-split]').forEach((el) => el.classList.add('in'));
   };
