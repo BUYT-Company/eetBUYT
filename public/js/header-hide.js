@@ -13,7 +13,7 @@
     const y = Math.max(0, window.scrollY);
     const delta = y - lastY;
     const pinned = y < TOP
-      || header.contains(document.activeElement)
+      || header.querySelector(':focus-visible') // alleen toetsenbord: na een tik (nieuwsbriefknop, menu) houdt een knop de focus vast
       || document.querySelector('.nav.open')
       || header.querySelector('.scroll-line.on');
     if (pinned || delta < -STEP) {

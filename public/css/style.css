@@ -1630,8 +1630,7 @@ body .wg__tab, body .wg__more:not(.btn) { font-size: .95rem; }
 .hero__sub { margin: 0 0 1rem; font: 700 clamp(1.3rem, 2.4vw, 1.9rem)/1.2 var(--font-display); letter-spacing: -.03em; }
 .hero__actions { align-items: flex-start; row-gap: 18px; }
 .hero__order { display: grid; gap: 8px; text-align: center; }
-.hero__note { margin: 0; font-size: .85rem; line-height: 1.3; font-weight: 700; }
-.hero__sub, .hero__note { color: var(--cream); text-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 2px 22px rgba(0, 0, 0, .5); }
+.hero__sub { color: var(--cream); text-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 2px 22px rgba(0, 0, 0, .5); }
 
 /* Productblok: foto naast tekst en kenmerken */
 .product { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 80px); align-items: center; }
@@ -1994,3 +1993,58 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; -webkit-to
   .ing__table th, .ing__table td { padding-block: 1.3mm; }
   .ing__foot { margin-top: 6mm; padding-top: 3mm; font-size: 8pt; }
 }
+
+/* Nieuwsbrief-pop-up (homepage, js/popup.js). Eerst een grote limoen melding (.nbfly) die de kleine knop (.nbtab) in
+   wordt gezogen: op groot scherm gekanteld aan de linkerrand, op telefoon en tablet midden in de navigatiebalk. */
+.nbtab { position: fixed; left: 0; top: 50%; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 7px; width: max-content; height: 36px; padding: 0 14px; border: 0; border-radius: 0 0 10px 10px; background: var(--lime); color: var(--ink); font: 700 .88rem/1 var(--font-body); translate: calc(18px - 50%) -50%; rotate: -90deg; box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .45); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: scale .16s cubic-bezier(.23, 1, .32, 1); }
+.nbtab svg, .nbfly svg, .nbpop__close svg, .nbpop .thanks__icon svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nbtab:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+.nbtab:active { scale: .97; }
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) { .nbtab:hover { scale: 1.06; } }
+@media (max-width: 900px) {
+  .nbtab { position: relative; top: auto; flex: none; margin-inline: auto; height: 40px; border-radius: 999px; translate: none; rotate: none; }
+  .nbtab::after { content: ""; position: absolute; inset: -4px 0; }
+  .home .header__inner { gap: 12px; }
+  .home .nbtab:not([hidden]) ~ .header__tools { margin-left: 0; }
+}
+.nbfly { position: fixed; inset: 0; z-index: 95; color: var(--ink); pointer-events: none; }
+.nbfly__shape { position: absolute; inset: 0; background: var(--lime); pointer-events: auto; cursor: pointer; will-change: clip-path; }
+.nbfly__label { position: absolute; display: flex; align-items: center; gap: .6em; font: 700 clamp(.95rem, 4.4vw, 1.25rem)/1 var(--font-body); white-space: nowrap; translate: -50% -50%; }
+.nbfly svg { width: 1.2em; height: 1.2em; }
+.nbpop { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); padding: 10px; border: 0; border-radius: 30px; background: var(--sand); color: var(--ink); overflow: auto; overscroll-behavior: contain; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); }
+.nbpop::backdrop { background: rgba(18, 51, 38, .66); animation: nbpop-fade .35s ease both; }
+.nbpop.is-closing::backdrop { animation: nbpop-fade .24s ease reverse both; }
+@keyframes nbpop-fade { from { opacity: 0; } }
+html:has(.nbpop[open]) { overflow: hidden; }
+.nbpop__head { display: grid; justify-items: center; gap: 10px; padding: 22px 14px 20px; text-align: center; }
+.nbpop .thanks__icon svg { width: 26px; height: 26px; }
+.nbpop__head h2 { margin: 4px 0 0; font-size: clamp(1.9rem, 8vw, 2.3rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+.nbpop__head p { margin: 0; max-width: 18em; color: var(--muted); font-size: 1.05rem; line-height: 1.45; text-wrap: balance; }
+.nbpop__close { position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { .nbpop__close:hover { background: var(--cream); } }
+.nbpop__close:active { scale: .94; }
+.nbpop__close:focus-visible, .nbpop .news__input:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.nbpop__form { display: grid; gap: 8px; padding: 12px; border: 1.5px solid var(--hair); border-radius: 20px; background: var(--cream); }
+.nbpop__form .news__field-label { padding-top: 2px; }
+.nbpop__form .news__input { min-height: 48px; margin-bottom: 4px; border: 1.5px solid var(--hair); border-radius: 8px; }
+.nbpop__form .news__submit { margin-top: 4px; }
+.nbpop__optional { font-weight: 400; color: var(--muted); }
+.nbpop__form .form__msg { margin: 0; color: var(--ink); }
+.nbpop .news__privacy { margin: 12px 0 6px; text-align: center; }
+/* Laag scherm: compacter, zodat het venster met spamcheck zonder scrollen past */
+@media (max-height: 880px) {
+  .nbpop__head { gap: 6px; padding: 12px 14px 14px; }
+  .nbpop .thanks__icon { width: 44px; height: 44px; }
+  .nbpop .thanks__icon svg { width: 21px; height: 21px; }
+  .nbpop__head h2 { margin-top: 2px; font-size: 1.85rem; }
+  .nbpop__head p { max-width: none; font-size: .98rem; }
+  .nbpop__form { gap: 5px; }
+  .nbpop__form .news__input { min-height: 44px; padding-block: .6rem; }
+  .nbpop .news__privacy { margin: 8px 0 2px; }
+}
+/* Past het toch niet: een smalle, ronde schuifbalk binnen de hoeken, zonder wit spoor en pijltjes */
+.nbpop::-webkit-scrollbar { width: 12px; }
+.nbpop::-webkit-scrollbar-track { margin-block: 24px; background: transparent; }
+.nbpop::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 99px; background: rgba(18, 51, 38, .3) content-box; }
+.nbpop::-webkit-scrollbar-thumb:hover { background-color: rgba(18, 51, 38, .5); }
+@supports not selector(::-webkit-scrollbar) { .nbpop { scrollbar-width: thin; scrollbar-color: rgba(18, 51, 38, .3) transparent; } }

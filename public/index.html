@@ -69,8 +69,8 @@
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/hero-video-poster.webp?v=20261206" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/style.css?v=20270130">
-  <link rel="stylesheet" href="css/mobiel.css?v=4" media="screen and (max-width: 720px)">
+  <link rel="stylesheet" href="css/style.css?v=20270135">
+  <link rel="stylesheet" href="css/mobiel.css?v=8" media="screen and (max-width: 720px)">
   <script>
     (function () {
       var d = document.documentElement;
@@ -92,8 +92,9 @@
   <script src="js/brand.js?v=2" defer></script>
   <script src="js/fade.js?v=2" defer></script>
   <script src="js/vink.js" defer></script>
-  <script src="js/main.js?v=20270104" defer></script>
-  <script src="js/header-hide.js" defer></script>
+  <script src="js/main.js?v=20270105" defer></script>
+  <script src="js/popup.js?v=4" defer></script>
+  <script src="js/header-hide.js?v=2" defer></script>
   <script src="js/waarom.js?v=6" defer></script>
 </head>
 <body id="top" class="home">
@@ -120,6 +121,7 @@
         <a href="#faq">FAQ</a>
         <a class="btn btn--primary btn--sm nav__cta" href="#bestelformulier"><span class="btn__label">Doos aanvragen</span></a>
       </nav>
+      <button class="nbtab" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></svg><span>Nieuwsbrief</span></button>
       <div class="header__tools">
         <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu openen">
           <span></span><span></span><span></span>
@@ -152,7 +154,6 @@
           <div class="hero__actions" data-in style="--d:2">
             <div class="hero__order">
               <a class="btn btn--primary" href="#bestelformulier"><span class="btn__label">Doos aanvragen</span><span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
-              <p class="hero__note">Alleen zakelijke levering</p>
             </div>
             <a class="btn btn--cream" href="bitterbal.html"><span class="btn__label">Meer over onze bitterbal</span></a>
           </div>
@@ -590,6 +591,28 @@
       <p>&copy; 2026 BUYT. Daar word je wild van. Alle rechten voorbehouden.</p>
     </div>
   </footer>
+
+  <!-- Nieuwsbrief-pop-up: opent vanuit de limoen knop (js/popup.js), versturen via main.js -->
+  <dialog class="nbpop" aria-labelledby="nbpop-title">
+    <button class="nbpop__close" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="nbpop__head">
+      <span class="thanks__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></svg></span>
+      <h2 id="nbpop-title">Word <span style="white-space:nowrap"><em>BUYT</em>-bewust</span></h2>
+      <p>en word als eerste wild van ons laatste nieuws.</p>
+    </div>
+    <form class="nbpop__form" method="POST" action="/api/newsletter">
+      <p class="hp"><label>Niet invullen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <label class="news__field-label" for="p-voornaam">Je voornaam <span class="nbpop__optional">(mag leeg)</span></label>
+      <input class="news__input" id="p-voornaam" name="first_name" type="text" maxlength="60" enterkeyhint="next" autocomplete="given-name" autocapitalize="words">
+      <label class="news__field-label" for="p-email">Je e-mailadres</label>
+      <input class="news__input" id="p-email" name="email" type="email" enterkeyhint="send" autocomplete="email" required>
+      <button class="btn btn--primary news__submit vink" type="submit"><span class="vink__fill" aria-hidden="true"></span><span class="btn__label">Inschrijven</span><span class="vink__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></span></button>
+      <div data-sitekey="0x4AAAAAAFDeT2-O8JOwUgcN" data-language="nl" data-theme="light" data-appearance="interaction-only" data-size="flexible"></div>
+      <p class="form__msg form__msg--ok" role="status" hidden>Bedankt, je bent ingeschreven. Wild!</p>
+      <p class="form__msg form__msg--err" role="alert" hidden>Je inschrijving is niet gelukt. Probeer het later opnieuw.</p>
+    </form>
+    <p class="news__privacy">Afmelden kan altijd. Lees de <a href="privacy.html">privacyverklaring</a>.</p>
+  </dialog>
 
 </body>
 </html>

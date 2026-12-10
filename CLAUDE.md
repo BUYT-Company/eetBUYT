@@ -60,6 +60,7 @@ Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-
 | Zakelijke pagina (briefing) | [docs/zakelijk-pagina-brief.md](docs/zakelijk-pagina-brief.md) |
 | Nieuwsbriefpagina voor Instagram-story (eetbuyt.nl/nieuwsbrief, inschrijvingen met source `instagram`) | `public/nieuwsbrief.html`, `public/js/nieuwsbrief.js` |
 | Particuliere aanvraag (eetbuyt.nl/particulier, zelfde stijl en script als de nieuwsbriefpagina, naar `/api/request`) | `public/particulier.html`, `public/js/nieuwsbrief.js` |
+| Nieuwsbrief-pop-up op de homepage (limoen knop: telefoon en tablet in de navigatiebalk, web aan de linkerrand; vlucht alleen na de intro; weg na inschrijven) | `public/js/popup.js`, blok `.nbtab`/`.nbpop` in `style.css` en `mobiel.css` |
 | BIMI (mailbeeldmerk) | [docs/bimi-instellen.md](docs/bimi-instellen.md) |
 | Supabase-opzet en migraties | [supabase/README.md](supabase/README.md) |
 | Privacy en verwerkingsregister (niet in git) | `intern/verwerkingsregister.xlsx` |

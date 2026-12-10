@@ -33,7 +33,6 @@ main :is(#zakelijk-title, #wg-title, #bitterbal-title, #product-title, #form-tit
 .home .hero__sub { max-width: 15em; font-size: 1.25rem; line-height: 1.2; text-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 2px 22px rgba(0, 0, 0, .5); }
 .home .hero__actions { grid-area: 1 / 1; align-self: end; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .home .hero__order { display: grid; gap: 10px; }
-.home .hero__note { order: -1; margin: 0; padding: 0; color: var(--cream); text-align: left; }
 .home .hero .lead { grid-area: 2 / 1; margin: 0; padding-top: 40px; max-width: none; font-size: 1.15rem; line-height: 1.5; color: var(--ink); text-shadow: none; }
 .home .hero .lead a, .home .hero .lead .lead__more { color: var(--green); }
 .home .hero .lead .lead__more::after { background: var(--green); }
@@ -182,3 +181,6 @@ main .zb-cases { padding-bottom: 0; }
 
 /* Footerlogo: het bestand heeft links lege ruimte; het haar begint nu op de lijn van de tekst eronder, "BUYT" schuift mee */
 .footer .footer__brandlogo { margin-left: -.32em; }
+
+/* Nieuwsbriefknop in de balk: op de smalste telefoons compacter, zodat hij tussen logo en menu past */
+@media (max-width: 360px) { .home .header__inner { gap: 6px; } .nbtab { gap: 4px; padding: 0 8px; font-size: .76rem; } .nbtab svg { width: 13px; height: 13px; } }

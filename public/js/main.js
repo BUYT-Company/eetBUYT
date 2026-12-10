@@ -385,7 +385,10 @@
   };
   const track = (name, params) => { if (window.buytTrack) window.buytTrack(name, params); };
   $$('form[action="/api/request"]').forEach((f) => wireForm(f, (data) => track('generate_lead', { form: data.soort || 'contact' })));
-  $$('form[action="/api/newsletter"]').forEach((f) => wireForm(f, () => track('sign_up', { method: 'nieuwsbrief' })));
+  $$('form[action="/api/newsletter"]').forEach((f) => wireForm(f, () => {
+    try { localStorage.setItem('buyt-nieuwsbrief', 'ingeschreven'); } catch (_) {}
+    track('sign_up', { method: 'nieuwsbrief' });
+  }));
 
   // FAQ: vragen en koppen rollen uit en weer in (zonder JS klapt <details> gewoon open)
   if (!reduceMotion) document.querySelectorAll('.faq__item, .faq__group').forEach((el) => {
