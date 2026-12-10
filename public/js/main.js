@@ -116,7 +116,9 @@
     const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const from = window.scrollY;
-    const to = Math.max(0, Math.min(max, target.getBoundingClientRect().top + from - pad));
+    /* Voetnoot: scroll naar het hele blok, zodat de kop "Bronnen" niet achter de navigatiebalk valt */
+    const top = (target.closest('.sources') || target).getBoundingClientRect().top;
+    const to = Math.max(0, Math.min(max, top + from - pad));
     const dist = Math.abs(to - from);
     const land = () => {
       target.setAttribute('tabindex', '-1');
