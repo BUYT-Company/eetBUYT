@@ -1539,7 +1539,10 @@ body .wg__tab, body .wg__more:not(.btn) { font-size: .95rem; }
 .news__form { display: grid; gap: 12px; }
 .news__form[hidden], .news__done[hidden] { display: none; }
 .news__field-label { font-weight: 700; font-size: .95rem; }
-.news__hint { font-weight: 400; color: var(--muted); }
+/* Teller voor het aantal dozen (particuliere aanvraag): dezelfde teller als in het bestelformulier, op de maat van deze velden */
+.news__teller { display: grid; gap: 6px; }
+.news__form .teller input[type="number"] { min-width: 0; padding-inline: .25rem; text-align: center; font-weight: 700; font-size: 1.15rem; appearance: textfield; }
+.news__form .teller__knop { width: 54px; border: 2px solid var(--ink); border-radius: 14px; }
 .news__input { width: 100%; min-height: 54px; padding: .9rem 1.1rem; border: 2px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 400 1.05rem/1.2 var(--font-body); }
 .news__input--area { min-height: 120px; line-height: 1.45; resize: vertical; }
 .news__input:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; border-color: var(--green); }

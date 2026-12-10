@@ -11,6 +11,22 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canAnimate = !reduceMotion && typeof button.animate === 'function';
 
+  /* Teller voor het aantal dozen (particuliere aanvraag), zoals in het bestelformulier op de homepage */
+  const dozen = form.elements.dozen;
+  if (dozen) {
+    const hint = document.getElementById('p-dozen-hint');
+    const aantal = () => Math.min(999, Math.max(0, parseInt(dozen.value, 10) || 0));
+    const update = () => {
+      const n = aantal();
+      hint.textContent = `${n} ${n === 1 ? 'doos' : 'dozen'} = ${(n * 54).toLocaleString('nl-NL')} bitterballen`;
+    };
+    dozen.addEventListener('input', update);
+    form.querySelectorAll('[data-stap]').forEach((knop) => knop.addEventListener('click', () => {
+      dozen.value = Math.min(999, Math.max(1, aantal() + Number(knop.dataset.stap)));
+      update();
+    }));
+  }
+
   const showDone = () => {
     form.hidden = true;
     done.hidden = false;
