@@ -79,7 +79,8 @@ De privacyverklaring (`/privacy`) zegt dat Google als verwerker werkt en geen ge
 ## Search Console
 Domein-eigenschap `eetbuyt.nl` is geverifieerd (DNS-record in Cloudflare, niet verwijderen). Gekoppeld aan GA4.
 
-- [ ] **Sitemap**: `https://eetbuyt.nl/sitemap.xml` is ingediend en stond op "Kan niet ophalen". Controleer of dat naar "Geslaagd" verandert. Zo niet na twee dagen: opnieuw bekijken.
+- [x] **Sitemap**: `https://eetbuyt.nl/sitemap.xml` staat in Search Console op "Succesvol", 7 pagina's ontdekt (laatst gelezen 9 dec 2026, gecontroleerd 14 dec).
+- [x] **Sitelinks** (14 dec 2026): de juridische pagina's (privacy, voorwaarden, levering-verzending, retourbeleid) staan op `noindex` en uit de sitemap, zodat Google ze niet onder het zoekresultaat zet. Niet terugzetten.
 - [ ] **Indexering aanvragen** voor `https://eetbuyt.nl/` via de URL-inspectie (optioneel, versnelt het).
 - [ ] Zorg dat het **juiste e-mailadres Eigenaar** is (Instellingen → Gebruikers en rechten), net als bij Analytics.
 
