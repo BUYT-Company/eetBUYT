@@ -41,7 +41,7 @@ ${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input typ
 <div class="form-grid">${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', 'Leeg of 0 = geen kroketten.')}${input('kroket_price', 'Prijs per doos kroketten (excl. btw)', v, 'inputmode="decimal" maxlength="12"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
 <label class="check"><input type="checkbox" name="sample"${v.sample ? ' checked' : ''}> Proefdoos: gratis, geen factuur</label>`}
 <h2>Bezorging</h2>
-<div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, 'type="date"', 'Leeg = nog in te plannen.')}${timeFields(v)}</div>
+<div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, `type="date"${number ? '' : ' data-future'}`, 'Leeg = nog in te plannen.')}${timeFields(v)}</div>
 ${number || locked ? '' : `<label class="check"><input type="checkbox" name="weekly"${v.weekly ? ' checked' : ''}> Elke week op deze dag: zet de bitterballen ook als vaste weekbestelling klaar (volgende bezorging 7 dagen later)</label>`}
 ${addressFields(v, 'required')}
 <div class="form-grid">${input('contact_name', 'Contactpersoon', v, 'maxlength="120"')}${input('phone', 'Telefoon', v, 'type="tel" maxlength="40"')}</div>
@@ -314,7 +314,7 @@ ${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
 <h2>Bezorgadres</h2>${addressFields(v, 'required')}
 <h2>Wat ze willen</h2>
 <div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="999" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="999" inputmode="numeric" data-step')}</div>
-${input('wanted_date', 'Gewenste dag', v, 'type="date"', 'Kies de dag in de kalender. Leeg = nog niet bekend.')}
+${input('wanted_date', 'Gewenste dag', v, 'type="date" data-future', 'Kies de dag in de kalender. Leeg = nog niet bekend.')}
 <label class="check"><input type="checkbox" name="weekly"${v.weekly ? ' checked' : ''}> Elke week op deze dag (vaste afname)</label>
 ${textarea('message', 'Opmerking', v, 3000)}
 <div class="dock"><button class="btn btn--primary" type="submit">Aanvraag opslaan</button></div></form>`;
@@ -338,6 +338,7 @@ export async function postManualRequest(env, request, user, form) {
   const day = f('wanted_date', 10);
   const weekly = form.get('weekly') === 'on';
   if (day && !isYmd(day)) return retry('De gewenste dag klopt niet.');
+  if (day && day < amsterdamToday()) return retry('De gewenste dag ligt al in het verleden. Kies vandaag of een dag later.');
   if (weekly && !day) return retry('Kies de eerste dag van de vaste afname in de kalender.');
   const long = day && new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${day}T12:00:00`));
   const wantedDay = !day ? '' : weekly ? `elke week op ${long.split(' ')[0]}, vanaf ${long.slice(long.indexOf(' ') + 1)}` : long;

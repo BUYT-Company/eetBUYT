@@ -129,6 +129,8 @@ export default `
       input.parentNode.insertBefore(wrap, input);
       wrap.appendChild(input);
       input.classList.add('has-cal');
+      const min = input.min || (input.hasAttribute('data-future') ? today : ''); // dagen voor de minimumdatum zijn niet te kiezen
+      if (min) input.min = min;
       const btn = mk('button', 'cal__btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Kies in de kalender'); btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
       const panel = mk('div', 'cal__panel'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Kalender');
       wrap.append(btn, panel);
@@ -142,6 +144,7 @@ export default `
         const head = mk('div', 'cal__head');
         const prev = mk('button', 'cal__nav cal__nav--prev'); prev.type = 'button'; prev.setAttribute('aria-label', 'Vorige maand');
         const next = mk('button', 'cal__nav cal__nav--next'); next.type = 'button'; next.setAttribute('aria-label', 'Volgende maand');
+        if (min && iso(at(y, m, 0)) < min) prev.disabled = true; // geen maand die helemaal voorbij is
         prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
         const title = mk('strong', 'cal__title', monthName.format(at(y, m, 1))); title.setAttribute('aria-live', 'polite');
         head.append(prev, title, next);
@@ -152,11 +155,11 @@ export default `
           const d = at(y, m, 1 - lead + i); const v = iso(d);
           const b = mk('button', 'cal__day' + (d.getUTCMonth() !== m ? ' is-out' : '') + (v === today ? ' is-today' : '') + (v === input.value ? ' is-sel' : ''), String(d.getUTCDate()));
           b.type = 'button'; b.dataset.d = v; b.setAttribute('aria-label', longDay.format(d)); b.setAttribute('aria-pressed', String(v === input.value));
-          b.addEventListener('click', () => pick(v));
+          if (min && v < min) b.disabled = true; else b.addEventListener('click', () => pick(v));
           grid.appendChild(b);
         }
         const foot = mk('div', 'cal__foot');
-        const t = mk('button', 'cal__link', 'Vandaag'); t.type = 'button'; t.addEventListener('click', () => pick(today));
+        const t = mk('button', 'cal__link', 'Vandaag'); t.type = 'button'; if (min && today < min) t.disabled = true; else t.addEventListener('click', () => pick(today));
         const c = mk('button', 'cal__link', 'Wissen'); c.type = 'button'; c.addEventListener('click', () => pick(''));
         foot.append(t, c);
         panel.append(head, grid, foot);
@@ -175,6 +178,7 @@ export default `
         if (!cur || !step) return;
         e.preventDefault();
         const n = new Date(Date.parse(cur + 'T12:00:00Z') + step * 86400000); const v = iso(n);
+        if (min && v < min) return;
         if (n.getUTCMonth() !== m || n.getUTCFullYear() !== y) { y = n.getUTCFullYear(); m = n.getUTCMonth(); render(); }
         focusDay(v);
       });
