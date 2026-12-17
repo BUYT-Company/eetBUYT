@@ -125,13 +125,20 @@ Domein-eigenschap `eetbuyt.nl` is geverifieerd (DNS-record in Cloudflare, niet v
 
 ## Offerte, factuur en voorraad (17 dec 2026)
 - [ ] Migratie `supabase/migrations/0015_offerte_factuur_voorraad.sql` uitvoeren in de Supabase SQL Editor, vóór de nieuwe Worker live gaat.
-- [ ] Mollie-account: `MOLLIE_API_KEY` als secret in Cloudflare zetten (eerst een testsleutel), alleen iDEAL (met Wero) activeren; Pay by Bank en kaarten uit, want iDEAL is € 0,32 vast en Pay by Bank 0,45% + € 0,25 en een testfactuur betalen.
+- [x] Mollie live (17 dec 2026): live-sleutel in `MOLLIE_API_KEY`, proefbetaling van € 0,01 geslaagd (factuur vanzelf betaald, voorraad afgeboekt, betaalbevestiging met PDF). Nog open: kaarten en Klarna staan in Mollie ook aan voor het profiel eetBUYT; wil je alleen iDEAL | Wero, zet ze daar uit (Instellingen, Betaalmethoden). Mollie beoordeelt het account ("In beoordeling"): de inbox in de gaten houden voor een verzoek om gegevens.
 - [ ] Factuur scannen (Voorraad): `ANTHROPIC_API_KEY` als secret in Cloudflare zetten (sleutel uit console.anthropic.com, met een maandlimiet), daarna de eerste echte Krokant-factuur scannen met een foto en met een PDF en de velden vergelijken. Het uitlezen draait op Claude Opus 5.5 en kost naar schatting een paar cent per factuur; de factuur gaat daarvoor naar Anthropic (leverancier-factuur, geen klantgegevens). Het bestand wordt niet bewaard. Nog niet gebouwd: het origineel archiveren (Supabase Storage).
-- [ ] Controleren dat Mollie de webhook `https://eetbuyt.nl/api/mollie-webhook` bereikt (staat er automatisch bij elke betaling).
+- [x] Mollie-webhook bereikt de Worker (bewezen met de live proefbetaling; hoeft in Mollie niet apart ingesteld).
 - [ ] Eerste inkoopfactuur van Krokant inlezen onder Voorraad (aantal dozen, batchnummer, factuurnummer).
 - [ ] Bezorgkosten TringTring: standaard € 6,00 (indicatie uit het sjabloon) is per factuur aan te passen; vastleggen wat het echt is.
 - [ ] **Antwoord op een offerte per mail herkennen** (optioneel; de knop op de offertepagina en de knop in beheer werken zonder dit): in Resend inbound aanzetten voor een subdomein (bijv. `antwoord.eetbuyt.nl`: MX-record), webhook `https://eetbuyt.nl/api/inbound-mail` met gebeurtenis `email.received`, en in Cloudflare de variabele `INBOUND_DOMAIN` (dat subdomein) en het secret `RESEND_WEBHOOK_SECRET` zetten. Daarna met een echte testmail controleren of het akkoord herkend wordt (de veldnamen van Resend zijn niet met een echte mail getest). Zonder `INBOUND_DOMAIN` gaat een antwoord gewoon naar orders@.
 - [ ] Kroketten: stuks per doos, ingrediënten en prijs vastleggen voordat ze op de site of in een offerte met stuks genoemd worden.
 - [ ] **Agent-koppeling aanzetten**: in Cloudflare het secret `AGENT_TOKEN` zetten (een lang willekeurig geheim, minimaal 32 tekens) en daarmee een geplande routine laten lezen: `GET https://eetbuyt.nl/api/agent/snapshot` met header `Authorization: Bearer <AGENT_TOKEN>`. De routine mag alleen lezen en rapporteren.
 - [ ] Voorraadprognose: de dekking van 6 weken (`COVER_WEEKS` in `forecast.js`) afstemmen met Krokant (levertijd, minimale afname).
-- [ ] Later: PDF-bijlage in de mail (nu een link naar de factuurpagina, afdrukken als PDF), creditnota, herinnering voor facturen na de vervaldatum, voorraadgrens per product instelbaar (nu 30 dozen vast in `stock.js`).
+- [x] PDF-bijlage bij offerte, factuur en betaalbevestiging (`CF_BROWSER_TOKEN`) en PDF-archief in de privé-bucket `documenten` (migratie `0016_pdf_archief.sql`, gedaan en gecontroleerd op 17 dec 2026).
+- [ ] Later: creditnota (nodig als een verstuurde factuur fout blijkt), bankafstemming, het bewaren van de gescande Krokant-inkoopfactuur, herinnering voor facturen na de vervaldatum, voorraadgrens per product instelbaar (nu 30 dozen vast in `stock.js`).
+
+## Livegang eerste klant (17 dec 2026)
+- [x] Eerste echte factuur (2026-0001, Sjiek Amsterdam, zonder offerte) verstuurd, per iDEAL betaald, PDF's in het archief.
+- [ ] Testdata opruimen blijft handwerk: eerst `stock_movements`, dan `invoices`, dan `orders`, `business_requests` en `customers` op de naam, daarna `doc_counters` terugzetten; PDF's ook uit de bucket `documenten` verwijderen (anders blokkeert een oud bestand de echte PDF met hetzelfde nummer, want het archief overschrijft niet).
+- [ ] Boekhouder vragen: bewaarplicht 7 jaar en of de PDF's in het archief volstaan als bewaarkopie van de verstuurde facturen.
+- [ ] Voorraadgrens kroketten (30 dozen) is voor de huidige kleine voorraad te hoog: tuning onder Voorraad.
