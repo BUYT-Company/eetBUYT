@@ -25,6 +25,9 @@
     // iedereen behalve ingelogde beheerders (/admin/login). "true": de winkel is open zoals voorheen.
     // Openzetten bij livegang: zie docs/verkoop-openzetten.md.
     "SALES_OPEN": "false",
+    // PDF-bijlage bij offerte, factuur en betaalbevestiging (worker/lib/pdf.js, Cloudflare Browser Run). Het account-ID is geen geheim;
+    // het token CF_BROWSER_TOKEN (recht Browser Rendering: Edit) is een secret in Cloudflare. Leeg = mails gaan zonder bijlage.
+    "CF_ACCOUNT_ID": "d964fe80879053daab6d49a793644f23",
     // Analytics in het beheer (zie docs/analytics-koppelen.md). De sleutel zelf is een geheim (GOOGLE_SA_JSON),
     // dit zijn alleen de gewone instellingen: het GA4 Property-ID (alleen cijfers) en de Search Console-eigenschap.
     // Prijzen uit een privé Google Sheet (zie docs/prijzen-sheet-koppelen.md). Het sheet-ID is geen geheim: zonder de sleutel

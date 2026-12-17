@@ -9,6 +9,7 @@ import { isTokenShape } from './shareToken.js';
 import { renderInvoice, renderQuote, addDays } from './docs.js';
 import { documentEmail } from './emailTemplates.js';
 import { sendOrderConfirmation } from './resend.js';
+import { pdfAttachment } from './pdf.js';
 import { notifyOwner } from './notify.js';
 import { acceptQuote } from './quoteFlow.js';
 import { stockLevels, stockLimits } from './stock.js';
@@ -72,8 +73,9 @@ async function afterPaid(env, inv, paidAt, method) {
   const origin = siteOrigin(env);
   const snap = snapOf(inv);
   const methodLabel = METHODS[method] || '';
-  await update(env, 'invoices', `id=eq.${inv.id}`, { html: renderInvoice(snap, { paidAt, method: methodLabel }) }).catch(() => console.error('invoice_copy_failed'));
-  const mail = documentEmail('paid', snap, `${origin}/factuur/${inv.token}`, origin, { to: inv.snapshot.customer.email, method, paidAt });
+  const paidHtml = renderInvoice(snap, { paidAt, method: methodLabel });
+  await update(env, 'invoices', `id=eq.${inv.id}`, { html: paidHtml }).catch(() => console.error('invoice_copy_failed'));
+  const mail = { ...documentEmail('paid', snap, `${origin}/factuur/${inv.token}`, origin, { to: inv.snapshot.customer.email, method, paidAt }), attachments: await pdfAttachment(env, paidHtml, `Factuur ${snap.number} (betaald).pdf`) };
   const { sent } = await sendOrderConfirmation(env, mail);
   if (sent) await update(env, 'invoices', `id=eq.${inv.id}`, { paid_mail_sent_at: new Date().toISOString() }).catch(() => {});
   await warnLowStock(env, snap);
@@ -149,10 +151,10 @@ export async function sendDocument(env, kind, doc, actor = '') {
   const url = `${origin}/${kind === 'quote' ? 'offerte' : 'factuur'}/${doc.token}`;
   // Met INBOUND_DOMAIN (Resend inbound) gaat het antwoord op een offerte naar het systeem in plaats van naar een mailbox.
   const replyTo = kind === 'quote' && env.INBOUND_DOMAIN ? `offerte-${doc.number.toLowerCase()}@${env.INBOUND_DOMAIN}` : undefined;
-  const mail = { ...documentEmail(kind === 'quote' ? 'quote' : 'invoice', snap, kind === 'quote' ? url : `${url}/betaal`, origin, { to: doc.snapshot.customer.email }), replyTo };
+  const html = kind === 'quote' ? renderQuote(snap) : renderInvoice(snap, { url: `${url}/betaal` });
+  const mail = { ...documentEmail(kind === 'quote' ? 'quote' : 'invoice', snap, kind === 'quote' ? url : `${url}/betaal`, origin, { to: doc.snapshot.customer.email }), replyTo, attachments: await pdfAttachment(env, html, `${kind === 'quote' ? 'Offerte' : 'Factuur'} ${snap.number}.pdf`) };
   const { sent } = await sendOrderConfirmation(env, mail);
   if (!sent) return false;
-  const html = kind === 'quote' ? renderQuote(snap) : renderInvoice(snap, { url: `${url}/betaal` });
   await update(env, kind === 'quote' ? 'quotes' : 'invoices', `id=eq.${doc.id}`, { status: 'verstuurd', sent_at: new Date().toISOString(), html, ...(kind === 'invoice' && actor ? { sent_by: actor } : {}) });
   return true;
 }

@@ -6,7 +6,7 @@
 const FROM = 'BUYT <orders@mail.eetbuyt.nl>';
 const REPLY_TO = 'orders@eetbuyt.nl';
 
-export async function sendOrderConfirmation(env, { to, subject, html, text, replyTo }) {
+export async function sendOrderConfirmation(env, { to, subject, html, text, replyTo, attachments }) {
   if (!env.RESEND_API_KEY) return { sent: false };
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -15,7 +15,7 @@ export async function sendOrderConfirmation(env, { to, subject, html, text, repl
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ from: FROM, to, reply_to: replyTo || REPLY_TO, subject, html, text })
+      body: JSON.stringify({ from: FROM, to, reply_to: replyTo || REPLY_TO, subject, html, text, ...(attachments?.length ? { attachments } : {}) })
     });
     if (!res.ok) console.error('resend_failed', res.status);
     return { sent: res.ok };
