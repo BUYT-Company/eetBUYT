@@ -89,6 +89,9 @@ test('adressuggesties: PDOK-antwoord wordt straat, postcode en plaats; korte inv
   const doc = { weergavenaam: 'Dam 1, 1012JS Amsterdam', straatnaam: 'Dam', huisnummer: 1, huisletter: 'A', huisnummertoevoeging: '2', postcode: '1012JS', woonplaatsnaam: 'Amsterdam' };
   const ok = async () => ({ ok: true, json: async () => ({ response: { docs: [doc, { weergavenaam: 'zonder postcode' }] } }) });
   assert.deepEqual(await suggestAddresses('Dam 1', ok), [{ label: 'Dam 1, 1012JS Amsterdam', street: 'Dam 1A-2', postcode: '1012 JS', city: 'Amsterdam' }]);
+  let asked = '';
+  await suggestAddresses('Dam 1', async (u) => { asked = u; return { ok: true, json: async () => ({}) }; });
+  assert.ok(asked.includes('fq=postcode:*'), 'alleen adressen met postcode (PDOK geeft ook units zonder)');
   assert.deepEqual(await suggestAddresses('Da', ok), []);
   assert.deepEqual(await suggestAddresses('Dam 1', async () => { throw new Error('netwerk'); }), []);
   assert.deepEqual(await suggestAddresses('Dam 1', async () => ({ ok: false })), []);

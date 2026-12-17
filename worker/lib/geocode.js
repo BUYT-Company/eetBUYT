@@ -37,7 +37,7 @@ async function search(fetchImpl, q, type, timeoutMs) {
 export async function suggestAddresses(q, fetchImpl = fetch, timeoutMs = 3000) {
   const text = String(q || '').trim().slice(0, 80);
   if (text.length < 3) return [];
-  const url = `${ENDPOINT}?q=${encodeURIComponent(text)}&rows=6&fq=type:adres&fl=weergavenaam,straatnaam,huisnummer,huisletter,huisnummertoevoeging,postcode,woonplaatsnaam`;
+  const url = `${ENDPOINT}?q=${encodeURIComponent(text)}&rows=6&fq=type:adres&fq=postcode:*&fl=weergavenaam,straatnaam,huisnummer,huisletter,huisnummertoevoeging,postcode,woonplaatsnaam`;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
