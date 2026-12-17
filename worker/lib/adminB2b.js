@@ -3,7 +3,7 @@
 import { select, insert, update, rpc } from './supabase.js';
 import { esc, layout, badge, moneyBadge, flash, ICON } from './adminUi.js';
 import { eur, fmtDateTime, fmtDeliveryShort, fmtLongDay, orderTotal, amsterdamToday, isUuid, isYmd } from './adminFormat.js';
-import { orderProducts } from './products.js';
+import { orderProducts, KROKET_PRICE_CENTS } from './products.js';
 import { addDays, parseOrderForm, parseCustomerForm, parseWeeklyForm, parsePrice, priceValue, boxesOf, boxesText } from './b2b.js';
 import { checkPost } from './adminAuth.js';
 import { clean, normPostcode, EMAIL } from './input.js';
@@ -74,12 +74,12 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       v: {
         weekly: /^elke week/i.test(q.wanted_day || '') ? 'on' : '',
         client_request_id: q.id, request_id: q.id, customer_id: c?.id || '', company: q.company || q.name, email: q.email, business_type: q.business_type,
-        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standard), kroket_boxes: q.kroket_boxes || '', kroket_price: '', street: q.street, postcode: q.postcode, city: q.city,
+        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standard), kroket_boxes: q.kroket_boxes || '', kroket_price: priceValue(KROKET_PRICE_CENTS), street: q.street, postcode: q.postcode, city: q.city,
         contact_name: q.name, phone: q.phone, note: ''
       }
     };
   }
-  const base = { client_request_id: crypto.randomUUID(), boxes: boxes || 1, price: priceValue(standard) };
+  const base = { client_request_id: crypto.randomUUID(), boxes: boxes || 1, price: priceValue(standard), kroket_price: priceValue(KROKET_PRICE_CENTS) };
   if (customerId) {
     const [c] = await select(env, 'customers', `select=*&id=eq.${customerId}`);
     if (!c) return null;
