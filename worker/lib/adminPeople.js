@@ -104,7 +104,9 @@ function requestCard(q, csrf, back) {
   const title = business && q.company ? q.company : q.name;
   const contact = [business ? `<strong>${esc(KIND_LABEL[q.kind] || KIND_LABEL.vraag)}</strong>` : '', business && q.company ? esc(q.name) : '', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`, q.phone ? `<a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>` : '', esc(fmtDateTime(q.created_at))].filter(Boolean).join(' · ');
   const facts = [
-    [q.type === 'particulier' ? 'Geschat aantal' : 'Aantal', q.boxes && boxesText(q.boxes)],
+    [q.type === 'particulier' ? 'Geschat aantal' : 'Bitterballen', q.boxes && boxesText(q.boxes)],
+    ['Kroketten', q.kroket_boxes && boxesText(q.kroket_boxes)],
+    ['Aangemaakt', q.source === 'handmatig' && 'handmatig in het beheer'],
     ['Adres', q.street && `${q.street}, ${q.postcode} ${q.city}`],
     ['Gewenste dag', q.wanted_day],
     ['Type onderneming', q.business_type]
@@ -160,7 +162,7 @@ export async function businessPage(env, request, user, url) {
   const kindsHtml = Object.entries(BIZ_KINDS).map(([k, label]) => `<a href="/admin/business?tab=${tab}${k === 'alle' ? '' : `&amp;soort=${k}`}"${k === kind ? ' aria-current="true"' : ''}>${label}</a>`).join('');
   const shown = ofKind.filter((q) => inTab(q, tab));
 
-  let body = '<div class="page-head"><div><h1>Zakelijk</h1><p>Wat er via de website binnenkomt: bestellingen, samenwerken en vragen.</p></div></div>';
+  let body = '<div class="page-head"><div><h1>Zakelijk</h1><p>Wat er via de website binnenkomt: bestellingen, samenwerken en vragen.</p></div><div class="actions dock"><a class="btn btn--primary" href="/admin/business/new">Aanvraag toevoegen</a></div></div>';
   if (msg) body += flash(msg[1], msg[0]);
   body += `<nav class="tabs" aria-label="Verloop">${tabsHtml}</nav><div class="filters" role="group" aria-label="Soort">${kindsHtml}</div>`;
   if (failed) body += '<p class="card card__pad error" role="alert">Kon de aanvragen niet ophalen. Probeer het later opnieuw.</p>';
@@ -207,6 +209,9 @@ export async function morePage(env, request, user) {
   const body = `<div class="page-head"><div><h1>Meer</h1></div></div>
 <section class="card"><ul class="todo">
 <li><a href="/admin/particulier-aanvragen"><i class="todo__icon">${ICON.people}</i><span>Particuliere aanvragen</span>${counts.newPrivate ? `<span class="count">${counts.newPrivate}</span>` : ''}${ICON.chevron}</a></li>
+<li><a href="/admin/facturen"><i class="todo__icon">${ICON.invoice}</i><span>Facturen en offertes</span>${ICON.chevron}</a></li>
+<li><a href="/admin/inzichten"><i class="todo__icon">${ICON.insight}</i><span>Inzichten</span>${ICON.chevron}</a></li>
+<li><a href="/admin/voorraad"><i class="todo__icon">${ICON.stock}</i><span>Voorraad</span>${ICON.chevron}</a></li>
 <li><a href="/admin/customers"><i class="todo__icon">${ICON.people}</i><span>Klanten</span>${ICON.chevron}</a></li>
 <li><a href="/admin/analytics"><i class="todo__icon">${ICON.chart}</i><span>Analytics</span>${ICON.chevron}</a></li>
 <li><a href="/admin/particulier"><i class="todo__icon">${ICON.archive}</i><span>Particuliere kant</span>${ICON.chevron}</a></li>

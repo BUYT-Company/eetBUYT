@@ -21,7 +21,13 @@ import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNo
 import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './lib/adminDelivery.js';
 import { analyticsPage } from './lib/adminAnalytics.js';
 import { particulierPage, particulierDetailPage, privateRequestsPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
-import { orderFormPage, postOrder, customersPage, newCustomerPage, customerPage, postCustomer, postWeekly, postPrice } from './lib/adminB2b.js';
+import { archivePage, quotePage, invoicePage, copyPage, invoiceFormPage, postQuoteCreate, postInvoiceCreate, postDocAction } from './lib/adminDocs.js';
+import { stockPage, postInkoop, postAfboeken, postGrens } from './lib/adminStock.js';
+import { documentPage, syncInvoicePayment, syncOpenInvoices, remindOverdueInvoices } from './lib/invoicePay.js';
+import { exportCsv } from './lib/adminExport.js';
+import { insightsPage, agentSnapshot } from './lib/adminInsights.js';
+import { handleInboundMail } from './lib/inboundMail.js';
+import { manualRequestPage, postManualRequest, orderFormPage, postOrder, customersPage, newCustomerPage, customerPage, postCustomer, postWeekly, postPrice } from './lib/adminB2b.js';
 
 // Verkoopschakelaar: SALES_OPEN staat in wrangler.jsonc. Staat die niet op "true", dan kunnen alleen
 // ingelogde beheerders (/admin/login) bestellen. Dit is de echte afsluiting; de blur op de site is alleen de weergave.
@@ -179,6 +185,8 @@ async function handleMollieWebhook(request, env, ctx) {
   try {
     const synced = await syncPayment(env, id);
     if (synced?.justPaid) onJustPaid(env, ctx, request, synced);
+    // Geen bestelling met dit ID: dan is het een factuurbetaling (bevestiging, voorraad en melding volgen vanzelf).
+    if (!synced) await syncInvoicePayment(env, id);
   } catch (e) {
     // Een fout geven we door aan Mollie (niet-200), dan probeert Mollie het later opnieuw.
     console.error('mollie_webhook_failed', e instanceof Error ? e.message : 'unknown');
@@ -412,6 +420,8 @@ const routes = {
   '/api/order': { POST: handleOrder },
   '/api/order-status': { GET: handleOrderStatus },
   '/api/mollie-webhook': { POST: handleMollieWebhook },
+  '/api/inbound-mail': { POST: handleInboundMail },
+  '/api/agent/snapshot': { GET: agentSnapshot },
   '/api/order-retry': { POST: handleOrderRetry },
   '/api/request': { POST: handleRequest },
   '/api/newsletter': { POST: handleNewsletter },
@@ -458,9 +468,19 @@ async function handleAdmin(request, env, ctx, url) {
     if (pathname === '/admin/delivery') return deliveryPage(env, request, user, url);
     if (pathname === '/admin/customers') return customersPage(env, request, user, url);
     if (pathname === '/admin/business') return businessPage(env, request, user, url);
+    if (pathname === '/admin/business/new') return manualRequestPage(env, request, user);
+    if (pathname === '/admin/inzichten') return insightsPage(env, request, user);
+    const ex = /^\/admin\/export\/(facturen|inkoop|voorraad)\.csv$/.exec(pathname);
+    if (ex) return exportCsv(env, ex[1], url);
     if (pathname === '/admin/more') return morePage(env, request, user);
     if (pathname === '/admin/analytics') return analyticsPage(env, request, user, url);
     if (pathname === '/admin/orders/new') return orderFormPage(env, request, user, url);
+    if (pathname === '/admin/facturen') return archivePage(env, request, user, url);
+    if (pathname === '/admin/voorraad') return stockPage(env, request, user, url);
+    const df = /^\/admin\/(offertes|facturen)\/([0-9a-f-]{36})(\/kopie)?$/.exec(pathname);
+    if (df) return df[3] ? copyPage(env, df[2], df[1] === 'offertes' ? 'quote' : 'invoice') : df[1] === 'offertes' ? quotePage(env, request, user, df[2], url) : invoicePage(env, request, user, df[2], url);
+    const invf = /^\/admin\/orders\/(\d{1,12})\/factuur$/.exec(pathname);
+    if (invf) return invoiceFormPage(env, request, user, invf[1]);
     const edit = /^\/admin\/orders\/(\d{1,12})\/edit$/.exec(pathname);
     if (edit) return orderFormPage(env, request, user, url, edit[1]);
     if (pathname === '/admin/customers/new') return newCustomerPage(env, request, user);
@@ -485,6 +505,8 @@ async function handleAdmin(request, env, ctx, url) {
     const q = /^\/admin\/requests\/([0-9a-f-]{36})\/status$/.exec(pathname);
     if (q) return postRequestStatus(env, request, user, q[1], form);
     if (pathname === '/admin/orders/new') return postOrder(env, request, user, form);
+    if (pathname === '/admin/business/new') return postManualRequest(env, request, user, form);
+    if (pathname === '/admin/voorraad/grens') return postGrens(env, request, user, url, form);
     const edit = /^\/admin\/orders\/(\d{1,12})\/edit$/.exec(pathname);
     if (edit) return postOrder(env, request, user, form, edit[1]);
     const inv = /^\/admin\/orders\/(\d{1,12})\/invoice$/.exec(pathname);
@@ -493,6 +515,12 @@ async function handleAdmin(request, env, ctx, url) {
     const cust = /^\/admin\/customers\/([0-9a-f-]{36})(\/weekly)?$/.exec(pathname);
     if (cust) return cust[2] ? postWeekly(env, request, user, cust[1], form) : postCustomer(env, request, user, form, cust[1]);
     if (pathname === '/admin/settings/price') return postPrice(env, request, form);
+    if (pathname === '/admin/voorraad/inkoop') return postInkoop(env, request, user, url, form);
+    if (pathname === '/admin/voorraad/afboeken') return postAfboeken(env, request, user, url, form);
+    const oq = /^\/admin\/orders\/(\d{1,12})\/(offerte|factuur)$/.exec(pathname);
+    if (oq) return oq[2] === 'offerte' ? postQuoteCreate(env, request, user, oq[1], form) : postInvoiceCreate(env, request, user, oq[1], form);
+    const da = /^\/admin\/(offertes|facturen)\/([0-9a-f-]{36})\/(send|akkoord|paid|void)$/.exec(pathname);
+    if (da) return postDocAction(env, request, user, da[1] === 'offertes' ? 'quote' : 'invoice', da[2], da[3], form);
     const s = /^\/admin\/orders\/(\d+)\/(status|note)$/.exec(pathname);
     if (s) return s[2] === 'status' ? postStatus(env, ctx, request, user, s[1], form) : postNote(env, request, user, s[1], form);
     return error(404, 'not_found');
@@ -518,6 +546,7 @@ export default {
   // Elke 15 minuten (wrangler.jsonc, triggers): betaalherinneringen en de vaste weekbestellingen.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sendReminders(env));
+    ctx.waitUntil(syncOpenInvoices(env).then(() => remindOverdueInvoices(env)));
     ctx.waitUntil(rpc(env, 'create_weekly_orders', {}).catch(() => console.error('weekly_orders_failed')));
   },
 
@@ -530,6 +559,7 @@ export default {
     if (share && request.method === 'GET') return sharedList(env, share[1]);
 
     if (pathname === '/admin' || pathname.startsWith('/admin/')) return handleAdmin(request, env, ctx, url);
+    if (pathname.startsWith('/offerte/') || pathname.startsWith('/factuur/')) return documentPage(request, env, url);
 
     if (FAVICON_PATHS.has(pathname) && (request.method === 'GET' || request.method === 'HEAD')) return serveFavicon(request, env, url);
 

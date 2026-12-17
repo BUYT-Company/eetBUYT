@@ -121,3 +121,16 @@ Domein-eigenschap `eetbuyt.nl` is geverifieerd (DNS-record in Cloudflare, niet v
 - [x] Search Console geverifieerd en gekoppeld aan GA4; `robots.txt`, `sitemap.xml` en canonical-tags staan.
 - [x] Turnstile werkt op `eetbuyt.nl` (nieuwsbriefaanmelding getest).
 - [x] BIMI-records wijzen naar `https://eetbuyt.nl/assets/bimi-logo.svg`; DMARC staat streng.
+
+
+## Offerte, factuur en voorraad (17 dec 2026)
+- [ ] Migratie `supabase/migrations/0015_offerte_factuur_voorraad.sql` uitvoeren in de Supabase SQL Editor, vóór de nieuwe Worker live gaat.
+- [ ] Mollie-account: `MOLLIE_API_KEY` als secret in Cloudflare zetten (eerst een testsleutel), iDEAL | Wero activeren en een testfactuur betalen.
+- [ ] Controleren dat Mollie de webhook `https://eetbuyt.nl/api/mollie-webhook` bereikt (staat er automatisch bij elke betaling).
+- [ ] Eerste inkoopfactuur van Krokant inlezen onder Voorraad (aantal dozen, batchnummer, factuurnummer).
+- [ ] Bezorgkosten TringTring: standaard € 6,00 (indicatie uit het sjabloon) is per factuur aan te passen; vastleggen wat het echt is.
+- [ ] **Antwoord op een offerte per mail herkennen** (optioneel; de knop op de offertepagina en de knop in beheer werken zonder dit): in Resend inbound aanzetten voor een subdomein (bijv. `antwoord.eetbuyt.nl`: MX-record), webhook `https://eetbuyt.nl/api/inbound-mail` met gebeurtenis `email.received`, en in Cloudflare de variabele `INBOUND_DOMAIN` (dat subdomein) en het secret `RESEND_WEBHOOK_SECRET` zetten. Daarna met een echte testmail controleren of het akkoord herkend wordt (de veldnamen van Resend zijn niet met een echte mail getest). Zonder `INBOUND_DOMAIN` gaat een antwoord gewoon naar orders@.
+- [ ] Kroketten: stuks per doos, ingrediënten en prijs vastleggen voordat ze op de site of in een offerte met stuks genoemd worden.
+- [ ] **Agent-koppeling aanzetten**: in Cloudflare het secret `AGENT_TOKEN` zetten (een lang willekeurig geheim, minimaal 32 tekens) en daarmee een geplande routine laten lezen: `GET https://eetbuyt.nl/api/agent/snapshot` met header `Authorization: Bearer <AGENT_TOKEN>`. De routine mag alleen lezen en rapporteren.
+- [ ] Voorraadprognose: de dekking van 6 weken (`COVER_WEEKS` in `forecast.js`) afstemmen met Krokant (levertijd, minimale afname).
+- [ ] Later: PDF-bijlage in de mail (nu een link naar de factuurpagina, afdrukken als PDF), creditnota, herinnering voor facturen na de vervaldatum, voorraadgrens per product instelbaar (nu 30 dozen vast in `stock.js`).

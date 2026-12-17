@@ -51,12 +51,17 @@ const fields = (form) => (key, max = 200) => clean(form.get(key) ?? '', max);
 export function parseOrderForm(form, { newCustomer = false } = {}) {
   const f = fields(form);
   const boxes = f('boxes', 6);
+  const kroketBoxes = f('kroket_boxes', 6);
   const price = parsePrice(f('price', 20));
+  const kroketPrice = parsePrice(f('kroket_price', 20));
   const date = f('date', 10);
   const window = windowOf(f('from', 5), f('to', 5));
+  const n = Number(boxes || 0);
+  const k = Number(kroketBoxes || 0);
   const value = {
-    boxes: Number(boxes),
+    boxes: n,
     unit_price_cents: price,
+    lines: [n > 0 && { product: 'bitterbal', qty: n, unit_price_cents: price }, k > 0 && { product: 'kroket', qty: k, unit_price_cents: kroketPrice }].filter(Boolean),
     is_sample: form.get('sample') === 'on',
     delivery_date: date,
     delivery_window: window || '',
@@ -67,7 +72,8 @@ export function parseOrderForm(form, { newCustomer = false } = {}) {
     phone: f('phone', 40),
     note: f('note', 1000)
   };
-  if (!/^[1-9]\d{0,3}$/.test(boxes) || value.boxes > 2000) return { ok: false, error: 'Vul een aantal dozen in van 1 tot 2000.' };
+  if (!/^\d{0,4}$/.test(boxes) || !/^\d{0,4}$/.test(kroketBoxes) || n > 2000 || k > 2000 || n + k < 1) return { ok: false, error: 'Vul een aantal dozen in van 1 tot 2000.' };
+  if (Number.isNaN(kroketPrice)) return { ok: false, error: 'De prijs van de kroket klopt niet. Schrijf hem bijvoorbeeld als 45,50.' };
   if (Number.isNaN(price)) return { ok: false, error: 'De prijs klopt niet. Schrijf hem bijvoorbeeld als 45,50.' };
   if (date && !isDate(date)) return { ok: false, error: 'De bezorgdag klopt niet.' };
   if (window === null) return { ok: false, error: 'Vul bij de bezorgtijd zowel een begin als een later eind in, of laat beide leeg.' };

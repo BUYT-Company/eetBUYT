@@ -376,6 +376,28 @@ pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; fon
 .badge--inv-betaald::before { background: var(--green); }
 .badge--inv-nvt { color: var(--muted); }
 
+/* Facturen en voorraad (december 2026) */
+.kpi__sub { color: var(--muted); font-size: .8125rem; }
+.tnum.pos { color: var(--green); }
+.fc-grid > .card { margin: 0; }
+.fc-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 8px; }
+.fc header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fc__big { font-size: 1.75rem; font-weight: 500; letter-spacing: -.02em; margin: 8px 0 2px; color: var(--green); }
+.fc__hoog { background: #FDF3F2; color: var(--danger); } .fc__midden { background: #FFF6D6; color: var(--ink); } .fc__ok { background: #EAF5EE; color: var(--green); }
+.spark { width: 100%; height: 36px; margin-top: 10px; fill: var(--green); }
+.todo__static { display: flex; gap: 10px; align-items: center; padding: 14px 20px; line-height: 1.4; }
+.kpi__value--low { color: var(--danger); }
+.group { border: 1px solid var(--line, #dfd8c4); border-radius: 12px; padding: 12px 14px 14px; margin: 0; }
+.group legend { padding: 0 6px; font-weight: 600; font-size: .875rem; }
+.audit__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.audit__item { padding: 10px 12px; border-radius: 10px; font-size: .9375rem; line-height: 1.4; }
+.audit__item--block { background: #FDF3F2; color: var(--danger); }
+.audit__item--warn { background: #FFF6D6; color: var(--ink); }
+.audit__item--ok { background: #EAF5EE; color: var(--green); }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
+details.more--inline { margin-top: 14px; }
+details.more--inline .more__body { padding: 0 16px 16px; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .side, .top, .tabbar { display: none; } .main { margin: 0; padding: 0; } }
 `;

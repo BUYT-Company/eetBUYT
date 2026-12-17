@@ -30,10 +30,10 @@ const orders = STATUSES.map((status, i) => {
     id: uuid(100 + i), order_number: 1040 + i, channel: 'zakelijk', customer_id: c.id, customer_name: c.company, contact_name: c.contact_name, email: c.email, phone: c.phone,
     street: c.street, postcode: c.postcode, city: c.city, status, total_estimate_cents: qty * 4500, total_final_cents: null, is_indicative: false, has_unpriced: i === 1,
     delivery_date: i === 9 ? null : status === 'bezorgd' ? day(-3 - i) : day(i < 3 ? 0 : 2), delivery_window: i % 2 ? '10:00-12:00' : '14:00-16:00',
-    created_at: new Date(Date.now() - (i * 1.4 + 0.1) * 86400000).toISOString(), is_sample: i === 2, weekly: i === 0, mollie_status: null,
+    created_at: new Date(Date.now() - (i * 1.4 + 0.1) * 86400000).toISOString(), is_sample: i === 2, weekly: i === 0, mollie_status: null, mollie_payment_id: null,
     invoiced_on: i === 5 ? day(-12) : i === 6 ? day(-3) : i === 7 ? day(-20) : null, invoice_paid_on: i === 7 ? day(-15) : null, invoice_number: i > 4 && i < 8 ? `2026-0${i}` : '',
     note: i === 0 ? 'Leveren via de achterdeur, bel even aan bij de keuken.' : '', lat: null, lng: null,
-    order_lines: [{ qty, name: 'Ganzenbitterbal', unit_price_cents: i === 1 ? null : 4500, price_label: '' }]
+    order_lines: [{ qty, name: 'Ganzenbitterbal', product_id: 'ganzenbitterbal', unit_price_cents: i === 1 ? null : 4500, price_label: '' }, ...(i === 3 ? [{ qty: 4, name: 'Ganzenkroket', product_id: 'ganzenkroket', unit_price_cents: 4000, price_label: '' }] : [])]
   };
 });
 const ask = (n, kind, status, extra) => ({ id: uuid(200 + n), type: 'zakelijk', kind, status, created_at: new Date(Date.now() - n * 7e6).toISOString(), name: 'Jo Testpersoon', email: 'jo@example.com', phone: '+31 20 000 00 99', company: '', street: '', postcode: '', city: '', message: '', boxes: null, wanted_day: '', business_type: '', order_number: null, handled_by: '', ...extra });
@@ -44,10 +44,11 @@ const business_requests = [
   ask(4, 'bestelling', 'nieuw', { type: 'particulier', phone: '', name: 'Sam Verzonnen', email: 'sam@example.com', boxes: 3, message: 'Verjaardagsborrel op 14 maart in Amsterdam, zo\'n 60 gasten.' })
 ];
 const db = {
+  quotes: [], invoices: [], stock_movements: [{ id: uuid(901), product: 'kroket', at: new Date(Date.now() - 9 * 86400000).toISOString(), kind: 'inkoop', boxes: 32, batch: 'KR-2612-K', supplier_ref: 'KR-2026-0412', cost_cents: 128000, note: '', invoice_id: null, actor: 'Skip' }, { id: uuid(900), product: 'bitterbal', at: new Date(Date.now() - 9 * 86400000).toISOString(), kind: 'inkoop', boxes: 140, batch: 'KR-2612-A', supplier_ref: 'KR-2026-0412', cost_cents: 243000, note: '', invoice_id: null, actor: 'Skip' }],
   customers, orders, business_requests, settings: [{ id: 1, box_price_cents: 4500 }], delivery_shares: [{ id: uuid(300), delivery_date: day(0), created_by: 'Skip', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 6e7).toISOString(), revoked_at: null, opened_count: 2 }],
   order_events: [{ id: 1, at: new Date().toISOString(), type: 'note', actor: 'Skip', source: 'handmatig', note: 'Klant belde: graag een uur later.' }, { id: 2, at: new Date().toISOString(), type: 'status', from_status: 'nieuw', to_status: 'klaargemaakt', actor: 'Skip', source: 'handmatig', note: '' }]
 };
-const test = (value, op, want) => ({ eq: String(value) === want, neq: String(value) !== want, gte: value != null && value >= want, lte: value != null && value <= want, lt: value != null && value < want, is: want === 'null' ? value == null : String(value) === want, in: want.slice(1, -1).split(',').includes(String(value)), ilike: String(value).includes(want) }[op]);
+const test = (value, op, want) => ({ in: want.slice(1, -1).split(',').includes(String(value)),  eq: String(value) === want, neq: String(value) !== want, gte: value != null && value >= want, lte: value != null && value <= want, lt: value != null && value < want, is: want === 'null' ? value == null : String(value) === want, in: want.slice(1, -1).split(',').includes(String(value)), ilike: String(value).includes(want) }[op]);
 const query = (table, params) => db[table].filter((row) => [...params].every(([k, v]) => {
   if (!(k in row)) return true;
   const [, op, want] = /^([a-z]+)\.(.*)$/s.exec(v) || [];
@@ -57,17 +58,26 @@ const RPC = {
   set_order_status: (p) => { const o = orders.find((x) => x.order_number === p.p_order_number); const from = o.status; o.status = p.p_to; return { changed: true, from }; },
   set_request_status: (p) => { business_requests.find((x) => x.id === p.p_id).status = p.p_to; return null; },
   save_b2b_order: () => orders[0].order_number,
+  issue_quote: ({ p }) => { db.quotes.forEach((q) => { if (q.order_id === p.order_id && q.status !== 'akkoord') q.status = 'vervallen'; }); const number = 'OF-2026-' + String(db.quotes.length + 1).padStart(4, '0'); const id = randomUUID(); db.quotes.push({ id, number, order_id: p.order_id, token: p.token, status: 'concept', snapshot: { ...p.snapshot, number }, html: '', created_at: new Date().toISOString(), sent_at: null, accepted_at: null }); return { id, number }; },
+  issue_invoice: ({ p }) => { const number = '2026-' + String(db.invoices.length + 1).padStart(4, '0'); const id = randomUUID(); db.invoices.push({ id, number, order_id: p.order_id, quote_id: p.quote_id || null, token: p.token, status: 'concept', snapshot: { ...p.snapshot, number }, html: '', boxes: p.boxes, total_cents: p.total_cents, issued_on: p.issued_on, due_on: p.due_on, created_at: new Date().toISOString(), sent_at: null, mollie_payment_id: null, mollie_status: null, paid_at: null, paid_method: null, paid_mail_sent_at: null }); return { id, number }; },
+  mark_invoice_paid: (p) => { const i = db.invoices.find((x) => x.id === p.p_invoice && x.status === 'verstuurd'); if (!i) return { changed: false }; i.status = 'betaald'; i.paid_at = p.p_paid_at || new Date().toISOString(); i.paid_method = p.p_method; i.snapshot.lines.filter((l) => l.product).forEach((l) => db.stock_movements.unshift({ id: randomUUID(), product: l.product, at: i.paid_at, kind: 'verkoop', boxes: -l.qty, batch: l.batch || '', supplier_ref: '', cost_cents: null, note: 'Factuur ' + i.number, invoice_id: i.id, actor: p.p_actor })); return { changed: true }; },
   delivery_share_create: () => ({ expires_at: new Date(Date.now() + 8e7).toISOString(), revoked: 1 }),
   delivery_share_open: () => day(0)
 };
+let molliePaid = false;
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url);
+  if (u.hostname === 'api.mollie.com') {
+    const inv = db.invoices.find((i) => i.mollie_payment_id === 'tr_nep12345');
+    return Response.json({ id: 'tr_nep12345', status: molliePaid ? 'paid' : 'open', method: 'ideal', paidAt: new Date().toISOString(), amount: { currency: 'EUR', value: ((inv?.total_cents || 0) / 100).toFixed(2) }, _links: { checkout: { href: 'http://localhost:8130/mollie-nep' } } });
+  }
+  if (u.hostname === 'api.resend.com') { console.log('MAIL', JSON.parse(init.body).subject, '->', JSON.parse(init.body).to); return Response.json({ id: 'x' }); }
   if (u.hostname !== 'nep.test') throw new Error(`geen verkeer naar buiten: ${u.hostname}`);
   const name = u.pathname.replace('/rest/v1/', '');
   if (name.startsWith('rpc/')) return Response.json((RPC[name.slice(4)] || (() => null))(JSON.parse(init.body)));
   if (init.method === 'PATCH') return Response.json(query(name, u.searchParams).map((r) => Object.assign(r, JSON.parse(init.body))));
-  if (init.method === 'POST') { db[name].push({ ...customers[0], ...JSON.parse(init.body) }); return Response.json(null); }
-  return Response.json(query(name, u.searchParams).slice(0, Number(u.searchParams.get('limit') || 5000)));
+  if (init.method === 'POST') { db[name].push({ ...customers[0], id: randomUUID(), at: new Date().toISOString(), ...JSON.parse(init.body) }); return Response.json(null); }
+  return Response.json(query(name, u.searchParams).slice(0, Number(u.searchParams.get('limit') || 5000)).map((r) => (name === 'quotes' || name === 'invoices' ? { ...r, orders: orders.find((o) => o.id === r.order_id) } : r)));
 };
 
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.css': 'text/css', '.js': 'text/javascript', '.html': 'text/html' };
@@ -79,11 +89,12 @@ const ASSETS = { async fetch(r) {
 const secret = randomUUID();
 const payload = `${Date.now() + 864e5}|Skip`;
 const cookie = `buyt_admin=${btoa(payload)}.${createHmac('sha256', secret).update(payload).digest('hex')}`;
-const env = { SUPABASE_URL: 'https://nep.test', SUPABASE_SERVICE_ROLE_KEY: 'nep', ADMIN_SESSION_SECRET: secret, ADMIN_ACCOUNTS: '[]', ASSETS };
+const env = { SUPABASE_URL: 'https://nep.test', SUPABASE_SERVICE_ROLE_KEY: 'nep', ADMIN_SESSION_SECRET: secret, ADMIN_ACCOUNTS: '[]', ASSETS, MOLLIE_API_KEY: 'test_nep', RESEND_API_KEY: 'nep', SITE_URL: 'http://localhost:8130' };
 
 createServer(async (req, res) => {
   const chunks = [];
   for await (const c of req) chunks.push(c);
+  if (req.url === '/__betaald') { molliePaid = true; const hook = await worker.fetch(new Request('http://localhost:8130/api/mollie-webhook', { method: 'POST', body: 'id=tr_nep12345' }), env, { waitUntil() {} }); res.end('webhook: ' + hook.status); return; }
   const headers = { ...req.headers, cookie };
   if (req.url.startsWith('/admin/login')) delete headers.cookie;
   const body = chunks.length ? Buffer.concat(chunks) : undefined;

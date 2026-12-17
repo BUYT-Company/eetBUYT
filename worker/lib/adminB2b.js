@@ -3,8 +3,10 @@
 import { select, insert, update, rpc } from './supabase.js';
 import { esc, layout, badge, moneyBadge, flash, ICON } from './adminUi.js';
 import { eur, fmtDateTime, fmtDeliveryShort, fmtLongDay, orderTotal, amsterdamToday, isUuid } from './adminFormat.js';
+import { orderProducts } from './products.js';
 import { parseOrderForm, parseCustomerForm, parseWeeklyForm, parsePrice, priceValue, boxesOf, boxesText } from './b2b.js';
 import { checkPost } from './adminAuth.js';
+import { clean, normPostcode, EMAIL } from './input.js';
 import { chrome, csrfField, redirect, withMsg, MESSAGES } from './adminOrders.js';
 
 const TYPES = ['Restaurant', 'Café', 'Hotel', 'Catering', 'Evenement', 'Anders'];
@@ -35,7 +37,8 @@ ${error ? flash(error, 'err') : ''}
 ${newCustomer ? `<h2>Klant</h2>${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
 <div class="form-grid">${input('email', 'E-mailadres', v, 'type="email" maxlength="200" required')}${typeSelect(v)}</div>` : ''}
 <h2>Bestelling</h2>
-${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input type="hidden" name="price" value="${esc(v.price)}">${v.sample ? '<input type="hidden" name="sample" value="on">' : ''}<p class="hint">De factuur is al verstuurd, dus aantal en prijs liggen vast. Klopt de factuur niet, wis dan eerst de factuurgegevens.</p>` : `<div class="form-grid">${input('boxes', 'Aantal dozen', v, 'type="number" min="1" max="2000" inputmode="numeric" data-step required', '1 doos = 54 bitterballen')}${input('price', 'Prijs per doos (excl. btw)', v, 'inputmode="decimal" maxlength="12" placeholder="45,00"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
+${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input type="hidden" name="price" value="${esc(v.price)}"><input type="hidden" name="kroket_boxes" value="${esc(v.kroket_boxes)}"><input type="hidden" name="kroket_price" value="${esc(v.kroket_price)}">${v.sample ? '<input type="hidden" name="sample" value="on">' : ''}<p class="hint">De factuur is al verstuurd, dus aantal en prijs liggen vast. Klopt de factuur niet, wis dan eerst de factuurgegevens.</p>` : `<div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('price', 'Prijs per doos bitterballen (excl. btw)', v, 'inputmode="decimal" maxlength="12" placeholder="45,00"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
+<div class="form-grid">${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', 'Leeg of 0 = geen kroketten.')}${input('kroket_price', 'Prijs per doos kroketten (excl. btw)', v, 'inputmode="decimal" maxlength="12"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
 <label class="check"><input type="checkbox" name="sample"${v.sample ? ' checked' : ''}> Proefdoos: gratis, geen factuur</label>`}
 <h2>Bezorging</h2>
 <div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, 'type="date"', 'Leeg = nog in te plannen.')}${timeFields(v)}</div>
@@ -52,10 +55,11 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
   if (number) {
     const [o] = await select(env, 'orders', `select=*,order_lines(*)&order_number=eq.${number}&channel=eq.zakelijk`);
     if (!o || o.status === 'bezorgd' || o.status === 'geannuleerd') return null;
-    const line = o.order_lines?.[0] || {};
+    const have = orderProducts(o);
+    const line = { qty: have.bitterbal?.qty, unit_price_cents: have.bitterbal?.unit };
     return {
       number, locked: Boolean(o.invoiced_on), newCustomer: false, intro: esc(o.customer_name),
-      v: { ...o, boxes: line.qty, price: o.is_sample ? '' : priceValue(line.unit_price_cents), sample: o.is_sample, date: o.delivery_date || '', ...splitWindow(o.delivery_window) }
+      v: { ...o, boxes: line.qty || '', price: o.is_sample || line.qty == null ? '' : priceValue(line.unit_price_cents), kroket_boxes: have.kroket?.qty || '', kroket_price: o.is_sample || !have.kroket ? '' : priceValue(have.kroket.unit), sample: o.is_sample, date: o.delivery_date || '', ...splitWindow(o.delivery_window) }
     };
   }
   const standard = await defaultPrice(env);
@@ -68,7 +72,7 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       intro: `${esc(q.company || q.name)}${q.wanted_day ? ` · gewenste dag: <strong>${esc(q.wanted_day)}</strong>` : ''}${c ? ` · wordt gekoppeld aan bestaande klant <strong>${esc(c.company)}</strong>` : ''}`,
       v: {
         client_request_id: q.id, request_id: q.id, customer_id: c?.id || '', company: q.company || q.name, email: q.email, business_type: q.business_type,
-        boxes: q.boxes || 1, price: priceValue(c?.box_price_cents ?? standard), street: q.street, postcode: q.postcode, city: q.city,
+        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standard), kroket_boxes: q.kroket_boxes || '', kroket_price: '', street: q.street, postcode: q.postcode, city: q.city,
         contact_name: q.name, phone: q.phone, note: ''
       }
     };
@@ -280,4 +284,50 @@ export async function postPrice(env, request, form) {
     return redirect(withMsg('/admin/customers', 'mislukt'));
   }
   return redirect(withMsg('/admin/customers', 'prijs'));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Zakelijke aanvraag handmatig aanmaken (telefoon, app, markt): komt in dezelfde lijst als de aanvragen van de website
+// ---------------------------------------------------------------------------------------------
+function renderManualRequest({ user, csrf, counts }, v = {}, error = null) {
+  const body = `<div class="page-head"><div><h1>Aanvraag toevoegen</h1><p>Voor een bedrijf dat niet via de website aanvroeg. Daarna beoordeel je hem zoals elke aanvraag en volgt de offerte.</p></div></div>
+${error ? flash(error, 'err') : ''}
+<form method="post" action="/admin/business/new" data-once class="card card__pad card--narrow stack">${csrfField(csrf)}
+<h2>Bedrijf</h2>
+${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
+<div class="form-grid">${input('name', 'Contactpersoon', v, 'maxlength="120" required')}${input('email', 'E-mailadres', v, 'type="email" maxlength="200" required', 'Hierop komen de offerte en de factuur.')}</div>
+<div class="form-grid">${input('phone', 'Telefoon', v, 'type="tel" maxlength="40"')}${typeSelect(v)}</div>
+<h2>Bezorgadres</h2>${addressFields(v, 'required')}
+<h2>Wat ze willen</h2>
+<div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="999" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="999" inputmode="numeric" data-step')}</div>
+${input('wanted_day', 'Gewenste dag', v, 'maxlength="100"', 'Bijvoorbeeld "vrijdag 8 januari" of "elke week op donderdag".')}
+${textarea('message', 'Opmerking', v, 3000)}
+<div class="dock"><button class="btn btn--primary" type="submit">Aanvraag opslaan</button></div></form>`;
+  return layout('Aanvraag toevoegen', body, { user, csrf, active: 'business', counts, back: ['/admin/business', 'Zakelijk'], status: error ? 400 : 200 });
+}
+
+export async function manualRequestPage(env, request, user) {
+  return renderManualRequest({ user, ...(await chrome(env, request)) });
+}
+
+export async function postManualRequest(env, request, user, form) {
+  if (!(await checkPost(request, env, form))) return redirect('/admin/business');
+  const f = (k, n = 200) => clean(form.get(k) ?? '', n);
+  const n = Number(f('boxes', 4) || 0);
+  const k = Number(f('kroket_boxes', 4) || 0);
+  const postcode = normPostcode(f('postcode', 9));
+  const retry = async (error) => renderManualRequest({ user, ...(await chrome(env, request)) }, Object.fromEntries(form), error);
+  if (!f('company', 120) || !f('name', 120) || !EMAIL.test(f('email'))) return retry('Vul een bedrijfsnaam, een contactpersoon en een geldig e-mailadres in.');
+  if (!f('street', 160) || !postcode || !f('city', 100)) return retry('Het bezorgadres is niet compleet (straat, postcode en plaats).');
+  if (!(Number.isInteger(n) && Number.isInteger(k) && n >= 0 && k >= 0 && n <= 999 && k <= 999 && n + k >= 1)) return retry('Vul bij minstens één product het aantal dozen in.');
+  const id = crypto.randomUUID();
+  try {
+    await insert(env, 'business_requests', {
+      id, type: 'zakelijk', kind: 'bestelling', source: 'handmatig', status: 'in_gesprek', handled_by: user,
+      name: f('name', 120), email: f('email'), company: f('company', 120), phone: f('phone', 40), business_type: f('business_type', 60),
+      street: f('street', 160), postcode, city: f('city', 100), boxes: n || null, kroket_boxes: k || null, wanted_day: f('wanted_day', 100),
+      message: f('message', 3000)
+    });
+  } catch (_) { return retry('Opslaan is niet gelukt. Is de database bijgewerkt (migratie 0015)?'); }
+  return redirect(withMsg(`/admin/orders/new?aanvraag=${id}`, 'aanvraag_gemaakt'));
 }

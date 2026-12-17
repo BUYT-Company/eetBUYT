@@ -56,6 +56,9 @@ export const ICON = {
   pin: ico('<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   key: ico('<circle cx="8" cy="14.5" r="4"/><path d="m11 11.5 8-8"/><path d="m16 6.5 2.5 2.5"/>'),
   archive: ico('<rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v9.5h14V9"/><path d="M10 13h4"/>'),
+  invoice: ico('<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5"/><path d="M9 12h6"/><path d="M9 15.5h6"/>'),
+  insight: ico('<path d="M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-.6c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/><path d="M10 20h4"/>'),
+  stock: ico('<path d="M4 9.5 12 5l8 4.5V18l-8 3-8-3z"/><path d="M4 9.5 12 14l8-4.5"/><path d="M12 14v7"/>'),
   logout: ico('<path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/>')
 };
 
@@ -66,6 +69,9 @@ const NAV = [
   { key: 'private', href: '/admin/particulier-aanvragen', label: 'Particuliere aanvragen', icon: ICON.people, count: 'newPrivate' },
   { key: 'orders', href: '/admin/orders', label: 'Bestellingen', icon: ICON.orders, count: 'newOrders' },
   { key: 'customers', href: '/admin/customers', label: 'Klanten', icon: ICON.people },
+  { key: 'invoices', href: '/admin/facturen', label: 'Facturen', icon: ICON.invoice },
+  { key: 'stock', href: '/admin/voorraad', label: 'Voorraad', icon: ICON.stock },
+  { key: 'insights', href: '/admin/inzichten', label: 'Inzichten', icon: ICON.insight },
   { key: 'delivery', href: '/admin/delivery', label: 'Bezorging', icon: ICON.delivery },
   { key: 'analytics', href: '/admin/analytics', label: 'Analytics', icon: ICON.chart }
 ];
@@ -138,7 +144,7 @@ export function layout(title, body, { user, csrf, active = '', counts = {}, stat
 <div class="side__foot"><span class="who">${esc(user)}</span><a href="/admin/particulier" class="linklike">Particuliere kant</a><a href="/admin/setup-2fa" class="linklike">2FA-sleutel maken</a>${logout}</div></aside>
 <header class="top${up ? '' : ' top--root'}">${up ? `<a class="top__back" href="${up[0]}" aria-label="Terug naar ${esc(up[1])}">${ICON.chevron}</a>` : ''}<span class="top__title" aria-hidden="true">${esc(title)}</span></header><div class="loadbar" aria-hidden="true"></div>
 <main id="main" class="main">${back ? `<a class="back" href="${back[0]}">← ${esc(back[1])}</a>` : ''}${body}</main>
-<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics', 'particulier', 'private'] : [])).join('')}</nav>
+<nav class="tabbar" aria-label="Hoofdmenu">${TABS.map((n) => link(n, '', n.key === 'more' ? ['customers', 'analytics', 'particulier', 'private', 'invoices', 'stock', 'insights'] : [])).join('')}</nav>
 </div>${qr ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>' : ''}${maps ? `<script src="/admin/map.js?v=${MAP_V}"></script><script async defer src="https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(maps.key)}&amp;callback=initBuytMap&amp;loading=async&amp;v=weekly"></script>` : ''}</body></html>`;
   return new Response(html, { status, headers: headers(qr ? ' https://cdnjs.cloudflare.com' : '', Boolean(maps)) });
 }

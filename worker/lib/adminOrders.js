@@ -12,6 +12,9 @@ import {
   STATUS_LABEL, SOURCE_LABEL, nextStep, previousSteps, canCancel, canChange, isBackward, mailFor
 } from './orderStatus.js';
 import { csrfToken, checkPost } from './adminAuth.js';
+import { docCards } from './adminDocUi.js';
+import { PRODUCTS, NAME, productOfLine, orderSummary } from './products.js';
+import { stockLevels, lowProducts, stockLimits } from './stock.js';
 import { sendOrderConfirmation } from './resend.js';
 import { orderOnTheWayEmail, orderDeliveredEmail, orderCancelledEmail } from './emailTemplates.js';
 
@@ -37,6 +40,21 @@ export const MESSAGES = {
   geen_wijziging: ['err', 'Die wijziging is niet mogelijk voor deze bestelling.'],
   reden: ['err', 'Vul een korte reden in om te annuleren.'],
   notitie_leeg: ['err', 'Schrijf eerst een notitie.'],
+  offerte_gemaakt: ['ok', 'Offerte opgemaakt. Controleer hem en verstuur hem naar de klant.'],
+  offerte_verstuurd: ['ok', 'Offerte verstuurd naar de klant.'],
+  controle_blokkade: ['err', 'De factuur is nog niet in orde; los eerst de punten onder Ter controle op.'],
+  offerte_akkoord_factuur: ['ok', 'Offerte op akkoord. De factuur staat klaar ter controle.'],
+  aanvraag_gemaakt: ['ok', 'Aanvraag aangemaakt. Beoordeel hem hieronder.'],
+  grens_opgeslagen: ['ok', 'Waarschuwingsgrens opgeslagen.'],
+  offerte_akkoord: ['ok', 'Offerte staat op akkoord. Plan de bezorging in en maak de factuur op.'],
+  factuur_gemaakt: ['ok', 'Factuur opgemaakt. Controleer hem en verstuur hem naar de klant.'],
+  factuur_verstuurd: ['ok', 'Factuur verstuurd, met betaallink en QR-code.'],
+  factuur_betaald: ['ok', 'Factuur staat op betaald; de voorraad is bijgewerkt en de klant krijgt een bevestiging.'],
+  factuur_bestaat: ['err', 'Er is al een factuur voor deze bestelling.'],
+  mail_mislukt: ['err', 'De mail kon niet worden verstuurd. Er is niets gewijzigd; probeer het opnieuw.'],
+  geen_prijs: ['err', 'Vul eerst de prijs per doos in via Wijzigen.'],
+  voorraad_in: ['ok', 'Inkoop opgeslagen; de voorraad is bijgewerkt.'],
+  voorraad_uit: ['ok', 'Afgeboekt; de voorraad is bijgewerkt.'],
   mislukt: ['err', 'Het opslaan is niet gelukt. Probeer het opnieuw.']
 };
 
@@ -87,6 +105,8 @@ export async function homePage(env, request, user, url) {
   let orders = [];
   let followUps = [];
   let price = null;
+  let toCheck = 0;
+  let lowStock = [];
   let failed = false;
   try {
     let settings;
@@ -99,6 +119,13 @@ export async function homePage(env, request, user, url) {
   } catch (_) {
     failed = true;
   }
+  // Facturen ter controle en lage voorraad: pas na migratie 0015 beschikbaar, de rest van de pagina werkt ook zonder.
+  try {
+    const [concepts, moves] = await Promise.all([select(env, 'invoices', 'select=id&status=eq.concept&limit=100'), select(env, 'stock_movements', 'select=product,boxes&limit=5000')]);
+    toCheck = concepts.length;
+    const levels = stockLevels(moves);
+    lowStock = lowProducts(levels, await stockLimits(env)).map((k) => `${levels[k]} dozen ${NAME[k]}`);
+  } catch (_) { /* migratie 0015 nog niet gedraaid */ }
 
   const day = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date());
   let body = `<div class="hello"><h1>${esc(greeting())}, ${esc(user)}</h1><p>${esc(day)}</p><img class="hello__logo only-m" src="/assets/logo-still.svg" alt="" width="56" height="53"></div>`;
@@ -113,6 +140,8 @@ export async function homePage(env, request, user, url) {
     const newRequests = counts.newBusiness - counts.newQuestions;
     if (newRequests) items.push(todoItem('/admin/business', `<strong>${plural(newRequests, 'nieuwe aanvraag', 'nieuwe aanvragen')}</strong> om te beoordelen`));
     if (counts.newQuestions) items.push(todoItem('/admin/business?soort=vraag', `<strong>${plural(counts.newQuestions, 'nieuwe vraag', 'nieuwe vragen')}</strong> om te beantwoorden`));
+    if (toCheck) items.unshift(todoItem('/admin/facturen', `<strong>${plural(toCheck, 'factuur', 'facturen')}</strong> ter controle, daarna versturen`));
+    if (lowStock.length) items.unshift(todoItem('/admin/voorraad', `<strong>Voorraad laag:</strong> ${esc(lowStock.join(' en '))}`));
     const late = inState('te_laat');
     if (late.length) items.push(todoItem('/admin/orders?tab=alle&amp;factuur=te_laat', `<strong>${plural(late.length, 'factuur', 'facturen')} te laat</strong> betaald`));
     const toInvoice = inState('te_factureren');
@@ -293,11 +322,18 @@ export async function orderDetailPage(env, request, user, number, url) {
   let o;
   let events = [];
   let customer = null;
+  let quotes = [];
+  let invoices = [];
   try {
     const rows = await select(env, 'orders', `select=*,order_lines(*)&order_number=eq.${number}`);
     o = rows[0];
     if (o) events = await select(env, 'order_events', `select=*&order_id=eq.${o.id}&order=at.desc,id.desc`);
     if (o?.customer_id) [customer] = await select(env, 'customers', `select=id,company,invoice_email,invoice_address,kvk&id=eq.${o.customer_id}`);
+    // Offertes en facturen horen bij migratie 0015; ontbreken ze nog, dan werkt de rest van de pagina gewoon.
+    if (o?.channel === 'zakelijk') {
+      quotes = await select(env, 'quotes', `select=id,number,status,snapshot&order_id=eq.${o.id}&order=created_at.desc`).catch(() => []);
+      invoices = await select(env, 'invoices', `select=id,number,status,due_on,paid_at,total_cents&order_id=eq.${o.id}&order=created_at.desc`).catch(() => []);
+    }
   } catch (_) {
     return layout('Bestelling', `<p class="card card__pad error" role="alert">Kon de bestelling niet ophalen. Probeer het later opnieuw.</p>`, { user, csrf, active: 'orders', counts, back, status: 500 });
   }
@@ -336,7 +372,7 @@ ${business ? '' : '<label class="check"><input type="checkbox" name="mail"> Stuu
 
   const lines = (o.order_lines || []).map((l) => `<tr><td><strong class="tnum">${l.qty}×</strong> ${esc(l.name)}${l.pack ? `<span class="cell-sub">${esc(l.pack)}</span>` : ''}</td><td class="r tnum">${esc(l.price_label)}</td></tr>`).join('');
 
-  const main = business ? businessSections(o, customer, csrf, today) : `
+  const main = business ? businessSections(o, customer, csrf, today, quotes, invoices) : `
 <section class="card card__pad"><h2>Producten</h2><table class="lines"><tbody>${lines || '<tr><td>Geen regels gevonden</td><td></td></tr>'}</tbody></table>
 <div class="total"><span>Totaal</span><span class="tnum">${esc(orderTotal(o))}</span></div>
 <dl class="dl dl--pay"><dt>Betaling</dt><dd>${esc(PAY_LABEL[paymentState(o)])}${o.paid_at ? ` op ${esc(fmtDateTime(o.paid_at))}` : ''}${o.mollie_payment_id ? `<span class="cell-sub">Mollie-betaling ${esc(o.mollie_payment_id)}</span>` : ''}${o.reminder_sent_at ? `<span class="cell-sub">Herinnering verstuurd op ${esc(fmtDateTime(o.reminder_sent_at))}</span>` : ''}</dd></dl>${o.has_unpriced ? '<p class="note">Sommige producten worden op gewicht berekend; het definitieve bedrag volgt na het wegen.</p>' : ''}</section>
@@ -364,14 +400,15 @@ ${nextMail ? `<p class="note note--tight">${esc(nextMail)}</p>` : ''}
 }
 
 // De zakelijke bestelling: wat er besteld is, de factuur, de klant en de bezorging.
-function businessSections(o, customer, csrf, today) {
+function businessSections(o, customer, csrf, today, quotes, invoices) {
   const action = `/admin/orders/${o.order_number}`;
   const boxes = boxesOf(o);
-  const price = (o.order_lines || [])[0]?.unit_price_cents;
+  const orderLines = o.order_lines || [];
+  const price = orderLines.length && !orderLines.some((l) => l.unit_price_cents == null) ? orderLines[0].unit_price_cents : null; // null = er ontbreekt een prijs
   const state = invoiceState(o, today);
   const closed = o.status === 'bezorgd' || o.status === 'geannuleerd';
   const confirm = `mailto:${esc(o.email)}?subject=${encodeURIComponent(`Bevestiging bestelling BUYT-${o.order_number}`)}&amp;body=${encodeURIComponent(
-    `Beste ${o.contact_name || o.customer_name},\n\nWe bevestigen je bestelling BUYT-${o.order_number}: ${boxesText(boxes)} ganzenbitterballen${o.is_sample ? ' (proefdoos)' : ''}.\nBezorging: ${o.delivery_date ? fmtDelivery(o.delivery_date, o.delivery_window) : 'het moment spreken we nog met je af'}.\nAdres: ${o.street}, ${o.postcode} ${o.city}.\n\nGroet,\nBUYT`)}`;
+    `Beste ${o.contact_name || o.customer_name},\n\nWe bevestigen je bestelling BUYT-${o.order_number}: ${orderSummary(o)}${o.is_sample ? ' (proefdoos)' : ''}.\nBezorging: ${o.delivery_date ? fmtDelivery(o.delivery_date, o.delivery_window) : 'het moment spreken we nog met je af'}.\nAdres: ${o.street}, ${o.postcode} ${o.city}.\n\nGroet,\nBUYT`)}`;
 
   const invoiceForm = (step, inner, label, cls) => `<form method="post" action="${action}/invoice" data-once class="stack">${csrfField(csrf)}<input type="hidden" name="step" value="${step}">${inner}<button class="${cls}" type="submit">${label}</button></form>`;
   let invoice;
@@ -380,7 +417,7 @@ function businessSections(o, customer, csrf, today) {
     invoice = `<dl class="dl dl--gap"><dt>Aan</dt><dd>${esc(o.customer_name)}${customer?.kvk ? `<span class="cell-sub">KvK ${esc(customer.kvk)}</span>` : ''}</dd>
 <dt>Adres</dt><dd>${esc(customer?.invoice_address || `${o.street}, ${o.postcode} ${o.city}`)}</dd>
 <dt>E-mail</dt><dd>${esc(customer?.invoice_email || o.email)}</dd>
-<dt>Regel</dt><dd>${boxesText(boxes)} ganzenbitterballen${price != null ? ` × ${esc(eur(price))} excl. btw` : ' (prijs nog invullen via Wijzigen)'}</dd></dl>
+<dt>Regel</dt><dd>${esc(orderSummary(o))}${price == null ? ' (prijs nog invullen via Wijzigen)' : ''}</dd></dl>
 <p class="hint hint--gap">Maak de factuur in je boekhoudpakket, verstuur hem vanaf orders@eetbuyt.nl en leg hier het nummer vast.</p>
 ${invoiceForm('sent', `<div class="form-grid"><div class="field"><label for="number">Factuurnummer</label><input class="input" id="number" name="number" maxlength="40" required></div><div class="field"><label for="date">Factuurdatum</label><input class="input" type="date" id="date" name="date" value="${today}" required></div></div>`, 'Factuur verstuurd', 'btn btn--sm btn--start')}`;
   } else if (state) {
@@ -390,10 +427,10 @@ ${invoiceForm('sent', `<div class="form-grid"><div class="field"><label for="num
   } else invoice = '<p class="muted">Geannuleerd: er is geen factuur nodig.</p>';
 
   return `
-<section class="card card__pad"><h2>Bestelling</h2><table class="lines"><tbody><tr><td><strong class="tnum">${boxes}×</strong> Ganzenbitterbal<span class="cell-sub">doos van 54 stuks · ${(boxes * 54).toLocaleString('nl-NL')} bitterballen</span></td><td class="r tnum">${price == null ? 'prijs volgt' : `${esc(eur(price))} per doos`}</td></tr></tbody></table>
+<section class="card card__pad"><h2>Bestelling</h2><table class="lines"><tbody>${orderLines.map((l) => { const p = PRODUCTS[productOfLine(l)]; return `<tr><td><strong class="tnum">${l.qty}×</strong> ${esc(p.label)}<span class="cell-sub">${p.perBox ? `doos van ${p.perBox} stuks · ${(l.qty * p.perBox).toLocaleString('nl-NL')} stuks` : 'doos'}</span></td><td class="r tnum">${l.unit_price_cents == null ? 'prijs volgt' : `${esc(eur(l.unit_price_cents))} per doos`}</td></tr>`; }).join('')}</tbody></table>
 <div class="total"><span>Totaal excl. btw</span><span class="tnum">${esc(o.has_unpriced ? 'Volgt' : eur(o.total_estimate_cents))}</span></div>
 <div class="actions actions--top">${closed ? '' : `<a class="btn btn--sm" href="${action}/edit">Wijzigen</a>`}${o.customer_id ? `<a class="btn btn--sm" href="/admin/orders/new?klant=${esc(o.customer_id)}&amp;dozen=${boxes}">Herhaal bestelling</a>` : ''}<a class="btn btn--sm" href="${confirm}">Bevestig per e-mail</a></div></section>
-<section class="card card__pad"><h2>Factuur</h2>${invoice}</section>
+${state === 'nvt' || !state ? `<section class="card card__pad"><h2>Factuur</h2>${invoice}</section>` : docCards(o, quotes, invoices, csrfField(csrf), { legacy: invoice, today, price })}
 <section class="card card__pad"><h2>Klant en bezorging</h2><dl class="dl">
 <dt>Bedrijf</dt><dd>${o.customer_id ? `<a href="/admin/customers/${esc(o.customer_id)}">${esc(o.customer_name)}</a>` : esc(o.customer_name)}</dd>
 ${o.contact_name ? `<dt>Contact</dt><dd>${esc(o.contact_name)}</dd>` : ''}

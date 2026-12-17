@@ -444,3 +444,64 @@ Bekijk in het beheerscherm: ${adminUrl}`;
 
   return { to: OWNER_ORDER_EMAIL, subject, html, text };
 }
+
+// ------------------------------------------------------------------------------------------ offerte en factuur
+// Dezelfde vormgeving als de bestelmails, voor de offerte, de factuur met betaallink en de betaalbevestiging.
+// snap: de bevroren inhoud uit docs.js; url: de pagina met de offerte of factuur (geheime link).
+const docLines = (snap) => snap.lines.map((l) => ({ qty: l.qty, name: l.desc, pack: l.sub.split(' · ')[0], unit_price_cents: l.unit_cents, price_label: l.amount_cents == null ? 'n.t.b.' : formatEuro(l.amount_cents) }));
+const docFirstName = (snap) => String(snap.customer.contact || snap.customer.company).replace(/[\r\n]/g, ' ').trim().split(' ')[0] || 'daar';
+
+export function documentEmail(kind, snap, url, origin, opts = {}) {
+  const first = docFirstName(snap);
+  const order = { lines: docLines(snap), total_estimate_cents: snap.total_cents };
+  const vatNote = noteRow(`Bedragen per regel exclusief btw. Het totaal is inclusief ${formatEuro(snap.vat_cents)} btw (9%).`);
+  const page = { quote: 'offerte', invoice: 'factuur', paid: 'factuur', reminder: 'factuur' }[kind];
+  const cfg = {
+    quote: {
+      subject: `Je offerte ${snap.number} van BUYT`, title: `Je offerte is klaar, ${highlight(escapeHtml(first))}!`,
+      intro: `Bedankt voor je aanvraag. Hierbij onze offerte <strong style="color:${COLOR.ink};">${escapeHtml(snap.number)}</strong>, geldig tot ${snap.valid_until ? dutchDate(dayOf(snap.valid_until)) : ''}.`,
+      label: 'Totaal incl. btw', btn: 'Bekijk de offerte', extra: noteRow('Exclusief bezorgkosten; die staan op de factuur.') + vatNote,
+      steps: ['Akkoord? Klik op de knop op de offertepagina of antwoord op deze mail met "akkoord". Ondertekenen hoeft niet.', 'Direct daarna ontvang je de factuur met een betaallink.', 'Wij plannen de bezorging met je in.']
+    },
+    invoice: {
+      subject: `Factuur ${snap.number} van BUYT`, title: `Je factuur, ${highlight(escapeHtml(first))}`,
+      intro: `Hierbij factuur <strong style="color:${COLOR.ink};">${escapeHtml(snap.number)}</strong> voor je bestelling. Betaal binnen 7 dagen, vóór ${snap.due_on ? dutchDate(dayOf(snap.due_on)) : ''}.`,
+      label: 'Te betalen', btn: 'Nu betalen', extra: vatNote,
+      steps: ['Kies "Nu betalen" en betaal met iDEAL | Wero. Je kunt ook de QR-code op de factuur scannen.', 'Zodra je betaald hebt, krijg je hier een bevestiging van.', 'Liever overmaken? Het IBAN staat op de factuur.']
+    },
+    reminder: {
+      subject: `Herinnering: factuur ${snap.number} staat nog open`, title: `Even een herinnering, ${highlight(escapeHtml(first))}`,
+      intro: `Factuur <strong style="color:${COLOR.ink};">${escapeHtml(snap.number)}</strong> had uiterlijk ${snap.due_on ? dutchDate(dayOf(snap.due_on)) : ''} betaald moeten zijn. Heb je hem al betaald, dan kruisen onze mails elkaar en hoef je niets te doen.`,
+      label: 'Nog te betalen', btn: 'Nu betalen', extra: vatNote,
+      steps: ['Kies "Nu betalen" en betaal met iDEAL | Wero, of scan de QR-code op de factuur.', 'Zodra je betaald hebt, krijg je hier een bevestiging van.', 'Vragen of komt het even slecht uit? Antwoord op deze mail, dan denken we mee.']
+    },
+    paid: {
+      subject: `Betaling ontvangen: factuur ${snap.number}`, title: `Bedankt, ${highlight(escapeHtml(first))}!`,
+      intro: `Je betaling is binnen. Factuur <strong style="color:${COLOR.ink};">${escapeHtml(snap.number)}</strong> is voldaan.`,
+      label: 'Totaal betaald', btn: 'Bekijk de factuur', extra: noteRow(`Betaald${PAY_METHOD[opts.method] ? ` met ${PAY_METHOD[opts.method]}` : ''} op ${dutchDate(opts.paidAt ? new Date(opts.paidAt) : new Date())}`) + vatNote, steps: null
+    }
+  }[kind];
+
+  const bodyHtml = `${titleBlock(cfg.title, cfg.intro)}
+<div style="height:24px;line-height:24px;font-size:0;">&nbsp;</div>
+${orderTable(order, cfg.label, cfg.extra).replace('Je bestelling', kind === 'quote' ? 'Je offerte' : 'Je factuur')}
+<div style="margin:0 0 28px;">${button(url, cfg.btn)}</div>
+${cfg.steps ? nextSteps(cfg.steps) : ''}
+${contactSection(origin, kind === 'paid' ? 'Vragen over je factuur?' : 'Vragen?')}
+${signoff(kind === 'paid' ? 'Eet smakelijk' : 'Met vriendelijke groet')}`;
+
+  const html = shell({ origin, preheader: cfg.subject, bodyHtml, number: snap.number });
+  const text = `${cfg.subject}
+
+${String(cfg.intro).replace(/<[^>]+>/g, '')}
+
+${snap.lines.map((l) => `- ${l.qty}x ${l.desc} — ${l.amount_cents == null ? 'n.t.b.' : formatEuro(l.amount_cents)}`).join('\n')}
+${cfg.label}: ${formatEuro(snap.total_cents)} (incl. ${formatEuro(snap.vat_cents)} btw)
+
+${kind === 'quote' ? 'Offerte' : 'Factuur'} bekijken${kind === 'invoice' ? ' en betalen' : ''}: ${url}
+${cfg.steps ? `\n${cfg.steps.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n` : ''}
+Vragen? Antwoord op deze mail of mail orders@eetbuyt.nl.
+
+Team BUYT`;
+  return { to: opts.to, subject: cfg.subject, html, text, page };
+}
