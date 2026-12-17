@@ -3,7 +3,7 @@
 export const PRODUCT_KEYS = ['bitterbal', 'kroket'];
 export const PRODUCTS = {
   bitterbal: { id: 'ganzenbitterbal', label: 'Ganzenbitterbal', doc: 'Bitterballen van wilde gans', sub: 'Doos à 54 stuks, diepvries', perBox: 54 },
-  kroket: { id: 'ganzenkroket', label: 'Ganzenkroket', doc: 'Kroketten van wilde gans', sub: 'Doos à 21 stuks', perBox: 21 }
+  kroket: { id: 'ganzenkroket', label: 'Ganzenkroket', doc: 'Kroketten van wilde gans', sub: 'Doos à 21 stuks, diepvries', perBox: 21 }
 };
 export const productOfLine = (line) => (line?.product_id === 'ganzenkroket' || line?.product === 'kroket' ? 'kroket' : 'bitterbal');
 // De regels van een bestelling per product: { bitterbal: { qty, unit }, kroket: { qty, unit } } (alleen wat besteld is).

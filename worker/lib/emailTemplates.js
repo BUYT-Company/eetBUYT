@@ -162,7 +162,7 @@ function footer(origin, number) {
   const socials = SOCIALS.map(([key, href, name]) => `<td style="padding:0 6px;"><a href="${href}" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="38" height="38" align="center" valign="middle" style="width:38px;height:38px;border-radius:20px;border:1px solid #6B8576;"><img src="${origin}/assets/email/social-${key}.png" width="20" height="20" alt="${name}" style="display:block;border:0;margin:0 auto;"></td></tr></table></a></td>`).join('');
   const link = (href, text) => `<a href="${href}" style="color:${COLOR.cream};">${text}</a>`;
   return `<td align="center" bgcolor="${COLOR.ink}" background="${origin}/assets/email/polder-achtergrond.png" style="background:${COLOR.ink} url('${origin}/assets/email/polder-achtergrond.png') center bottom / cover no-repeat;padding:36px 36px 32px;">
-<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center">${img(origin, 'logo-cream', 56, 53, 'margin:0 auto;')}</td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center">${img(origin, 'logo-cream', 76, 72, 'margin:0 auto;')}</td></tr></table>
 <div style="margin-top:14px;font-size:1rem;font-weight:700;color:${COLOR.cream};">Daar word je wild van!</div>
 <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:14px auto 0;"><tr>${socials}</tr></table>
 <div style="margin-top:14px;font-size:.8rem;line-height:1.6;color:#D6DCCF;">BUYT &middot; KvK 42196561</div>
