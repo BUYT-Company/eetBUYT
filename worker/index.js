@@ -417,7 +417,15 @@ async function handleProducts(request, env) {
   return res;
 }
 
+// Adressuggesties voor het bestelformulier op de site (PDOK, geen persoonsgegevens: alleen wat er getypt is).
+// Cache-Control public: Cloudflare houdt dezelfde zoekopdracht een uur vast, dat beperkt het aantal PDOK-aanvragen.
+async function handleAddress(request) {
+  const q = new URL(request.url).searchParams.get('q');
+  return new Response(JSON.stringify(await suggestAddresses(q)), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+}
+
 const routes = {
+  '/api/adres': { GET: handleAddress },
   '/api/products': { GET: handleProducts },
   '/api/order': { POST: handleOrder },
   '/api/order-status': { GET: handleOrderStatus },

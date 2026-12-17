@@ -1811,24 +1811,26 @@ html:not(.js) .teller__knop { display: none; }
 .zb-form .zb-form__intro h2 { margin-bottom: 1.5rem; text-box: trim-both cap alphabetic; } /* bovenkant letters = bovenkant kaart */
 .zb-form__note { text-wrap: pretty; }
 
-/* Type zaak: eigen pijl; waar de browser het kan ook een eigen uitklaplijst */
+/* Type zaak zonder JS: gewone select met eigen pijl (met JS vervangt js/formulier.js hem door de lijst hieronder) */
 .zb-form .field select { appearance: none; cursor: pointer; padding-right: 2.75rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23123326' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 1rem center no-repeat; }
-@supports (appearance: base-select) {
-  .zb-form .field select, .zb-form .field select::picker(select) { appearance: base-select; }
-  .zb-form .field select { display: flex; align-items: center; gap: .5rem; padding-block: 0; padding-right: 1rem; white-space: nowrap; background-image: none; }
-  @media (min-width: 721px) and (max-width: 900px) { .zb-form .field select { padding-inline: .7rem; font-size: .92rem; } }
-  .zb-form .field select::picker-icon { content: ""; width: 16px; height: 10px; margin-left: auto; background: var(--ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; transition: rotate .35s var(--spring); }
-  .zb-form .field select:open::picker-icon { rotate: 180deg; }
-  .zb-form .field select::picker(select) { min-width: anchor-size(width); margin-top: 6px; padding: 6px; border: 1.5px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 0 18px 36px -16px rgba(18, 51, 38, .45); opacity: 0; translate: 0 -8px; transition: opacity .18s ease, translate .3s var(--spring), display .3s allow-discrete, overlay .3s allow-discrete; }
-  .zb-form .field select:open::picker(select) { opacity: 1; translate: 0; }
-  @starting-style { .zb-form .field select:open::picker(select) { opacity: 0; translate: 0 -8px; } }
-  .zb-form .field option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 .85rem; border-radius: var(--r); color: var(--ink); cursor: pointer; }
-  .zb-form .field option:focus-visible { background: color-mix(in srgb, var(--lime) 55%, #fff); outline: none; }
-  @media (hover: hover) and (pointer: fine) { .zb-form .field option:hover { background: color-mix(in srgb, var(--lime) 55%, #fff); outline: none; } }
-  .zb-form .field option:checked { background: var(--lime); font-weight: 700; }
-  .zb-form .field option::checkmark { order: 1; margin-left: auto; }
-}
-@media (prefers-reduced-motion: reduce) { .zb-form .field select::picker-icon, .zb-form .field select::picker(select) { transition: none; } }
+/* Eigen uitklaplijst (js/formulier.js) en adressuggesties: zelfde hoeken als de velden (8px) en het paneel (6px ruimte + 8px = 14px) */
+.csel { position: relative; }
+.csel__btn { display: flex; align-items: center; gap: .5rem; width: 100%; height: 52px; padding: 0 1rem; font: inherit; text-align: left; color: var(--ink); background: #fff; border: 1.5px solid rgba(18, 51, 38, .4); border-radius: var(--r); cursor: pointer; transition: border-color .2s ease; }
+.csel__btn:focus-visible, .csel__btn[aria-expanded="true"] { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0, 127, 79, .25); }
+.csel__btn.is-empty .csel__label { color: rgba(18, 51, 38, .6); }
+.csel__btn::after { content: ""; flex: none; width: 16px; height: 10px; margin-left: auto; background: var(--ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; transition: rotate .35s var(--spring); }
+.csel__btn[aria-expanded="true"]::after { rotate: 180deg; }
+.csel__list, .suggest { position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 20; margin: 0; padding: 6px; list-style: none; max-height: min(320px, 50dvh); overflow-y: auto; overscroll-behavior: contain; background: #fff; border: 1.5px solid var(--ink); border-radius: 14px; box-shadow: 0 18px 36px -16px rgba(18, 51, 38, .45); animation: csel-in .3s var(--spring); }
+.csel__list[hidden], .suggest[hidden] { display: none; }
+.field--sug { position: relative; }
+.field--sug .suggest { top: calc(100% + 6px); }
+.csel__opt, .suggest li { display: flex; align-items: center; min-height: 44px; padding: 8px .85rem; border-radius: var(--r); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+.csel__opt[aria-selected="true"] { background: var(--lime); font-weight: 700; }
+.csel__opt.is-active, .suggest li[aria-selected="true"] { background: color-mix(in srgb, var(--lime) 55%, #fff); }
+@media (hover: hover) and (pointer: fine) { .csel__opt:hover, .suggest li:hover { background: color-mix(in srgb, var(--lime) 55%, #fff); } }
+.csel__opt:active, .suggest li:active { background: var(--lime); }
+@keyframes csel-in { from { opacity: 0; translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .csel__btn::after { transition: none; } .csel__list, .suggest { animation: none; } }
 @media (max-width: 720px) { .kaart__stempel { right: -8px; width: 92px; height: 92px; } }
 
 /* In het nieuws: over de volle breedte; foto met daaronder een tekstvlak, nieuwste kaart groot. De secties eromheen geven de sectiemaat al */
