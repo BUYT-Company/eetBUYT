@@ -123,20 +123,40 @@ export default `
     const today = iso(at(t0.getFullYear(), t0.getMonth(), t0.getDate()));
     const monthName = new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     const longDay = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const isIso = (s) => typeof s === 'string' && s.length === 10 && s[4] === '-' && s[7] === '-' && !Number.isNaN(Date.parse(s));
     const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
     document.querySelectorAll('input[type="date"]').forEach((input) => {
       const wrap = mk('span', 'cal');
       input.parentNode.insertBefore(wrap, input);
-      wrap.appendChild(input);
-      input.classList.add('has-cal');
       const min = input.min || (input.hasAttribute('data-future') ? today : ''); // dagen voor de minimumdatum zijn niet te kiezen
-      if (min) input.min = min;
+      // Het zichtbare veld is gewone tekst (dd-mm-jjjj), zodat elke browser hetzelfde veld en geen eigen kalendericoon toont.
+      // Het oorspronkelijke veld wordt verborgen en houdt de waarde jjjj-mm-dd voor het formulier.
+      const shown = mk('input', input.className + ' has-cal');
+      shown.type = 'text'; shown.id = input.id; shown.setAttribute('inputmode', 'numeric'); shown.setAttribute('autocomplete', 'off'); shown.placeholder = 'dd-mm-jjjj'; shown.maxLength = 10; shown.required = input.required;
+      input.removeAttribute('id'); input.removeAttribute('required'); input.removeAttribute('min'); input.type = 'hidden';
+      wrap.append(shown, input);
+      const putText = (v) => { shown.value = isIso(v) ? v.slice(8) + '-' + v.slice(5, 7) + '-' + v.slice(0, 4) : ''; };
+      const parse = (t) => {
+        const p = t.trim().split(/[-/. ]+/);
+        if (p.length !== 3) return '';
+        const d = Number(p[0]); const mo = Number(p[1]); const yy = Number(p[2]) + (p[2].length === 2 ? 2000 : 0);
+        if (!(d >= 1 && mo >= 1 && mo <= 12 && yy >= 1000 && yy <= 9999)) return '';
+        const dt = at(yy, mo - 1, d);
+        return dt.getUTCMonth() === mo - 1 ? iso(dt) : '';
+      };
+      const sync = () => {
+        const t = shown.value.trim(); const v = parse(t); input.value = v;
+        shown.setCustomValidity(t && !v ? 'Schrijf de datum als dd-mm-jjjj.' : v && min && v < min ? 'Kies vandaag of een dag later.' : '');
+      };
+      shown.addEventListener('input', sync);
+      shown.addEventListener('blur', () => { if (input.value) putText(input.value); });
+      putText(input.value);
       const btn = mk('button', 'cal__btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Kies in de kalender'); btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
       const panel = mk('div', 'cal__panel'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Kalender');
       wrap.append(btn, panel);
       let y; let m;
       const close = (back) => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); };
-      const pick = (v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); close(true); };
+      const pick = (v) => { input.value = v; putText(v); sync(); shown.dispatchEvent(new Event('change', { bubbles: true })); close(true); };
       const focusDay = (v) => { const b = panel.querySelector('[data-d="' + v + '"]'); if (b) b.focus(); };
       const go = (n) => { const d = at(y, m + n, 1); y = d.getUTCFullYear(); m = d.getUTCMonth(); render(); };
       function render() {
@@ -165,10 +185,10 @@ export default `
         panel.append(head, grid, foot);
       }
       const show = () => {
-        const base = /^\d{4}-\d{2}-\d{2}$/.test(input.value) ? input.value : today;
+        const base = isIso(input.value) ? input.value : today;
         y = Number(base.slice(0, 4)); m = Number(base.slice(5, 7)) - 1;
         render(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
-        focusDay(/^\d{4}-\d{2}-\d{2}$/.test(input.value) ? input.value : today);
+        focusDay(isIso(input.value) ? input.value : today);
       };
       btn.addEventListener('click', () => { if (panel.hidden) show(); else close(true); });
       panel.addEventListener('keydown', (e) => {
