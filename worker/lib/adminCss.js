@@ -386,9 +386,9 @@ pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; fon
 .suggest li[aria-selected="true"] { background: var(--wash); color: var(--green); }
 @media (hover: hover) and (pointer: fine) { .suggest li:hover { background: var(--wash); } }
 .cal { position: relative; display: block; }
-.cal .input.has-cal { padding-right: 52px; }
+/* Het eigen icoon ligt met witte achtergrond over de plek waar de browser zijn eigen icoon tekent, zodat dat nooit zichtbaar is, wat de browser ook doet. */
 .input.has-cal::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; opacity: 0; width: 0; height: 0; margin: 0; padding: 0; pointer-events: none; position: absolute; }
-.cal__btn { position: absolute; top: 0; right: 0; width: 48px; height: 100%; min-height: 44px; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007F4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E") center / 22px no-repeat; cursor: pointer; border-radius: 12px; }
+.cal__btn { position: absolute; top: 1px; right: 1px; width: 52px; height: calc(100% - 2px); min-height: 42px; border: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007F4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E") center / 22px no-repeat; cursor: pointer; border-radius: 0 11px 11px 0; }
 .cal__btn:focus-visible, .cal__nav:focus-visible, .cal__day:focus-visible, .cal__link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .cal__panel { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 320px; padding: 10px; background: #fff; border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: 0 12px 32px rgba(18, 51, 38, .16), 0 2px 6px rgba(18, 51, 38, .08); }
 @keyframes cal-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
