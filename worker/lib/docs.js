@@ -41,11 +41,11 @@ const priced = (order) => {
 };
 const boxCount = (lines) => lines.filter((l) => l.product).reduce((n, l) => n + l.qty, 0);
 
-export function quoteSnapshot(order, customer, { today, requestedOn = '' }) {
+export function quoteSnapshot(order, customer, { today, requestedOn = '', delivery = true }) {
   const lines = priced(order).map(({ k, qty, unit }) => ({ product: k, desc: PRODUCTS[k].doc, sub: PRODUCTS[k].sub, qty, unit_cents: unit, amount_cents: qty * unit }));
-  lines.push({ desc: 'Bezorgkosten via TringTring', sub: `Afhankelijk van route en moment; indicatie ca. ${eur(DEFAULT_DELIVERY_CENTS)} excl. btw`, qty: 1, unit_cents: null, amount_cents: null });
+  if (delivery) lines.push({ desc: 'Bezorgkosten via TringTring', sub: `Afhankelijk van route en moment; indicatie ca. ${eur(DEFAULT_DELIVERY_CENTS)} excl. btw`, qty: 1, unit_cents: null, amount_cents: null });
   return {
-    kind: 'offerte', date: today, valid_until: addDays(today, QUOTE_DAYS), requested_on: requestedOn, customer: customerOf(order, customer),
+    delivery_fee: delivery, kind: 'offerte', date: today, valid_until: addDays(today, QUOTE_DAYS), requested_on: requestedOn, customer: customerOf(order, customer),
     order_number: order.order_number, boxes: boxCount(lines), lines, ...totals(lines)
   };
 }
@@ -80,7 +80,7 @@ export function auditInvoice({ snapshot: s, order, quote, levels, today }) {
   else if (quote.status !== 'akkoord') warnings.push('De offerte staat nog niet op akkoord.');
   // De factuur gaat direct na akkoord uit (cashflow), dus een leverdatum in de toekomst is normaal; alleen een ontbrekende afspraak is het melden waard.
   if (order && !order.delivery_date) warnings.push('Er is nog geen bezorgdag afgesproken; de factuur noemt alleen de factuurdatum als leverdatum.');
-  if (!s.lines.some((l) => !l.product)) warnings.push('Er staan geen bezorgkosten op de factuur.');
+  if (!s.lines.some((l) => !l.product) && quote?.snapshot?.delivery_fee !== false) warnings.push('Er staan geen bezorgkosten op de factuur.');
   return { blockers, warnings };
 }
 

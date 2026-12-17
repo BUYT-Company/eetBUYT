@@ -26,7 +26,7 @@ export function docCards(o, quotes, invoices, csrfHtml, { legacy, today, price }
 <dt>Bedrag</dt><dd>${esc(eur(q.snapshot?.total_cents))} incl. btw</dd></dl><div class="actions"><a class="btn btn--sm" href="/admin/offertes/${esc(q.id)}">Bekijk offerte</a></div>`
     : needsPrice
       ? '<p class="muted">Vul eerst de prijs per doos in (Wijzigen), dan kun je de offerte opmaken.</p>'
-      : `<p class="hint hint--gap">Opgemaakt met de gegevens van de bestelling: ${esc(orderSummary(o))}.</p>${post(csrfHtml, `${act}/offerte`, 'Offerte opmaken', 'btn btn--sm btn--start')}`;
+      : `<p class="hint hint--gap">Opgemaakt met de gegevens van de bestelling: ${esc(orderSummary(o))}.</p><form method="post" action="${act}/offerte" data-once class="stack">${csrfHtml}<input type="hidden" name="delivery_form" value="1"><label class="check"><input type="checkbox" name="delivery" checked> Bezorgkosten via TringTring vermelden</label><div class="actions"><button class="btn btn--sm btn--start" type="submit">Offerte opmaken</button></div></form>`;
 
   let invoice;
   if (inv) {

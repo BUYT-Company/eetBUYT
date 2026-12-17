@@ -110,6 +110,7 @@ ${kind === 'quote' ? `<dt>Geldig tot</dt><dd>${esc(fmtLongDay(s.valid_until))}</
 ${d.status === 'betaald' ? `<dt>Betaald op</dt><dd>${esc(fmtDateTime(d.paid_at))}${d.paid_method ? ` · ${esc(d.paid_method)}` : ''}<span class="cell-sub">${d.paid_mail_sent_at ? 'Bevestiging naar de klant verstuurd' : 'Geen bevestiging verstuurd'}</span></dd>` : ''}`}
 ${d.status !== 'concept' ? `<dt>Link voor de klant</dt><dd><a href="${esc(publicUrl)}">${esc(publicUrl.replace('https://', ''))}</a>${kind === 'invoice' && d.status === 'verstuurd' ? '<span class="cell-sub">De QR-code op de factuur opent deze link.</span>' : ''}</dd>` : ''}
 </dl></section>
+${kind === 'quote' && d.status === 'concept' && orderNo ? `<section class="card card__pad"><h2>Bezorgkosten</h2><form method="post" action="/admin/orders/${orderNo}/offerte" data-once class="stack">${csrfField(csrf)}<input type="hidden" name="delivery_form" value="1"><label class="check"><input type="checkbox" name="delivery"${s.delivery_fee !== false ? ' checked' : ''}> Bezorgkosten via TringTring vermelden</label><p class="hint">Uit: de offerte en de factuur noemen dan geen bezorgkosten. De offerte wordt opnieuw opgemaakt; deze versie vervalt.</p><button class="btn btn--sm" type="submit">Opnieuw opmaken</button></form></section>` : ''}
 ${kind === 'invoice' && d.status === 'concept' ? `<details class="more"><summary>Concept verwijderen</summary><div class="more__body">${form('void', 'Concept laten vervallen', 'btn btn--danger')}<p class="hint">Het nummer blijft in de lijst staan als vervallen, zodat de nummering doorloopt.</p></div></details>` : ''}</div></div>`;
   return layout(`${kind === 'quote' ? 'Offerte' : 'Factuur'} ${d.number}`, body, { user, csrf, active: 'invoices', counts, back });
 }
@@ -170,7 +171,7 @@ export async function postQuoteCreate(env, request, user, number, form) {
     if (!o || o.is_sample || o.status === 'geannuleerd') return redirect(withMsg(back, 'geen_wijziging'));
     const [req] = await select(env, 'business_requests', `select=created_at&order_number=eq.${number}`);
     let snapshot;
-    try { snapshot = quoteSnapshot(o, c, { today: amsterdamToday(), requestedOn: req ? amsterdamToday(new Date(req.created_at)) : '' }); } catch (_) { return redirect(withMsg(back, 'geen_prijs')); }
+    try { snapshot = quoteSnapshot(o, c, { delivery: form.get('delivery_form') ? form.get('delivery') === 'on' : true, today: amsterdamToday(), requestedOn: req ? amsterdamToday(new Date(req.created_at)) : '' }); } catch (_) { return redirect(withMsg(back, 'geen_prijs')); }
     const made = await rpc(env, 'issue_quote', { p: { order_id: o.id, token: newToken(), snapshot } });
     await log(env, number, user, `Offerte ${made.number} opgemaakt`);
     return redirect(withMsg(`/admin/offertes/${made.id}`, 'offerte_gemaakt'));

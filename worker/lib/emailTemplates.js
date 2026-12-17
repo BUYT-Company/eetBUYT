@@ -460,7 +460,7 @@ export function documentEmail(kind, snap, url, origin, opts = {}) {
     quote: {
       subject: `Je offerte ${snap.number} van BUYT`, title: `Je offerte is klaar, ${highlight(escapeHtml(first))}!`,
       intro: `Bedankt voor je aanvraag. Hierbij onze offerte <strong style="color:${COLOR.ink};">${escapeHtml(snap.number)}</strong>, geldig tot ${snap.valid_until ? dutchDate(dayOf(snap.valid_until)) : ''}.`,
-      label: 'Totaal incl. btw', btn: 'Bekijk de offerte', extra: noteRow('Exclusief bezorgkosten; die staan op de factuur.') + vatNote,
+      label: 'Totaal incl. btw', btn: 'Bekijk de offerte', extra: (snap.delivery_fee === false ? '' : noteRow('Exclusief bezorgkosten; die staan op de factuur.')) + vatNote,
       steps: ['Akkoord? Klik op de knop op de offertepagina of antwoord op deze mail met "akkoord". Ondertekenen hoeft niet.', 'Direct daarna ontvang je de factuur met een betaallink.', 'Wij plannen de bezorging met je in.']
     },
     invoice: {

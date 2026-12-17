@@ -23,7 +23,7 @@ export async function loadOrder(env, orderNumber) {
 export async function prepareInvoice(env, order, customer, quote, { today = dayOf() } = {}) {
   const moves = await select(env, 'stock_movements', 'select=at,kind,boxes,batch,product&kind=eq.inkoop&order=at.desc&limit=200').catch(() => []);
   const snapshot = invoiceSnapshot(order, customer, quote, {
-    today, deliveredOn: order.delivery_date || today, deliveryCents: DEFAULT_DELIVERY_CENTS, batches: lastBatches(moves)
+    today, deliveredOn: order.delivery_date || today, deliveryCents: quote?.snapshot?.delivery_fee === false ? 0 : DEFAULT_DELIVERY_CENTS, batches: lastBatches(moves)
   });
   return rpc(env, 'issue_invoice', { p: { order_id: order.id, quote_id: quote?.id || '', token: newToken(), snapshot, boxes: snapshot.boxes, total_cents: snapshot.total_cents, issued_on: snapshot.date, due_on: snapshot.due_on } });
 }
