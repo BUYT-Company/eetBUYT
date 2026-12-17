@@ -396,6 +396,16 @@ pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; fon
 .cal__day, .cal__nav, .cal__link { transition: background-color 120ms ease-out, transform 120ms ease-out; }
 .cal__day:active { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .cal__panel:not([hidden]) { animation: none; } .cal__day, .cal__nav, .cal__link { transition: none; } .cal__day:active { transform: none; } }
+.cal__btn--time { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007F4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.cal__panel--time { width: 224px; }
+.tp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tp__col { display: flex; flex-direction: column; gap: 2px; max-height: 228px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px; }
+.tp__item { min-height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .9375rem; font-variant-numeric: tabular-nums; cursor: pointer; flex: none; transition: background-color 120ms ease-out, transform 120ms ease-out; }
+.tp__item.is-sel { background: var(--green); color: #fff; font-weight: 600; }
+.tp__item:active { transform: scale(.95); }
+.tp__item:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .tp__item:hover:not(.is-sel) { background-color: var(--wash); } }
+@media (prefers-reduced-motion: reduce) { .tp__item { transition: none; } .tp__item:active { transform: none; } }
 .cal__head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 8px; }
 .cal__title { font-size: 1rem; font-weight: 600; text-transform: capitalize; color: var(--ink); }
 .cal__nav { width: 38px; height: 38px; border: 0; border-radius: 10px; background: transparent center / 20px no-repeat; cursor: pointer; }

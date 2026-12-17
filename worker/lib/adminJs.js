@@ -204,6 +204,71 @@ export default `
       });
       document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !wrap.contains(e.target)) close(false); });
     });
+
+    // Tijdkiezer in dezelfde stijl: tekstveld uu:mm met uren en minuten om uit te kiezen. Verborgen veld houdt uu:mm voor het formulier.
+    document.querySelectorAll('input[type="time"]').forEach((input) => {
+      const wrap = mk('span', 'cal');
+      input.parentNode.insertBefore(wrap, input);
+      const shown = mk('input', input.className + ' has-cal');
+      shown.type = 'text'; shown.id = input.id; shown.setAttribute('inputmode', 'numeric'); shown.setAttribute('autocomplete', 'off'); shown.placeholder = 'uu:mm'; shown.maxLength = 5; shown.required = input.required;
+      input.removeAttribute('id'); input.removeAttribute('required'); input.type = 'hidden';
+      wrap.append(shown, input);
+      const btn = mk('button', 'cal__btn cal__btn--time'); btn.type = 'button'; btn.setAttribute('aria-label', 'Kies een tijd'); btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+      const panel = mk('div', 'cal__panel cal__panel--time'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Tijd kiezen');
+      wrap.append(btn, panel);
+      const parse = (t) => {
+        const s = t.trim(); const p = s.split(/[: .]+/); let h; let mi;
+        if (p.length === 2 && p[0] !== '' && p[1] !== '') { h = Number(p[0]); mi = Number(p[1]); }
+        else if (p.length === 1 && s.length >= 3 && s.length <= 4) { h = Number(s.slice(0, s.length - 2)); mi = Number(s.slice(-2)); }
+        else return '';
+        return h >= 0 && h <= 23 && mi >= 0 && mi <= 59 ? pad(h) + ':' + pad(mi) : '';
+      };
+      const sync = () => { const t = shown.value.trim(); const v = parse(t); input.value = v; shown.setCustomValidity(t && !v ? 'Schrijf de tijd als uu:mm, bijvoorbeeld 09:30.' : ''); };
+      const putText = (v) => { shown.value = v || ''; };
+      shown.addEventListener('input', sync);
+      shown.addEventListener('blur', () => { if (input.value) putText(input.value); });
+      putText(input.value);
+      const close = (back) => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); };
+      const set = (h, mi, done) => { input.value = pad(h) + ':' + pad(mi); putText(input.value); sync(); shown.dispatchEvent(new Event('change', { bubbles: true })); if (done) close(true); else render(); };
+      function render() {
+        const cur = input.value || ''; const ch = cur ? Number(cur.slice(0, 2)) : -1; const cm = cur ? Number(cur.slice(3, 5)) : -1;
+        panel.textContent = '';
+        const cols = mk('div', 'tp');
+        const col = (label, items, sel, onPick) => {
+          const c = mk('div', 'tp__col'); c.setAttribute('role', 'listbox'); c.setAttribute('aria-label', label);
+          items.forEach((n) => {
+            const b = mk('button', 'tp__item' + (n === sel ? ' is-sel' : ''), pad(n)); b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(n === sel)); b.dataset.n = String(n);
+            b.addEventListener('click', () => onPick(n)); c.appendChild(b);
+          });
+          const w = mk('div', 'tp__wrap'); w.append(mk('span', 'cal__dow', label), c); return w;
+        };
+        const hours = Array.from({ length: 24 }, (_, i) => i);
+        const mins = Array.from({ length: 12 }, (_, i) => i * 5); if (cm >= 0 && cm % 5) { mins.push(cm); mins.sort((a, b) => a - b); }
+        cols.append(col('Uur', hours, ch, (h) => set(h, cm >= 0 ? cm : 0, false)), col('Minuut', mins, cm, (mi) => set(ch >= 0 ? ch : 9, mi, true)));
+        const foot = mk('div', 'cal__foot');
+        const c = mk('button', 'cal__link', 'Wissen'); c.type = 'button'; c.addEventListener('click', () => { input.value = ''; putText(''); sync(); close(true); });
+        foot.appendChild(c);
+        panel.append(cols, foot);
+        panel.querySelectorAll('.tp__col').forEach((el) => { const s = el.querySelector('.is-sel'); el.scrollTop = s ? s.offsetTop - el.clientHeight / 2 + s.offsetHeight / 2 : 0; });
+      }
+      btn.addEventListener('click', () => {
+        if (!panel.hidden) { close(true); return; }
+        render(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
+        panel.querySelectorAll('.tp__col').forEach((el) => { const s = el.querySelector('.is-sel'); el.scrollTop = s ? s.offsetTop - el.clientHeight / 2 + s.offsetHeight / 2 : 0; });
+        const f = panel.querySelector('.is-sel') || panel.querySelector('.tp__item'); if (f) f.focus({ preventScroll: true });
+      });
+      panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+        const a = document.activeElement; if (!a || !a.classList.contains('tp__item')) return;
+        const list = Array.from(a.parentNode.children); const i = list.indexOf(a);
+        if (e.key === 'ArrowDown' && list[i + 1]) { e.preventDefault(); list[i + 1].focus(); }
+        else if (e.key === 'ArrowUp' && list[i - 1]) { e.preventDefault(); list[i - 1].focus(); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          const cols2 = panel.querySelectorAll('.tp__col'); const other = cols2[e.key === 'ArrowRight' ? 1 : 0]; if (other && other !== a.parentNode) { e.preventDefault(); (other.querySelector('.is-sel') || other.firstChild).focus(); }
+        }
+      });
+      document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !wrap.contains(e.target)) close(false); });
+    });
   }
 
   // Adres zoeken: bij het typen van straat en huisnummer suggesties van PDOK (via /admin/adres), kiezen vult postcode en plaats in.
