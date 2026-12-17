@@ -86,7 +86,7 @@ test('offerte en factuur met bitterballen én kroketten: een regel per product',
   const q = quoteSnapshot(both, null, { today: '2026-12-14' });
   assert.deepEqual(q.lines.filter((l) => l.product).map((l) => [l.product, l.qty, l.amount_cents]), [['bitterbal', 2, 9000], ['kroket', 3, 12000]]);
   assert.equal(q.boxes, 5);
-  assert.equal(q.lines.find((l) => l.product === 'kroket').sub, 'Doos'); // aantal stuks per kroketdoos is niet vastgelegd
+  assert.equal(q.lines.find((l) => l.product === 'kroket').sub, 'Doos à 21 stuks');
   const s = invoiceSnapshot(both, null, null, { today: '2026-12-18', deliveredOn: '2026-12-18', deliveryCents: 600, batches: { bitterbal: 'K-1', kroket: 'K-2' } });
   assert.equal(s.total_cents, Math.round((9000 + 12000 + 600) * 1.09));
   assert.throws(() => quoteSnapshot({ ...both, order_lines: [...both.order_lines, { qty: 1, unit_price_cents: null, product_id: 'ganzenkroket' }] }, null, { today: '2026-12-14' }), /price/);

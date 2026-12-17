@@ -1,9 +1,9 @@
 // De producten die BUYT zakelijk levert (alleen in beheer, offertes en facturen; de website noemt alleen de bitterbal).
-// Eén doos per product. shortcut: stuks per doos van de kroket is nog niet vastgelegd, dus daar staat geen aantal bij.
+// Eén doos per product: bitterbal 54 stuks, kroket 21 stuks (opgave eigenaar, 17 dec 2026).
 export const PRODUCT_KEYS = ['bitterbal', 'kroket'];
 export const PRODUCTS = {
   bitterbal: { id: 'ganzenbitterbal', label: 'Ganzenbitterbal', doc: 'Bitterballen van wilde gans', sub: 'Doos à 54 stuks, diepvries', perBox: 54 },
-  kroket: { id: 'ganzenkroket', label: 'Ganzenkroket', doc: 'Kroketten van wilde gans', sub: 'Doos', perBox: null }
+  kroket: { id: 'ganzenkroket', label: 'Ganzenkroket', doc: 'Kroketten van wilde gans', sub: 'Doos à 21 stuks', perBox: 21 }
 };
 export const productOfLine = (line) => (line?.product_id === 'ganzenkroket' || line?.product === 'kroket' ? 'kroket' : 'bitterbal');
 // De regels van een bestelling per product: { bitterbal: { qty, unit }, kroket: { qty, unit } } (alleen wat besteld is).
