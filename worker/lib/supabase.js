@@ -18,6 +18,8 @@ function headers(env) {
   return h;
 }
 
+export const authHeaders = headers;
+
 async function post(env, path, body) {
   const res = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}`, {
     method: 'POST',

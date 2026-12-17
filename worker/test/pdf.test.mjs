@@ -43,3 +43,38 @@ test('resend: bijlagen gaan mee, zonder bijlage blijft de mail zoals hij was', a
   assert.deepEqual(bodies[0].attachments, [{ filename: 'f.pdf', content: 'QQ==' }]);
   assert.equal('attachments' in bodies[1], false);
 });
+
+import { archivePdf, archivedPdfResponse } from '../lib/pdfArchive.js';
+const sb = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_abc' };
+
+test('archief: schrijft naar de privé-bucket zonder te overschrijven, en weigert vreemde paden', async () => {
+  let call;
+  await withFetch(async (url, init) => { call = { url, init }; return new Response('{}', { status: 200 }); }, async () => {
+    assert.equal(await archivePdf(sb, 'facturen/2026-0002-betaald.pdf', btoa('PDF!')), true);
+    assert.equal(await archivePdf(sb, '../geheim.pdf', btoa('x')), false);
+    assert.equal(await archivePdf(sb, 'facturen/a/b.pdf', btoa('x')), false);
+  });
+  assert.equal(call.url, 'https://x.supabase.co/storage/v1/object/documenten/facturen/2026-0002-betaald.pdf');
+  assert.equal(call.init.headers['x-upsert'], 'false');
+  assert.equal(call.init.headers['Content-Type'], 'application/pdf');
+  assert.equal(new TextDecoder().decode(call.init.body), 'PDF!');
+});
+
+test('archief: pdfAttachment bewaart de PDF en een mislukte opslag houdt de bijlage niet tegen', async () => {
+  const urls = [];
+  await withFetch(async (url) => { urls.push(String(url)); return String(url).includes('storage') ? new Response('nee', { status: 500 }) : new Response(new Uint8Array(2000).fill(66)); }, async () => {
+    const att = await pdfAttachment({ ...env, ...sb }, '<p>x</p>', 'Offerte.pdf', 'offertes/OF-2026-0003.pdf');
+    assert.equal(att[0].filename, 'Offerte.pdf');
+  });
+  assert.ok(urls.some((u) => u.endsWith('/documenten/offertes/OF-2026-0003.pdf')));
+});
+
+test('archief: download geeft de PDF, of een nette 404 als hij er niet is', async () => {
+  await withFetch(async () => new Response('%PDF', { status: 200 }), async () => {
+    const r = await archivedPdfResponse(sb, 'facturen', '2026-0002');
+    assert.equal(r.headers.get('Content-Type'), 'application/pdf');
+    assert.match(r.headers.get('Content-Disposition'), /2026-0002\.pdf/);
+  });
+  await withFetch(async () => new Response('x', { status: 404 }), async () => assert.equal((await archivedPdfResponse(sb, 'facturen', '2026-0009')).status, 404));
+  assert.equal((await archivedPdfResponse(sb, 'facturen', '../x')).status, 404);
+});

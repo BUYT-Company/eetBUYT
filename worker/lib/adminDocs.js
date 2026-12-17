@@ -101,7 +101,7 @@ ${msg ? flash(msg[1], msg[0]) : ''}
 ${audit ? auditPanel(audit, s) : ''}
 <div class="detail"><div class="stack"><section class="card card__pad"><h2>Inhoud</h2><table class="lines"><tbody>${rows}</tbody></table>
 <div class="total"><span>Subtotaal excl. btw</span><span class="tnum">${esc(eur(s.subtotal_cents))}</span></div><div class="total"><span>Btw 9%</span><span class="tnum">${esc(eur(s.vat_cents))}</span></div><div class="total"><span>Totaal incl. btw</span><span class="tnum">${esc(eur(s.total_cents))}</span></div>
-<div class="actions actions--top"><a class="btn btn--sm" href="${act}/kopie" target="_blank" rel="noopener">Bekijk kopie (PDF via afdrukken)</a>${orderNo ? `<a class="btn btn--sm" href="/admin/orders/${orderNo}">Naar bestelling BUYT-${orderNo}</a>` : ''}</div></section></div>
+<div class="actions actions--top"><a class="btn btn--sm" href="${act}/kopie" target="_blank" rel="noopener">Bekijk kopie</a>${d.status !== 'concept' && d.status !== 'vervallen' ? `<a class="btn btn--sm" href="/admin/documenten/${kind === 'quote' ? 'offertes' : 'facturen'}/${esc(d.number)}.pdf">Download PDF</a>` : ''}${kind === 'invoice' && d.status === 'betaald' ? `<a class="btn btn--sm" href="/admin/documenten/facturen/${esc(d.number)}-betaald.pdf">Download PDF (betaald)</a>` : ''}${orderNo ? `<a class="btn btn--sm" href="/admin/orders/${orderNo}">Naar bestelling BUYT-${orderNo}</a>` : ''}</div></section></div>
 <div class="stack"><section class="card card__pad"><h2>Gegevens</h2><dl class="dl">
 <dt>Klant</dt><dd>${esc(s.customer.company)}<span class="cell-sub">${esc(s.customer.email)}</span></dd>
 ${d.sent_at ? `<dt>Verstuurd</dt><dd>${esc(fmtDateTime(d.sent_at))}</dd>` : '<dt>Verstuurd</dt><dd>Nog niet</dd>'}

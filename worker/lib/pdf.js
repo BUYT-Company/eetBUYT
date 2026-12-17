@@ -1,5 +1,7 @@
 // Offerte en factuur als PDF-bijlage: de opgemaakte pagina (docs.js) gaat naar Cloudflare Browser Run (REST, geen npm) en komt
 // als PDF terug. Zonder CF_ACCOUNT_ID en CF_BROWSER_TOKEN, of bij een fout, gaat de mail gewoon zonder bijlage uit.
+import { archivePdf } from './pdfArchive.js';
+
 const toBase64 = (buf) => {
   const bytes = new Uint8Array(buf);
   let bin = '';
@@ -27,7 +29,9 @@ export async function htmlToPdf(env, html) {
 }
 
 // De bijlage voor een mail: [{ filename, content }] of undefined (dan gaat er geen bijlage mee).
-export async function pdfAttachment(env, html, filename) {
+export async function pdfAttachment(env, html, filename, archivePath) {
   const content = await htmlToPdf(env, html);
-  return content ? [{ filename, content }] : undefined;
+  if (!content) return undefined;
+  if (archivePath) await archivePdf(env, archivePath, content);
+  return [{ filename, content }];
 }

@@ -21,6 +21,7 @@ import { homePage, ordersPage, searchOrders, orderDetailPage, postStatus, postNo
 import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './lib/adminDelivery.js';
 import { analyticsPage } from './lib/adminAnalytics.js';
 import { particulierPage, particulierDetailPage, privateRequestsPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
+import { archivedPdfResponse } from './lib/pdfArchive.js';
 import { archivePage, quotePage, invoicePage, copyPage, invoiceFormPage, postQuoteCreate, postInvoiceCreate, postDocAction } from './lib/adminDocs.js';
 import { stockPage, postInkoop, postAfboeken, postGrens, postScan } from './lib/adminStock.js';
 import { documentPage, syncInvoicePayment, syncOpenInvoices, remindOverdueInvoices } from './lib/invoicePay.js';
@@ -479,6 +480,8 @@ async function handleAdmin(request, env, ctx, url) {
     if (pathname === '/admin/orders/new') return orderFormPage(env, request, user, url);
     if (pathname === '/admin/facturen') return archivePage(env, request, user, url);
     if (pathname === '/admin/voorraad') return stockPage(env, request, user, url);
+    const pdfm = /^\/admin\/documenten\/(offertes|facturen)\/([A-Za-z0-9-]{1,40})\.pdf$/.exec(pathname);
+    if (pdfm) return archivedPdfResponse(env, pdfm[1], pdfm[2]);
     const df = /^\/admin\/(offertes|facturen)\/([0-9a-f-]{36})(\/kopie)?$/.exec(pathname);
     if (df) return df[3] ? copyPage(env, df[2], df[1] === 'offertes' ? 'quote' : 'invoice') : df[1] === 'offertes' ? quotePage(env, request, user, df[2], url) : invoicePage(env, request, user, df[2], url);
     const invf = /^\/admin\/orders\/(\d{1,12})\/factuur$/.exec(pathname);
