@@ -64,6 +64,10 @@ export default `
   .dock > form, .dock .btn--primary { flex: 1; width: 100%; }
   .dock .btn { min-height: 50px; padding-inline: 14px; white-space: nowrap; }
   .dock .btn--primary { font-size: 1rem; }
+  /* twee knoppen in de dock (Direct bezorgd + volgende stap): de tweede krijgt de ruimte, de eerste past zich aan zijn tekst aan */
+  .dock > form:not(:last-child) { flex: 0 0 auto; width: auto; }
+  .dock > form:not(:last-child) ~ form .btn--primary, .dock > form:not(:last-child) .btn { padding-inline: 12px; font-size: .94rem; }
+  .dock > form { min-width: 0; }
   .page-head > .btn--primary { position: fixed; z-index: 25; right: max(var(--gut), env(safe-area-inset-right, 0px)); bottom: calc(var(--bottom) + 14px); min-height: 52px; padding: 0 20px 0 16px; box-shadow: 0 2px 4px rgba(18, 51, 38, .12), 0 10px 24px rgba(18, 51, 38, .2); }
   .page-head > .btn--primary .only-m { display: grid; }
   .page-head > .btn--primary svg { width: 22px; height: 22px; stroke-width: 2.2; }

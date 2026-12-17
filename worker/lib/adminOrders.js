@@ -350,6 +350,10 @@ export async function orderDetailPage(env, request, user, number, url) {
   const primary = next
     ? `<form method="post" action="${action}/status" data-once>${csrfField(csrf)}<input type="hidden" name="to" value="${next.to}"><input type="hidden" name="back" value="detail"><button class="btn btn--primary" type="submit">${esc(next.label)}</button></form>`
     : '';
+  // Zakelijk en al geleverd: in één klik naar Bezorgd, zonder tussenstappen. Zakelijke bestellingen krijgen nooit een statusmail.
+  const direct = next && next.to !== 'bezorgd' && o.channel === 'zakelijk'
+    ? `<form method="post" action="${action}/status" data-once>${csrfField(csrf)}<input type="hidden" name="to" value="bezorgd"><input type="hidden" name="back" value="detail"><button class="btn" type="submit">Direct bezorgd</button></form>`
+    : '';
 
   const mailHint = (kind) => ({ onderweg: 'De klant krijgt een korte mail dat de bestelling onderweg is.', bezorgd: 'De klant krijgt een mail dat de bestelling bezorgd is.' }[kind] || '');
   const business = o.channel === 'zakelijk';
@@ -393,7 +397,7 @@ ${o.note ? `<dt>Opmerking</dt><dd>${esc(o.note)}</dd>` : ''}
 ${timelineHtml(o, events)}</section>`;
 
   const body = `<div class="page-head"><div><h1>BUYT-${o.order_number} ${badge(o.status)}${moneyBadge(o, today)}</h1><p>${business ? `${esc(o.customer_name)} · aangemaakt` : 'Geplaatst'} op ${esc(fmtDateTime(o.created_at))}${o.weekly ? ' · vaste bestelling' : ''}</p></div>
-${primary ? `<div class="actions dock">${primary}</div>` : ''}</div>
+${primary ? `<div class="actions dock">${direct}${primary}</div>` : ''}</div>
 <nav class="quick only-m" aria-label="Contact">${o.phone ? `<a href="tel:${esc(o.phone)}">${ICON.phone}Bellen</a>` : ''}<a href="${esc(mapsUrl(o))}" target="_blank" rel="noopener noreferrer">${ICON.pin}Route</a><a href="mailto:${esc(o.email)}">${ICON.mail}Mailen</a></nav>
 ${msg ? flash(msg[1], msg[0]) : ''}
 ${nextMail ? `<p class="note note--tight">${esc(nextMail)}</p>` : ''}
