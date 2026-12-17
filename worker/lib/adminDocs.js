@@ -77,7 +77,7 @@ async function docPage(env, request, user, id, kind, url) {
   if (kind === 'invoice' && d.status === 'concept') {
     try {
       const { o } = await orderOf(env, d.orders.order_number);
-      const [quote] = d.quote_id ? await select(env, 'quotes', `select=status&id=eq.${d.quote_id}`) : [];
+      const [quote] = d.quote_id ? await select(env, 'quotes', `select=status,snapshot&id=eq.${d.quote_id}`) : [];
       const moves = await select(env, 'stock_movements', 'select=product,boxes&limit=5000');
       audit = auditInvoice({ snapshot: s, order: o, quote, levels: stockLevels(moves), today: amsterdamToday() });
     } catch (_) { audit = { blockers: ['De controle kon niet worden uitgevoerd. Probeer het opnieuw.'], warnings: [] }; }
@@ -213,7 +213,7 @@ export async function postDocAction(env, request, user, kind, id, action, form) 
       if (kind === 'invoice' && d.status === 'concept') {
         // De laatste controle staat op de server, niet alleen op het scherm: met blokkades gaat er niets uit.
         const [o] = await select(env, 'orders', `select=status&id=eq.${d.order_id}`);
-        const [q] = d.quote_id ? await select(env, 'quotes', `select=status&id=eq.${d.quote_id}`) : [];
+        const [q] = d.quote_id ? await select(env, 'quotes', `select=status,snapshot&id=eq.${d.quote_id}`) : [];
         const moves = await select(env, 'stock_movements', 'select=product,boxes&limit=5000');
         if (auditInvoice({ snapshot: d.snapshot, order: o, quote: q, levels: stockLevels(moves), today: amsterdamToday() }).blockers.length) return redirect(withMsg(base, 'controle_blokkade'));
       }
