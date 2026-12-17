@@ -71,6 +71,14 @@ globalThis.fetch = async (url, init = {}) => {
     const inv = db.invoices.find((i) => i.mollie_payment_id === 'tr_nep12345');
     return Response.json({ id: 'tr_nep12345', status: molliePaid ? 'paid' : 'open', method: 'ideal', paidAt: new Date().toISOString(), amount: { currency: 'EUR', value: ((inv?.total_cents || 0) / 100).toFixed(2) }, _links: { checkout: { href: 'http://localhost:8130/mollie-nep' } } });
   }
+  if (u.hostname === 'api.anthropic.com') {
+    // Verzonnen uitlezing van een inkoopfactuur, met één onduidelijk veld, om de controlepagina te kunnen zien.
+    const day = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+    const out = { is_invoice: true, supplier: 'Krokant B.V.', invoice_number: 'KR-2026-0431', invoice_date: day, total_excl_vat_cents: 333900, unsure_header: [], lines: [
+      { description: 'Ganzenbitterbal doos 54 stuks', product: 'bitterbal', boxes: 90, batch: 'KR-2612-B', amount_excl_vat_cents: 218700, unsure: [] },
+      { description: 'Ganzenkroket doos', product: 'kroket', boxes: 36, batch: '', amount_excl_vat_cents: 115200, unsure: ['batch'] }] };
+    return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(out) }] });
+  }
   if (u.hostname === 'api.resend.com') { console.log('MAIL', JSON.parse(init.body).subject, '->', JSON.parse(init.body).to); return Response.json({ id: 'x' }); }
   if (u.hostname !== 'nep.test') throw new Error(`geen verkeer naar buiten: ${u.hostname}`);
   const name = u.pathname.replace('/rest/v1/', '');
@@ -89,7 +97,7 @@ const ASSETS = { async fetch(r) {
 const secret = randomUUID();
 const payload = `${Date.now() + 864e5}|Skip`;
 const cookie = `buyt_admin=${btoa(payload)}.${createHmac('sha256', secret).update(payload).digest('hex')}`;
-const env = { SUPABASE_URL: 'https://nep.test', SUPABASE_SERVICE_ROLE_KEY: 'nep', ADMIN_SESSION_SECRET: secret, ADMIN_ACCOUNTS: '[]', ASSETS, MOLLIE_API_KEY: 'test_nep', RESEND_API_KEY: 'nep', SITE_URL: 'http://localhost:8130' };
+const env = { SUPABASE_URL: 'https://nep.test', SUPABASE_SERVICE_ROLE_KEY: 'nep', ADMIN_SESSION_SECRET: secret, ADMIN_ACCOUNTS: '[]', ASSETS, MOLLIE_API_KEY: 'test_nep', ANTHROPIC_API_KEY: 'nep', RESEND_API_KEY: 'nep', SITE_URL: 'http://localhost:8130' };
 
 createServer(async (req, res) => {
   const chunks = [];

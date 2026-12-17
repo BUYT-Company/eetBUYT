@@ -113,6 +113,35 @@ export default `
     });
   });
 
+  // Factuur scannen: een telefoonfoto is al snel 8 MB en de leesdienst neemt er maximaal 5, dus eerst verkleinen en dan meteen versturen.
+  document.querySelectorAll('form[data-scan]').forEach((form) => {
+    form.classList.add('is-js');
+    const busy = form.querySelector('.scan__busy');
+    const shrink = async (file) => {
+      if (!/^image\\//.test(file.type) || !window.createImageBitmap) return file;
+      try {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k);
+        c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise((done) => c.toBlob(done, 'image/jpeg', 0.82));
+        return blob ? new File([blob], 'factuur.jpg', { type: 'image/jpeg' }) : file;
+      } catch (_) { return file; }
+    };
+    form.addEventListener('change', async (e) => {
+      const input = e.target;
+      if (!input.files || !input.files[0]) return;
+      form.querySelectorAll('input[type="file"]').forEach((other) => { if (other !== input) other.value = ''; });
+      form.classList.add('is-busy');
+      busy.hidden = false;
+      const small = await shrink(input.files[0]);
+      if (small !== input.files[0]) { const dt = new DataTransfer(); dt.items.add(small); input.files = dt.files; }
+      form.requestSubmit();
+    });
+  });
+
   // Kopieer-knop (bijvoorbeeld voor de gedeelde link) en veld dat zichzelf selecteert
   document.querySelectorAll('input[data-select]').forEach((input) => input.addEventListener('focus', () => input.select()));
   document.querySelectorAll('button[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {

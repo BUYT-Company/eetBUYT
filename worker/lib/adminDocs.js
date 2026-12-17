@@ -50,10 +50,10 @@ export async function archivePage(env, request, user, url) {
   const open = quotesTab ? null : rows.filter((d) => d.status === 'verstuurd');
   const paidMonth = quotesTab ? null : rows.filter((d) => d.status === 'betaald' && (d.paid_at || '').slice(0, 7) === today.slice(0, 7));
   const sum = (a) => a.reduce((n, d) => n + d.total_cents, 0);
-  const body = `<div class="page-head"><div><h1>Facturen</h1><p>Alle offertes en facturen, met de kopie zoals de klant ze kreeg.</p></div></div>
+  const body = `<div class="page-head"><div><h1>Facturen</h1><p>Alle offertes en facturen, met de kopie zoals de klant ze kreeg.</p></div>
+<div class="actions page-head__tools"><a class="btn btn--sm" href="/admin/export/facturen.csv" title="Bestand voor Excel (CSV)">Facturen exporteren</a><a class="btn btn--sm" href="/admin/export/inkoop.csv">Inkoop exporteren</a></div></div>
 ${msg ? flash(msg[1], msg[0]) : ''}
-<div class="actions"><a class="btn btn--sm" href="/admin/export/facturen.csv">Facturen exporteren (Excel)</a><a class="btn btn--sm" href="/admin/export/inkoop.csv">Inkoop exporteren</a></div>
-<div class="filters" role="group" aria-label="Soort"><a href="/admin/facturen"${quotesTab ? '' : ' aria-current="true"'}>Facturen</a><a href="/admin/facturen?soort=offertes"${quotesTab ? ' aria-current="true"' : ''}>Offertes</a></div>
+<nav class="tabs" aria-label="Soort"><a href="/admin/facturen"${quotesTab ? '' : ' aria-current="page"'}>Facturen</a><a href="/admin/facturen?soort=offertes"${quotesTab ? ' aria-current="page"' : ''}>Offertes</a></nav>
 ${open ? `<section class="card kpis"><div class="kpi"><div class="kpi__label">Openstaand</div><div class="kpi__value">${esc(eur(sum(open)))}</div><div class="kpi__sub">${open.length} ${open.length === 1 ? 'factuur' : 'facturen'}</div></div>
 <div class="kpi"><div class="kpi__label">Betaald deze maand</div><div class="kpi__value">${esc(eur(sum(paidMonth)))}</div><div class="kpi__sub">${paidMonth.length} ${paidMonth.length === 1 ? 'factuur' : 'facturen'}</div></div></section>` : ''}
 ${rows.length ? `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">${quotesTab ? 'Offerte' : 'Factuur'}</th><th scope="col">Status</th><th scope="col">Opgemaakt</th><th scope="col" class="num">Bedrag incl. btw</th></tr></thead><tbody>${tr}</tbody></table></div>`

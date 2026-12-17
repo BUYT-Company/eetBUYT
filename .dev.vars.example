@@ -15,5 +15,7 @@ ADMIN_SESSION_SECRET=
 # Bevestigingsmail aan de klant via Resend (resend.com), verzonden vanaf mail.eetbuyt.nl;
 # zonder deze sleutel gebeurt er niets:
 RESEND_API_KEY=
+# Inkoopfacturen van Krokant uitlezen (foto of PDF) onder Voorraad; zonder deze sleutel blijft invullen met de hand werken:
+# ANTHROPIC_API_KEY=
 # Fase 2:
 # MOLLIE_API_KEY=

@@ -102,6 +102,8 @@ export default `
   .tabs { position: sticky; top: calc(var(--safe-t) + var(--bar)); z-index: 20; margin: 0 calc(-1 * var(--gut)) 14px; padding-inline: 8px; background: var(--page); overscroll-behavior-x: contain; }
   .tabs a { min-height: 48px; padding-inline: 12px; margin-bottom: 0; }
   .tabs a[aria-current="page"] { font-weight: 600; }
+  .page-head__tools { flex: 1 0 100%; }
+  .page-head__tools .btn { flex: 1 1 0; white-space: nowrap; padding-inline: 10px; justify-content: center; text-align: center; min-height: 44px; }
   .filters { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 calc(-1 * var(--gut)) 14px; padding-inline: var(--gut); }
   .filters::-webkit-scrollbar { display: none; }
   .filters a { flex: none; align-items: center; min-height: 44px; padding: 0 15px; background: #fff; }
@@ -154,8 +156,11 @@ export default `
   .kpi + .kpi { border-top: 1px solid var(--line); border-left: 0; }
   .kpi:first-child { grid-column: 1 / -1; }
   .kpi + .kpi + .kpi { border-left: 1px solid var(--line); }
+  .kpi:nth-child(2):last-child { border-top: 0; border-left: 1px solid var(--line); } /* twee cijfers naast elkaar */
   .kpi__value { font-size: 1.5rem; font-weight: 600; margin: 2px 0 4px; }
   .kpi:first-child .kpi__value { font-size: 2rem; }
+  .kpi:first-child:nth-last-child(2) { grid-column: auto; }
+  .kpi:first-child:nth-last-child(2) .kpi__value { font-size: 1.5rem; }
   .delta { display: block; line-height: 1.35; }
 
   /* Bestelling en klant: bellen, route en mailen in één tik */
@@ -225,6 +230,10 @@ export default `
   .flash:not(.flash--err) { position: fixed; z-index: 50; left: var(--gut); right: var(--gut); bottom: calc(var(--bottom) + 12px); margin: 0 auto; max-width: 480px; padding: 14px 18px; background: var(--ink); color: #fff; box-shadow: 0 10px 28px rgba(18, 51, 38, .28); animation: toast-in .32s var(--slide); transition: opacity .2s ease-out, transform .2s ease-out; }
   .flash.is-gone { opacity: 0; transform: translateY(8px); pointer-events: none; }
   .has-fab .flash:not(.flash--err) { bottom: calc(var(--bottom) + 78px); }
+
+  /* Factuur scannen: grote knoppen onder de duim, onder elkaar */
+  .scan__pick, .scan__go { flex: 1 1 100%; min-height: 52px; justify-content: center; }
+  .scanres__img { max-height: 38dvh; }
 
   .auth { padding: calc(var(--safe-t) + 24px) 20px calc(var(--safe-b) + 24px); }
   .auth .btn { min-height: 52px; }

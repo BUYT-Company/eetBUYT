@@ -376,6 +376,22 @@ pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; fon
 .badge--inv-betaald::before { background: var(--green); }
 .badge--inv-nvt { color: var(--muted); }
 
+/* Inkoopfactuur scannen en controleren */
+.scan__form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.scan__pick { position: relative; cursor: pointer; touch-action: manipulation; }
+.scan__in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.scan__pick:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.scan__form.is-js .scan__go { display: none; }
+.scan__form.is-busy .scan__pick { opacity: .5; pointer-events: none; }
+.scan__busy { flex-basis: 100%; margin: 0; }
+@media (pointer: fine) { .scan__cam { display: none; } .scan__file { background: var(--lime); border-color: var(--lime); font-weight: 600; } }
+.doubt { display: inline-block; margin: 0; padding: 1px 8px; border-radius: 999px; border: 1px solid #C9A227; background: #FFF6D6; color: var(--ink); font-size: .75rem; font-weight: 600; letter-spacing: 0; }
+.field--doubt .input { border-color: #C9A227; background: #FFFBEA; }
+.scanres__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.scanres__top h2 { margin: 0; }
+.scanres__warn { margin: 0 0 14px; }
+.scanres__img { display: block; width: 100%; max-height: 300px; object-fit: contain; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; }
+
 /* Facturen en voorraad (december 2026) */
 .kpi__sub { color: var(--muted); font-size: .8125rem; }
 .tnum.pos { color: var(--green); }

@@ -22,7 +22,7 @@ import { deliveryPage, postShare, postRevoke, postRoute, sharedList } from './li
 import { analyticsPage } from './lib/adminAnalytics.js';
 import { particulierPage, particulierDetailPage, privateRequestsPage, businessPage, postRequestStatus, morePage } from './lib/adminPeople.js';
 import { archivePage, quotePage, invoicePage, copyPage, invoiceFormPage, postQuoteCreate, postInvoiceCreate, postDocAction } from './lib/adminDocs.js';
-import { stockPage, postInkoop, postAfboeken, postGrens } from './lib/adminStock.js';
+import { stockPage, postInkoop, postAfboeken, postGrens, postScan } from './lib/adminStock.js';
 import { documentPage, syncInvoicePayment, syncOpenInvoices, remindOverdueInvoices } from './lib/invoicePay.js';
 import { exportCsv } from './lib/adminExport.js';
 import { insightsPage, agentSnapshot } from './lib/adminInsights.js';
@@ -496,6 +496,7 @@ async function handleAdmin(request, env, ctx, url) {
   }
 
   if (method === 'POST') {
+    if (pathname === '/admin/voorraad/scan') return postScan(env, request, user, url); // bestandsupload: geen readForm
     const form = await readForm(request);
     if (!form) return error(413, 'invalid_input');
     if (pathname === '/admin/orders') return searchOrders(env, request, user, form);
