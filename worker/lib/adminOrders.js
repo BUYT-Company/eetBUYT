@@ -28,6 +28,8 @@ export const MESSAGES = {
   aanvraag: ['ok', 'Aanvraag bijgewerkt.'],
   geen_tabel: ['err', 'Dit onderdeel werkt pas nadat de database is bijgewerkt (migratie 0007).'],
   bestelling: ['ok', 'Bestelling opgeslagen.'],
+  bestelling_vast: ['ok', 'Bestelling opgeslagen en de vaste weekbestelling staat aan. Je ziet hem bij de klant.'],
+  vast_mislukt: ['err', 'Bestelling opgeslagen, maar de vaste weekbestelling lukte niet. Stel hem in op de klantpagina.'],
   factuur: ['ok', 'Factuur bijgewerkt.'],
   factuur_leeg: ['err', 'Vul het factuurnummer en de factuurdatum in.'],
   klant: ['ok', 'Klant opgeslagen.'],

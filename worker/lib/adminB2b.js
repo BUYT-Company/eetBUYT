@@ -2,9 +2,9 @@
 // Opslaan van een bestelling gebeurt in één databasestap (save_b2b_order, migratie 0013).
 import { select, insert, update, rpc } from './supabase.js';
 import { esc, layout, badge, moneyBadge, flash, ICON } from './adminUi.js';
-import { eur, fmtDateTime, fmtDeliveryShort, fmtLongDay, orderTotal, amsterdamToday, isUuid } from './adminFormat.js';
+import { eur, fmtDateTime, fmtDeliveryShort, fmtLongDay, orderTotal, amsterdamToday, isUuid, isYmd } from './adminFormat.js';
 import { orderProducts } from './products.js';
-import { parseOrderForm, parseCustomerForm, parseWeeklyForm, parsePrice, priceValue, boxesOf, boxesText } from './b2b.js';
+import { addDays, parseOrderForm, parseCustomerForm, parseWeeklyForm, parsePrice, priceValue, boxesOf, boxesText } from './b2b.js';
 import { checkPost } from './adminAuth.js';
 import { clean, normPostcode, EMAIL } from './input.js';
 import { chrome, csrfField, redirect, withMsg, MESSAGES } from './adminOrders.js';
@@ -42,6 +42,7 @@ ${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input typ
 <label class="check"><input type="checkbox" name="sample"${v.sample ? ' checked' : ''}> Proefdoos: gratis, geen factuur</label>`}
 <h2>Bezorging</h2>
 <div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, 'type="date"', 'Leeg = nog in te plannen.')}${timeFields(v)}</div>
+${number || locked ? '' : `<label class="check"><input type="checkbox" name="weekly"${v.weekly ? ' checked' : ''}> Elke week op deze dag: zet de bitterballen ook als vaste weekbestelling klaar (volgende bezorging 7 dagen later)</label>`}
 ${addressFields(v, 'required')}
 <div class="form-grid">${input('contact_name', 'Contactpersoon', v, 'maxlength="120"')}${input('phone', 'Telefoon', v, 'type="tel" maxlength="40"')}</div>
 ${textarea('note', 'Opmerking voor de bezorger', v, 1000)}
@@ -71,6 +72,7 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       newCustomer: !c,
       intro: `${esc(q.company || q.name)}${q.wanted_day ? ` · gewenste dag: <strong>${esc(q.wanted_day)}</strong>` : ''}${c ? ` · wordt gekoppeld aan bestaande klant <strong>${esc(c.company)}</strong>` : ''}`,
       v: {
+        weekly: /^elke week/i.test(q.wanted_day || '') ? 'on' : '',
         client_request_id: q.id, request_id: q.id, customer_id: c?.id || '', company: q.company || q.name, email: q.email, business_type: q.business_type,
         boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standard), kroket_boxes: q.kroket_boxes || '', kroket_price: '', street: q.street, postcode: q.postcode, city: q.city,
         contact_name: q.name, phone: q.phone, note: ''
@@ -117,6 +119,9 @@ export async function postOrder(env, request, user, form, number = null) {
   if (!number && !isUuid(clientId)) return redirect('/admin/orders');
   if (!parsed.ok) return retry(parsed.error);
 
+  const weekly = !number && form.get('weekly') === 'on' && !parsed.value.is_sample;
+  if (weekly && !(parsed.value.delivery_date && parsed.value.boxes > 0)) return retry('Kies een bezorgdag en vul dozen bitterballen in om een vaste weekbestelling in te stellen.');
+
   let saved;
   try {
     saved = await rpc(env, 'save_b2b_order', {
@@ -127,6 +132,15 @@ export async function postOrder(env, request, user, form, number = null) {
     if (code === 'request_done') return retry('Deze aanvraag is al goedgekeurd.');
     if (code === 'locked') return retry('Deze bestelling is al bezorgd of geannuleerd en kan niet meer worden gewijzigd.');
     return retry('Het opslaan is niet gelukt. Probeer het opnieuw.');
+  }
+  if (weekly) {
+    try {
+      const [o] = await select(env, 'orders', `select=customer_id&order_number=eq.${saved}`);
+      await rpc(env, 'set_weekly', { p_customer: o.customer_id, p_boxes: parsed.value.boxes, p_next: addDays(parsed.value.delivery_date, 7), p_window: parsed.value.delivery_window, p_actor: user });
+    } catch (_) {
+      return redirect(withMsg(`/admin/orders/${saved}`, 'vast_mislukt'));
+    }
+    return redirect(withMsg(`/admin/orders/${saved}`, 'bestelling_vast'));
   }
   return redirect(withMsg(`/admin/orders/${saved}`, 'bestelling'));
 }
@@ -300,7 +314,8 @@ ${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
 <h2>Bezorgadres</h2>${addressFields(v, 'required')}
 <h2>Wat ze willen</h2>
 <div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="999" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="999" inputmode="numeric" data-step')}</div>
-${input('wanted_day', 'Gewenste dag', v, 'maxlength="100"', 'Bijvoorbeeld "vrijdag 8 januari" of "elke week op donderdag".')}
+${input('wanted_date', 'Gewenste dag', v, 'type="date"', 'Kies de dag in de kalender. Leeg = nog niet bekend.')}
+<label class="check"><input type="checkbox" name="weekly"${v.weekly ? ' checked' : ''}> Elke week op deze dag (vaste afname)</label>
 ${textarea('message', 'Opmerking', v, 3000)}
 <div class="dock"><button class="btn btn--primary" type="submit">Aanvraag opslaan</button></div></form>`;
   return layout('Aanvraag toevoegen', body, { user, csrf, active: 'business', counts, back: ['/admin/business', 'Zakelijk'], status: error ? 400 : 200 });
@@ -320,12 +335,18 @@ export async function postManualRequest(env, request, user, form) {
   if (!f('company', 120) || !f('name', 120) || !EMAIL.test(f('email'))) return retry('Vul een bedrijfsnaam, een contactpersoon en een geldig e-mailadres in.');
   if (!f('street', 160) || !postcode || !f('city', 100)) return retry('Het bezorgadres is niet compleet (straat, postcode en plaats).');
   if (!(Number.isInteger(n) && Number.isInteger(k) && n >= 0 && k >= 0 && n <= 999 && k <= 999 && n + k >= 1)) return retry('Vul bij minstens één product het aantal dozen in.');
+  const day = f('wanted_date', 10);
+  const weekly = form.get('weekly') === 'on';
+  if (day && !isYmd(day)) return retry('De gewenste dag klopt niet.');
+  if (weekly && !day) return retry('Kies de eerste dag van de vaste afname in de kalender.');
+  const long = day && new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${day}T12:00:00`));
+  const wantedDay = !day ? '' : weekly ? `elke week op ${long.split(' ')[0]}, vanaf ${long.slice(long.indexOf(' ') + 1)}` : long;
   const id = crypto.randomUUID();
   try {
     await insert(env, 'business_requests', {
       id, type: 'zakelijk', kind: 'bestelling', source: 'handmatig', status: 'in_gesprek', handled_by: user,
       name: f('name', 120), email: f('email'), company: f('company', 120), phone: f('phone', 40), business_type: f('business_type', 60),
-      street: f('street', 160), postcode, city: f('city', 100), boxes: n || null, kroket_boxes: k || null, wanted_day: f('wanted_day', 100),
+      street: f('street', 160), postcode, city: f('city', 100), boxes: n || null, kroket_boxes: k || null, wanted_day: wantedDay,
       message: f('message', 3000)
     });
   } catch (_) { return retry('Opslaan is niet gelukt. Is de database bijgewerkt (migratie 0015)?'); }

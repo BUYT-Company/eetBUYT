@@ -12,7 +12,7 @@ export const INVOICE_LABEL = {
   nvt: 'Proefdoos'
 };
 
-const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+export const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 export const dueDate = (invoicedOn) => addDays(invoicedOn, PAY_DAYS);
 // Facturen van vóór deze dag zijn vandaag te laat.
 export const payBefore = (today) => addDays(today, -PAY_DAYS);
