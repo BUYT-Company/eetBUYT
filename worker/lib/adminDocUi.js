@@ -38,7 +38,7 @@ export function docCards(o, quotes, invoices, csrfHtml, { legacy, today, price }
   } else if (needsPrice) {
     invoice = '<p class="muted">Vul eerst de prijs per doos in (Wijzigen).</p>';
   } else {
-    invoice = `<p class="hint hint--gap">${q && q.status !== 'akkoord' ? 'De offerte is nog niet als akkoord gemarkeerd. ' : ''}De factuur wordt klaargezet zodra de klant akkoord is. Een beheerder controleert hem en verstuurt hem met één klik.</p>
+    invoice = `<p class="hint hint--gap">${q ? (q.status !== 'akkoord' ? 'De offerte is nog niet als akkoord gemarkeerd. ' : '') + 'De factuur wordt klaargezet zodra de klant akkoord is.' : 'Al geleverd of afgesproken? Dan kun je de factuur direct opmaken, een offerte is niet nodig.'} Een beheerder controleert hem en verstuurt hem met één klik.</p>
 <a class="btn btn--sm btn--start" href="${act}/factuur">Factuur opmaken</a>
 <details class="more more--inline"><summary>Factuur buiten het systeem vastleggen</summary><div class="more__body">${legacy}</div></details>`;
   }

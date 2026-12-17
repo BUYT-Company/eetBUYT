@@ -41,7 +41,7 @@ ${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input typ
 <div class="form-grid">${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', 'Leeg of 0 = geen kroketten.')}${input('kroket_price', 'Prijs per doos kroketten (excl. btw)', v, 'inputmode="decimal" maxlength="12"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
 <label class="check"><input type="checkbox" name="sample"${v.sample ? ' checked' : ''}> Proefdoos: gratis, geen factuur</label>`}
 <h2>Bezorging</h2>
-<div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, `type="date"${number ? '' : ' data-future'}`, 'Leeg = nog in te plannen.')}${timeFields(v)}</div>
+<div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, 'type="date"', 'Leeg = nog in te plannen. Een dag in het verleden mag, voor een bestelling die al geleverd is.')}${timeFields(v)}</div>
 ${number || locked ? '' : `<label class="check"><input type="checkbox" name="weekly"${v.weekly ? ' checked' : ''}> Elke week op deze dag: zet de bitterballen ook als vaste weekbestelling klaar (volgende bezorging 7 dagen later)</label>`}
 ${addressFields(v, 'required')}
 <div class="form-grid">${input('contact_name', 'Contactpersoon', v, 'maxlength="120"')}${input('phone', 'Telefoon', v, 'type="tel" maxlength="40"')}</div>
@@ -314,7 +314,7 @@ ${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
 <h2>Bezorgadres</h2>${addressFields(v, 'required')}
 <h2>Wat ze willen</h2>
 <div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="999" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="999" inputmode="numeric" data-step')}</div>
-${input('wanted_date', 'Gewenste dag', v, 'type="date" data-future', 'Kies de dag in de kalender. Leeg = nog niet bekend.')}
+${input('wanted_date', 'Gewenste dag', v, 'type="date"', 'Kies de dag in de kalender. Leeg = nog niet bekend. Een dag in het verleden mag, voor een bestelling die al geleverd is.')}
 <label class="check"><input type="checkbox" name="weekly"${v.weekly ? ' checked' : ''}> Elke week op deze dag (vaste afname)</label>
 ${textarea('message', 'Opmerking', v, 3000)}
 <div class="dock"><button class="btn btn--primary" type="submit">Aanvraag opslaan</button></div></form>`;
