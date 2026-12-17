@@ -138,10 +138,12 @@ export default `
       items.forEach((a, i) => {
         const li = document.createElement('li');
         li.id = 'street-opt-' + i; li.setAttribute('role', 'option'); li.textContent = a.label;
-        li.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(a); });
+        li.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        li.addEventListener('pointerup', (e) => { e.preventDefault(); pick(a); });
         list.appendChild(li);
       });
       list.hidden = !items.length; street.setAttribute('aria-expanded', String(items.length > 0)); mark(-1);
+      if (items.length) list.scrollIntoView({ block: 'nearest' }); // op een telefoon niet achter het toetsenbord laten staan
     };
     street.addEventListener('input', () => {
       clearTimeout(timer);
@@ -164,7 +166,7 @@ export default `
       else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(items[active]); }
       else if (e.key === 'Escape') close();
     });
-    street.addEventListener('blur', () => setTimeout(close, 120));
+    street.addEventListener('blur', () => setTimeout(close, 200));
   }
 
   // Factuur scannen: een telefoonfoto is al snel 8 MB en de leesdienst neemt er maximaal 5, dus eerst verkleinen en dan meteen versturen.

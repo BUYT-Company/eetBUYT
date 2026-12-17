@@ -212,7 +212,12 @@ export default `
   input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; }
   select { -webkit-appearance: none; appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234D6456' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 12px center / 20px no-repeat; }
   .input.otp { font-size: 1.5rem; }
-  .check { align-items: center; min-height: 44px; }
+  .check { align-items: flex-start; min-height: 44px; padding-block: 10px; }
+  .check input { margin-top: 0; }
+  /* Adressuggesties: grote, aanraakbare regels; scrollen in de lijst schuift de pagina niet mee en tikken geeft meteen kleur */
+  .suggest { max-height: 40dvh; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .suggest li { min-height: 52px; padding-inline: 14px; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .suggest li:active { background: var(--green-50); color: var(--green); }
   .check input { width: 24px; height: 24px; margin: 0; flex: none; }
   .form-grid--pair, .form-grid--3 { grid-template-columns: 1fr 1fr; gap: 12px; }
   .form-grid--3 > .field:first-child { grid-column: 1 / -1; }
