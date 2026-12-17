@@ -148,7 +148,7 @@ alter table public.invoices add column if not exists reminder_sent_at timestampt
 -- 8. Zakelijke bestelling opslaan met meerdere productregels (vervangt de versie uit 0013) ------------------
 -- p: als in 0013, maar met lines: [{ product: 'bitterbal' | 'kroket', qty, unit_price_cents (mag leeg) }] in plaats van boxes en unit_price_cents.
 create or replace function public.save_b2b_order(p jsonb) returns bigint
-language plpgsql security definer set search_path = public as $
+language plpgsql security definer set search_path = public as $$
 declare
   v_order    public.orders%rowtype;
   v_customer public.customers%rowtype;
@@ -231,7 +231,7 @@ begin
     into v_total, v_unpriced from public.order_lines where order_id = v_id;
   update public.orders set is_sample = v_sample, total_estimate_cents = v_total, has_unpriced = v_unpriced where id = v_id;
   return v_number;
-end $;
+end $$;
 
 -- 9. Rechten: alleen de Worker (service-rol), nooit de browser --------------------------------------------
 alter table public.doc_counters   enable row level security;
