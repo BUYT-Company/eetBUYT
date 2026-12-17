@@ -113,6 +113,60 @@ export default `
     });
   });
 
+  // Adres zoeken: bij het typen van straat en huisnummer suggesties van PDOK (via /admin/adres), kiezen vult postcode en plaats in.
+  const street = document.getElementById('street');
+  if (street) {
+    const list = document.createElement('ul');
+    list.id = 'street-list'; list.className = 'suggest'; list.setAttribute('role', 'listbox'); list.hidden = true;
+    street.parentNode.insertBefore(list, street.nextSibling);
+    let timer; let seq = 0; let items = []; let active = -1;
+    const close = () => { list.hidden = true; street.setAttribute('aria-expanded', 'false'); active = -1; };
+    const mark = (i) => {
+      active = i;
+      Array.from(list.children).forEach((li, n) => { li.setAttribute('aria-selected', String(n === i)); });
+      if (i >= 0) street.setAttribute('aria-activedescendant', 'street-opt-' + i); else street.removeAttribute('aria-activedescendant');
+    };
+    const pick = (a) => {
+      street.value = a.street;
+      const pc = document.getElementById('postcode'); const city = document.getElementById('city');
+      if (pc) pc.value = a.postcode;
+      if (city) city.value = a.city;
+      close();
+    };
+    const show = () => {
+      list.textContent = '';
+      items.forEach((a, i) => {
+        const li = document.createElement('li');
+        li.id = 'street-opt-' + i; li.setAttribute('role', 'option'); li.textContent = a.label;
+        li.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(a); });
+        list.appendChild(li);
+      });
+      list.hidden = !items.length; street.setAttribute('aria-expanded', String(items.length > 0)); mark(-1);
+    };
+    street.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = street.value.trim();
+      if (q.length < 3) { items = []; show(); return; }
+      timer = setTimeout(async () => {
+        const mine = ++seq;
+        const city = document.getElementById('city');
+        try {
+          const res = await fetch('/admin/adres?q=' + encodeURIComponent(q + (city && city.value ? ' ' + city.value : '')), { credentials: 'same-origin' });
+          if (!res.ok || mine !== seq) return;
+          items = await res.json(); show();
+        } catch (_) { /* zonder suggesties typt de beheerder het adres zelf */ }
+      }, 250);
+    });
+    street.addEventListener('keydown', (e) => {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark((active + 1) % items.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark((active - 1 + items.length) % items.length); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(items[active]); }
+      else if (e.key === 'Escape') close();
+    });
+    street.addEventListener('blur', () => setTimeout(close, 120));
+  }
+
   // Factuur scannen: een telefoonfoto is al snel 8 MB en de leesdienst neemt er maximaal 5, dus eerst verkleinen en dan meteen versturen.
   document.querySelectorAll('form[data-scan]').forEach((form) => {
     form.classList.add('is-js');

@@ -67,6 +67,10 @@ const RPC = {
 let molliePaid = false;
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url);
+  if (u.hostname === 'api.pdok.nl') { // adreszoeken: vaste, verzonnen antwoorden
+    const doc = (straatnaam, huisnummer, postcode, woonplaatsnaam) => ({ weergavenaam: `${straatnaam} ${huisnummer}, ${postcode} ${woonplaatsnaam}`, straatnaam, huisnummer, postcode, woonplaatsnaam });
+    return Response.json({ response: { docs: [doc('Dam', 1, '1012JS', 'Amsterdam'), doc('Dam', 1, '4461HV', 'Goes'), doc('Damstraat', 1, '3511JD', 'Utrecht')] } });
+  }
   if (u.hostname === 'api.mollie.com') {
     const inv = db.invoices.find((i) => i.mollie_payment_id === 'tr_nep12345');
     return Response.json({ id: 'tr_nep12345', status: molliePaid ? 'paid' : 'open', method: 'ideal', paidAt: new Date().toISOString(), amount: { currency: 'EUR', value: ((inv?.total_cents || 0) / 100).toFixed(2) }, _links: { checkout: { href: 'http://localhost:8130/mollie-nep' } } });

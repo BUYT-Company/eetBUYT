@@ -381,6 +381,10 @@ pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; fon
 .scan__pick { position: relative; cursor: pointer; touch-action: manipulation; }
 .scan__in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .scan__pick:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.suggest { margin: 6px 0 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line-strong); border-radius: 14px; max-height: 260px; overflow-y: auto; }
+.suggest li { padding: 11px 12px; border-radius: 9px; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.suggest li[aria-selected="true"] { background: var(--wash); color: var(--green); }
+@media (hover: hover) and (pointer: fine) { .suggest li:hover { background: var(--wash); } }
 .scan__form.is-js .scan__go { display: none; }
 .scan__form.is-busy .scan__pick { opacity: .5; pointer-events: none; }
 .scan__busy { flex-basis: 100%; margin: 0; }

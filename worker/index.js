@@ -27,6 +27,7 @@ import { documentPage, syncInvoicePayment, syncOpenInvoices, remindOverdueInvoic
 import { exportCsv } from './lib/adminExport.js';
 import { insightsPage, agentSnapshot } from './lib/adminInsights.js';
 import { handleInboundMail } from './lib/inboundMail.js';
+import { suggestAddresses } from './lib/geocode.js';
 import { manualRequestPage, postManualRequest, orderFormPage, postOrder, customersPage, newCustomerPage, customerPage, postCustomer, postWeekly, postPrice } from './lib/adminB2b.js';
 
 // Verkoopschakelaar: SALES_OPEN staat in wrangler.jsonc. Staat die niet op "true", dan kunnen alleen
@@ -470,6 +471,7 @@ async function handleAdmin(request, env, ctx, url) {
     if (pathname === '/admin/business') return businessPage(env, request, user, url);
     if (pathname === '/admin/business/new') return manualRequestPage(env, request, user);
     if (pathname === '/admin/inzichten') return insightsPage(env, request, user);
+    if (pathname === '/admin/adres') return new Response(JSON.stringify(await suggestAddresses(url.searchParams.get('q'))), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     const ex = /^\/admin\/export\/(facturen|inkoop|voorraad)\.csv$/.exec(pathname);
     if (ex) return exportCsv(env, ex[1], url);
     if (pathname === '/admin/more') return morePage(env, request, user);

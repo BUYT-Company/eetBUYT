@@ -15,7 +15,7 @@ const input = (name, label, v, attrs = '', hint = '') => `<div class="field"><la
 const textarea = (name, label, v, max) => `<div class="field"><label for="${name}">${label}</label><textarea id="${name}" name="${name}" rows="2" maxlength="${max}">${esc(v[name] ?? '')}</textarea></div>`;
 const typeSelect = (v) => `<div class="field"><label for="business_type">Type onderneming</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
 const timeFields = (v) => `${input('from', 'Tijd van', v, 'type="time"')}${input('to', 'Tijd tot', v, 'type="time"')}`;
-const addressFields = (v, required) => `${input('street', 'Straat en huisnummer', v, `maxlength="160" ${required}`)}
+const addressFields = (v, required) => `${input('street', 'Straat en huisnummer', v, `maxlength="160" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="street-list" ${required}`, 'Begin te typen en kies het adres; postcode en plaats worden dan ingevuld.')}
 <div class="form-grid form-grid--pair">${input('postcode', 'Postcode', v, `maxlength="9" ${required}`)}${input('city', 'Plaats', v, `maxlength="100" ${required}`)}</div>`;
 const splitWindow = (w) => { const [from = '', to = ''] = String(w || '').split('-'); return { from, to }; };
 

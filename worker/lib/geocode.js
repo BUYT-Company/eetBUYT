@@ -32,6 +32,31 @@ async function search(fetchImpl, q, type, timeoutMs) {
   }
 }
 
+// Adressuggesties voor het beheerformulier: tot 6 echte Nederlandse adressen bij wat de beheerder typt.
+// Geeft [] bij te korte invoer of als PDOK niet antwoordt (dan typt de beheerder het adres gewoon zelf).
+export async function suggestAddresses(q, fetchImpl = fetch, timeoutMs = 3000) {
+  const text = String(q || '').trim().slice(0, 80);
+  if (text.length < 3) return [];
+  const url = `${ENDPOINT}?q=${encodeURIComponent(text)}&rows=6&fq=type:adres&fl=weergavenaam,straatnaam,huisnummer,huisletter,huisnummertoevoeging,postcode,woonplaatsnaam`;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(url, { signal: ctl.signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) return [];
+    const docs = (await res.json())?.response?.docs || [];
+    return docs.filter((d) => d.straatnaam && d.huisnummer && /^\d{4}[A-Z]{2}$/.test(d.postcode || '')).map((d) => ({
+      label: d.weergavenaam,
+      street: `${d.straatnaam} ${d.huisnummer}${d.huisletter || ''}${d.huisnummertoevoeging ? `-${d.huisnummertoevoeging}` : ''}`,
+      postcode: `${d.postcode.slice(0, 4)} ${d.postcode.slice(4)}`,
+      city: d.woonplaatsnaam || '',
+    }));
+  } catch (_) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Geeft { status: 'ok', lat, lng, precision } , { status: 'none' } (PDOK antwoordde maar vond niets) of { status: 'error' }
 // (geen antwoord: later opnieuw proberen).
 export async function geocodeOrder(order, fetchImpl = fetch, timeoutMs = 4000) {

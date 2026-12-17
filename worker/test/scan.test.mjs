@@ -82,3 +82,14 @@ test('de hele stap stuurt een PDF als document en een foto als afbeelding, en ge
   assert.match(jpg.preview, /^data:image\/jpeg;base64,/);
   assert.equal((await scanInvoice(env, file(new Uint8Array([1, 2, 3])), { today, fetchImpl })).ok, false);
 });
+
+import { suggestAddresses } from '../lib/geocode.js';
+
+test('adressuggesties: PDOK-antwoord wordt straat, postcode en plaats; korte invoer en fouten geven niets', async () => {
+  const doc = { weergavenaam: 'Dam 1, 1012JS Amsterdam', straatnaam: 'Dam', huisnummer: 1, huisletter: 'A', huisnummertoevoeging: '2', postcode: '1012JS', woonplaatsnaam: 'Amsterdam' };
+  const ok = async () => ({ ok: true, json: async () => ({ response: { docs: [doc, { weergavenaam: 'zonder postcode' }] } }) });
+  assert.deepEqual(await suggestAddresses('Dam 1', ok), [{ label: 'Dam 1, 1012JS Amsterdam', street: 'Dam 1A-2', postcode: '1012 JS', city: 'Amsterdam' }]);
+  assert.deepEqual(await suggestAddresses('Da', ok), []);
+  assert.deepEqual(await suggestAddresses('Dam 1', async () => { throw new Error('netwerk'); }), []);
+  assert.deepEqual(await suggestAddresses('Dam 1', async () => ({ ok: false })), []);
+});
