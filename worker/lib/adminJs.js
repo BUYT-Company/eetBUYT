@@ -113,6 +113,75 @@ export default `
     });
   });
 
+  // Kalender in huisstijl bij elk datumveld (alleen met muis: de telefoon houdt de eigen, vertrouwde kalender).
+  // Het veld blijft een gewoon datumveld (typen werkt, de waarde blijft jjjj-mm-dd); dit is alleen de keuzehulp.
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+    const at = (y, m, d) => new Date(Date.UTC(y, m, d, 12));
+    const t0 = new Date();
+    const today = iso(at(t0.getFullYear(), t0.getMonth(), t0.getDate()));
+    const monthName = new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const longDay = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    document.querySelectorAll('input[type="date"]').forEach((input) => {
+      const wrap = mk('span', 'cal');
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      input.classList.add('has-cal');
+      const btn = mk('button', 'cal__btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Kies in de kalender'); btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+      const panel = mk('div', 'cal__panel'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Kalender');
+      wrap.append(btn, panel);
+      let y; let m;
+      const close = (back) => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); };
+      const pick = (v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); close(true); };
+      const focusDay = (v) => { const b = panel.querySelector('[data-d="' + v + '"]'); if (b) b.focus(); };
+      const go = (n) => { const d = at(y, m + n, 1); y = d.getUTCFullYear(); m = d.getUTCMonth(); render(); };
+      function render() {
+        panel.textContent = '';
+        const head = mk('div', 'cal__head');
+        const prev = mk('button', 'cal__nav cal__nav--prev'); prev.type = 'button'; prev.setAttribute('aria-label', 'Vorige maand');
+        const next = mk('button', 'cal__nav cal__nav--next'); next.type = 'button'; next.setAttribute('aria-label', 'Volgende maand');
+        prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
+        const title = mk('strong', 'cal__title', monthName.format(at(y, m, 1))); title.setAttribute('aria-live', 'polite');
+        head.append(prev, title, next);
+        const grid = mk('div', 'cal__grid'); grid.setAttribute('role', 'grid');
+        ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].forEach((w) => grid.appendChild(mk('span', 'cal__dow', w)));
+        const lead = (at(y, m, 1).getUTCDay() + 6) % 7;
+        for (let i = 0; i < 42; i += 1) {
+          const d = at(y, m, 1 - lead + i); const v = iso(d);
+          const b = mk('button', 'cal__day' + (d.getUTCMonth() !== m ? ' is-out' : '') + (v === today ? ' is-today' : '') + (v === input.value ? ' is-sel' : ''), String(d.getUTCDate()));
+          b.type = 'button'; b.dataset.d = v; b.setAttribute('aria-label', longDay.format(d)); b.setAttribute('aria-pressed', String(v === input.value));
+          b.addEventListener('click', () => pick(v));
+          grid.appendChild(b);
+        }
+        const foot = mk('div', 'cal__foot');
+        const t = mk('button', 'cal__link', 'Vandaag'); t.type = 'button'; t.addEventListener('click', () => pick(today));
+        const c = mk('button', 'cal__link', 'Wissen'); c.type = 'button'; c.addEventListener('click', () => pick(''));
+        foot.append(t, c);
+        panel.append(head, grid, foot);
+      }
+      const show = () => {
+        const base = /^\d{4}-\d{2}-\d{2}$/.test(input.value) ? input.value : today;
+        y = Number(base.slice(0, 4)); m = Number(base.slice(5, 7)) - 1;
+        render(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
+        focusDay(/^\d{4}-\d{2}-\d{2}$/.test(input.value) ? input.value : today);
+      };
+      btn.addEventListener('click', () => { if (panel.hidden) show(); else close(true); });
+      panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+        const cur = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.d;
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!cur || !step) return;
+        e.preventDefault();
+        const n = new Date(Date.parse(cur + 'T12:00:00Z') + step * 86400000); const v = iso(n);
+        if (n.getUTCMonth() !== m || n.getUTCFullYear() !== y) { y = n.getUTCFullYear(); m = n.getUTCMonth(); render(); }
+        focusDay(v);
+      });
+      document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !wrap.contains(e.target)) close(false); });
+    });
+  }
+
   // Adres zoeken: bij het typen van straat en huisnummer suggesties van PDOK (via /admin/adres), kiezen vult postcode en plaats in.
   const street = document.getElementById('street');
   if (street) {

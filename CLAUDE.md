@@ -26,6 +26,8 @@ BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). Sinds dece
 - Tests: `node --test worker/test/*.test.mjs` (126 tests, allemaal geslaagd op 17 dec 2026).
 - Lokaal bekijken: `.claude/launch.json` heeft `buyt-public` (poort 8124, map `public`). Let op: de Browser-pane toont verkeerde screenshots na echt scrollen; scroll met `document.body.style.marginTop = -Ypx` en wacht een paar seconden.
 
+**Elke aanpassing aan het beheerportaal (besluit eigenaar, 17 dec 2026):** altijd met de design-skills (`/impeccable`, ui-ux, `mobile-native`, de `animate`-skill voor beweging en elke andere skill die van toepassing is) en op desktop én telefoon (375 px) bekijken, ook zonder dat erom gevraagd wordt.
+
 ## Merk (bindend)
 Bron: `C:\Users\hrski\OneDrive\Documenten\Zakelijk\BUYT\Inspiratie website\BUYT-huisstijlvoorstel-herzien3.pdf` (actuele versie; de oudere `buyt-huisstijlvoorstel.html` staat in dezelfde map). Tokens staan in `:root` van `public/css/style.css`.
 - Kleuren: Poldergroen #007F4F, Lentelimoen #D8ED36, Paprikakoraal #FF6652, Room #FFF8E8, Diepgroen #123326.
