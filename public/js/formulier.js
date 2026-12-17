@@ -29,7 +29,7 @@
       opts[active].scrollIntoView({ block: 'nearest' });
     };
     const close = () => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-activedescendant'); };
-    const open = () => { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); mark(select.selectedIndex); };
+    const open = () => { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); mark(select.selectedIndex); list.scrollIntoView({ block: 'nearest' }); };
     const pick = (i) => { select.selectedIndex = i; sync(); close(); select.dispatchEvent(new Event('change', { bubbles: true })); };
     btn.addEventListener('click', () => { if (list.hidden) open(); else close(); });
     list.addEventListener('mousedown', (e) => e.preventDefault()); // focus blijft op de knop
@@ -46,6 +46,7 @@
       else if (k === 'Tab') close();
     });
     btn.addEventListener('blur', close);
+    document.addEventListener('pointerdown', (e) => { if (!list.hidden && !wrap.contains(e.target)) close(); }); // iOS geeft een knop bij een tik geen focus, dus blur alleen is niet genoeg
     sync();
   });
 
@@ -80,6 +81,7 @@
       list.appendChild(li);
     });
     list.hidden = !items.length; street.setAttribute('aria-expanded', String(items.length > 0)); mark(-1);
+    if (items.length) list.scrollIntoView({ block: 'nearest' }); // niet achter het toetsenbord laten staan
   };
   street.addEventListener('input', () => {
     clearTimeout(timer);
