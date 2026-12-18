@@ -26,6 +26,8 @@ const failedPage = (user, csrf, counts, active) => layout('Fout', '<p class="car
 // Standaardprijzen: zakelijk en particulier (migratie 0017). Een klant erft de prijs van zijn soort, tenzij hij een eigen prijs heeft.
 const settingsRow = async (env) => (await select(env, 'settings', 'select=box_price_cents,private_box_price_cents'))[0] || {};
 const standardFor = (s, c) => (c?.customer_type === 'particulier' ? s.private_box_price_cents : s.box_price_cents) ?? null;
+// Voor een particulier kost een doos kroketten hetzelfde als een doos bitterballen (dezelfde particuliere standaardprijs).
+const kroketFor = (s, c) => (c?.customer_type === 'particulier' && s.private_box_price_cents != null ? s.private_box_price_cents : KROKET_PRICE_CENTS);
 const inclVat = (cents) => cents + Math.round((cents * VAT_RATE) / 100);
 
 // ---------------------------------------------------------------------------------------------
@@ -78,7 +80,7 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       v: {
         weekly: /^elke week/i.test(q.wanted_day || '') ? 'on' : '',
         client_request_id: q.id, request_id: q.id, customer_id: c?.id || '', company: q.company || q.name, email: q.email, business_type: q.business_type,
-        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standardFor(std, c)), kroket_boxes: q.kroket_boxes || '', kroket_price: priceValue(KROKET_PRICE_CENTS), street: q.street, postcode: q.postcode, city: q.city,
+        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standardFor(std, c)), kroket_boxes: q.kroket_boxes || '', kroket_price: priceValue(kroketFor(std, c)), street: q.street, postcode: q.postcode, city: q.city,
         contact_name: q.name, phone: q.phone, note: ''
       }
     };
@@ -89,7 +91,7 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
     if (!c) return null;
     return {
       newCustomer: false, intro: esc(c.company),
-      v: { ...base, customer_id: c.id, price: priceValue(c.box_price_cents ?? standardFor(std, c)), street: c.street, postcode: c.postcode, city: c.city, contact_name: c.contact_name, phone: c.phone }
+      v: { ...base, kroket_price: priceValue(kroketFor(std, c)), customer_id: c.id, price: priceValue(c.box_price_cents ?? standardFor(std, c)), street: c.street, postcode: c.postcode, city: c.city, contact_name: c.contact_name, phone: c.phone }
     };
   }
   return { newCustomer: true, intro: 'Voor een bedrijf dat nog geen klant is. Kies bij een bestaande klant op de klantpagina "Nieuwe bestelling".', v: base };
