@@ -29,7 +29,8 @@ export function totals(lines) {
 
 const customerOf = (o, c) => ({
   company: o.customer_name, contact: o.contact_name || '', street: c?.invoice_address ? '' : o.street, postcode: c?.invoice_address ? '' : o.postcode,
-  city: c?.invoice_address ? '' : o.city, address: c?.invoice_address || '', kvk: c?.kvk || '', email: c?.invoice_email || o.email
+  city: c?.invoice_address ? '' : o.city, address: c?.invoice_address || '', kvk: c?.kvk || '', email: c?.invoice_email || o.email,
+  ...(c?.customer_type === 'particulier' ? { private: true } : {})
 });
 
 // De bestelling (met regels) → de inhoud van een offerte. Eén regel per product (bitterbal, kroket); bezorging volgt op de factuur.
@@ -76,7 +77,7 @@ export function auditInvoice({ snapshot: s, order, quote, levels, today }) {
     if (!l.batch) blockers.push(`Het batchnummer van de ${PRODUCTS[l.product].label.toLowerCase()} ontbreekt.`);
     if ((levels?.[l.product] ?? 0) < l.qty) warnings.push(`Voorraad ${PRODUCTS[l.product].label.toLowerCase()}: ${levels?.[l.product] ?? 0} dozen, deze factuur is voor ${l.qty}.`);
   }
-  if (!quote) warnings.push('Er is geen offerte aan deze factuur gekoppeld.');
+  if (!quote) { if (!c.private) warnings.push('Er is geen offerte aan deze factuur gekoppeld.'); }
   else if (quote.status !== 'akkoord') warnings.push('De offerte staat nog niet op akkoord.');
   // De factuur gaat direct na akkoord uit (cashflow), dus een leverdatum in de toekomst is normaal; alleen een ontbrekende afspraak is het melden waard.
   if (order && !order.delivery_date) warnings.push('Er is nog geen bezorgdag afgesproken; de factuur noemt alleen de factuurdatum als leverdatum.');

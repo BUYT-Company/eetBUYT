@@ -400,6 +400,18 @@ export default `
   window.addEventListener('scroll', hideTip, { passive: true });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
 
+  // Betaallink van een factuur: kopiëren (met terugval voor oudere browsers) en het deelmenu van de telefoon.
+  document.querySelectorAll('[data-share]').forEach((b) => { if (navigator.share) b.hidden = false; });
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest ? e.target.closest('[data-copy],[data-share]') : null;
+    const box = b && b.closest('.paylink-card');
+    if (!box) return;
+    const field = box.querySelector('.paylink');
+    if (b.hasAttribute('data-share')) { try { await navigator.share({ text: box.dataset.text }); } catch (_) { /* geannuleerd */ } return; }
+    const say = (text) => { const t = b.textContent; b.textContent = text; setTimeout(() => { b.textContent = t; }, 2000); };
+    try { await navigator.clipboard.writeText(field.value); say('Gekopieerd'); } catch (_) { field.focus(); field.select(); say(document.execCommand('copy') ? 'Gekopieerd' : 'Geselecteerd, kopieer zelf'); }
+  });
+
   // QR-code voor de 2FA-instelpagina
   const qr = document.getElementById('qr');
   if (qr && window.QRCode && qr.dataset.text) new window.QRCode(qr, { text: qr.dataset.text, width: 200, height: 200 });

@@ -209,3 +209,25 @@ test('afwijkend bedrag, onbekend ID en ongeldig ID worden nooit betaald', async 
   s = fakeServer({ invoice: null, payment: {} });
   try { assert.equal(await syncInvoicePayment(env, 'tr_abc123'), null); assert.equal(await syncInvoicePayment(env, '../x'), null); } finally { s.restore(); }
 });
+
+test('particulier: €27,52 excl. is precies €30,00 incl. btw, de factuur noemt geen ontbrekende offerte', () => {
+  assert.equal(totals([{ amount_cents: 2752 }]).total_cents, 3000);
+  const priv = { customer_type: 'particulier' };
+  const snap = invoiceSnapshot({ ...order, order_lines: [{ qty: 1, unit_price_cents: 2752 }] }, priv, null, { today: '2026-12-18', deliveredOn: '2026-12-19', deliveryCents: 0, batches: { bitterbal: 'K-1' } });
+  assert.equal(snap.customer.private, true);
+  assert.equal(snap.total_cents, 3000);
+  const out = auditInvoice({ snapshot: snap, order, quote: null, levels: { bitterbal: 5 }, today: '2026-12-18' });
+  assert.deepEqual(out.blockers, []);
+  assert.ok(!out.warnings.some((w) => /offerte/i.test(w)));
+  assert.ok(auditInvoice({ snapshot: { ...snap, customer: { ...snap.customer, private: false } }, order, quote: null, levels: { bitterbal: 5 }, today: '2026-12-18' }).warnings.some((w) => /offerte/i.test(w)));
+  assert.equal(quoteSnapshot(order, null, { today: '2026-12-14' }).customer.private, undefined);
+});
+
+test('WhatsApp-nummer: 06, +31 en 0031 worden 31…, rommel wordt leeg', async () => {
+  const { waNumber } = await import('../lib/adminDocs.js');
+  assert.equal(waNumber('06 12 34 56 78'), '31612345678');
+  assert.equal(waNumber('+31 6 12345678'), '31612345678');
+  assert.equal(waNumber('0031612345678'), '31612345678');
+  assert.equal(waNumber(''), '');
+  assert.equal(waNumber('abc'), '');
+});

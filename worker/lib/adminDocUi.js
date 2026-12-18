@@ -15,13 +15,15 @@ const live = (docs) => (docs || []).find((d) => d.status !== 'vervallen') || nul
 const post = (csrf, action, label, cls = 'btn btn--sm') => `<form method="post" action="${action}" data-once>${csrf}<button class="${cls}" type="submit">${label}</button></form>`;
 
 // legacy: het oude formulier om een factuur buiten het systeem vast te leggen (blijft beschikbaar, achter een uitklapper).
-export function docCards(o, quotes, invoices, csrfHtml, { legacy, today, price }) {
+export function docCards(o, quotes, invoices, csrfHtml, { legacy, today, price, isPrivate = false }) {
   const q = live(quotes);
   const inv = live(invoices);
   const act = `/admin/orders/${o.order_number}`;
   const needsPrice = price == null || o.has_unpriced;
 
-  const quote = q
+  const quote = isPrivate && !q
+    ? '<p class="muted">Particuliere klant: geen offerte, alleen een factuur.</p>'
+    : q
     ? `<dl class="dl dl--gap"><dt>Nummer</dt><dd>${esc(q.number)} ${docBadge(q.status)}</dd><dt>Geldig tot</dt><dd>${esc(q.snapshot?.valid_until || '')}</dd>
 <dt>Bedrag</dt><dd>${esc(eur(q.snapshot?.total_cents))} incl. btw</dd></dl><div class="actions"><a class="btn btn--sm" href="/admin/offertes/${esc(q.id)}">Bekijk offerte</a></div>`
     : needsPrice
@@ -38,7 +40,7 @@ export function docCards(o, quotes, invoices, csrfHtml, { legacy, today, price }
   } else if (needsPrice) {
     invoice = '<p class="muted">Vul eerst de prijs per doos in (Wijzigen).</p>';
   } else {
-    invoice = `<p class="hint hint--gap">${q ? (q.status !== 'akkoord' ? 'De offerte is nog niet als akkoord gemarkeerd. ' : '') + 'De factuur wordt klaargezet zodra de klant akkoord is.' : 'Al geleverd of afgesproken? Dan kun je de factuur direct opmaken, een offerte is niet nodig.'} Een beheerder controleert hem en verstuurt hem met één klik.</p>
+    invoice = `<p class="hint hint--gap">${isPrivate ? 'Particuliere klant: de factuur gaat direct uit, zonder offerte.' : q ? (q.status !== 'akkoord' ? 'De offerte is nog niet als akkoord gemarkeerd. ' : '') + 'De factuur wordt klaargezet zodra de klant akkoord is.' : 'Al geleverd of afgesproken? Dan kun je de factuur direct opmaken, een offerte is niet nodig.'} Een beheerder controleert hem en verstuurt hem met één klik.</p>
 <a class="btn btn--sm btn--start" href="${act}/factuur">Factuur opmaken</a>
 <details class="more more--inline"><summary>Factuur buiten het systeem vastleggen</summary><div class="more__body">${legacy}</div></details>`;
   }

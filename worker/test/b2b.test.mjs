@@ -47,3 +47,11 @@ test('cijfers: deze en vorige periode, zonder geannuleerd en proefdozen', () => 
   const r = periodFigures([o('2026-12-07', 2), o('2026-12-01', 3), o('2026-11-30', 5), o('2026-12-06', 9, { status: 'geannuleerd' }), o('2026-12-06', 1, { is_sample: true })], 7, '2026-12-07', (d) => d);
   assert.deepEqual([r.current.orders, r.current.boxes, r.current.cents, r.previous.boxes], [2, 5, 500, 5]);
 });
+
+test('klantformulier: particulier wist bedrijfsvelden, zakelijk blijft de standaard', () => {
+  const p = parseCustomerForm(form({ customer_type: 'particulier', company: 'Guus van Sluis', email: 'g@h.nl', business_type: 'Café', kvk: '123', invoice_address: 'Postbus 1' })).value;
+  assert.deepEqual([p.customer_type, p.business_type, p.kvk, p.invoice_address], ['particulier', '', '', '']);
+  const z = parseCustomerForm(form({ company: 'Café', email: 'a@b.nl', business_type: 'Café', kvk: '123' })).value;
+  assert.deepEqual([z.customer_type, z.business_type, z.kvk], ['zakelijk', 'Café', '123']);
+  assert.equal(parseCustomerForm(form({ customer_type: 'particulier', company: '', email: 'g@h.nl' })).error, 'Vul een naam en een geldig e-mailadres in.');
+});

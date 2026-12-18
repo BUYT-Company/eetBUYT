@@ -4,6 +4,7 @@ import { select, insert, update, rpc } from './supabase.js';
 import { esc, layout, badge, moneyBadge, flash, ICON } from './adminUi.js';
 import { eur, fmtDateTime, fmtDeliveryShort, fmtLongDay, orderTotal, amsterdamToday, isUuid, isYmd } from './adminFormat.js';
 import { orderProducts, KROKET_PRICE_CENTS } from './products.js';
+import { VAT_RATE } from './docs.js';
 import { addDays, parseOrderForm, parseCustomerForm, parseWeeklyForm, parsePrice, priceValue, boxesOf, boxesText } from './b2b.js';
 import { checkPost } from './adminAuth.js';
 import { clean, normPostcode, EMAIL } from './input.js';
@@ -11,18 +12,21 @@ import { chrome, csrfField, redirect, withMsg, MESSAGES } from './adminOrders.js
 
 const TYPES = ['Restaurant', 'Café', 'Hotel', 'Catering', 'Evenement', 'Anders'];
 
-const input = (name, label, v, attrs = '', hint = '') => `<div class="field"><label for="${name}">${label}</label><input class="input" id="${name}" name="${name}" value="${esc(v[name] ?? '')}" ${attrs}>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`;
+const input = (name, label, v, attrs = '', hint = '', extra = '') => `<div class="field"${extra}><label for="${name}">${label}</label><input class="input" id="${name}" name="${name}" value="${esc(v[name] ?? '')}" ${attrs}>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`;
 const textarea = (name, label, v, max) => `<div class="field"><label for="${name}">${label}</label><textarea id="${name}" name="${name}" rows="2" maxlength="${max}">${esc(v[name] ?? '')}</textarea></div>`;
-const typeSelect = (v) => `<div class="field"><label for="business_type">Type onderneming</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+const typeSelect = (v) => `<div class="field" data-biz><label for="business_type">Type onderneming</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
 const timeFields = (v) => `${input('from', 'Tijd van', v, 'type="time"')}${input('to', 'Tijd tot', v, 'type="time"')}`;
 const addressFields = (v, required) => `${input('street', 'Straat en huisnummer', v, `maxlength="160" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="street-list" ${required}`, 'Begin te typen en kies het adres; postcode en plaats worden dan ingevuld.')}
 <div class="form-grid form-grid--pair">${input('postcode', 'Postcode', v, `maxlength="9" ${required}`)}${input('city', 'Plaats', v, `maxlength="100" ${required}`)}</div>`;
 const splitWindow = (w) => { const [from = '', to = ''] = String(w || '').split('-'); return { from, to }; };
 
 const notFound = (user, csrf, counts, what, active) => layout(what, `<div class="card empty"><h2>${esc(what)} niet gevonden</h2></div>`, { user, csrf, active, counts, status: 404 });
-const failedPage = (user, csrf, counts, active) => layout('Fout', '<p class="card card__pad error" role="alert">Kon de gegevens niet ophalen. Is de database bijgewerkt (migratie 0013)? Probeer het anders later opnieuw.</p>', { user, csrf, active, counts, status: 500 });
+const failedPage = (user, csrf, counts, active) => layout('Fout', '<p class="card card__pad error" role="alert">Kon de gegevens niet ophalen. Is de database bijgewerkt (migratie 0017)? Probeer het anders later opnieuw.</p>', { user, csrf, active, counts, status: 500 });
 
-const defaultPrice = async (env) => (await select(env, 'settings', 'select=box_price_cents'))[0]?.box_price_cents ?? null;
+// Standaardprijzen: zakelijk en particulier (migratie 0017). Een klant erft de prijs van zijn soort, tenzij hij een eigen prijs heeft.
+const settingsRow = async (env) => (await select(env, 'settings', 'select=box_price_cents,private_box_price_cents'))[0] || {};
+const standardFor = (s, c) => (c?.customer_type === 'particulier' ? s.private_box_price_cents : s.box_price_cents) ?? null;
+const inclVat = (cents) => cents + Math.round((cents * VAT_RATE) / 100);
 
 // ---------------------------------------------------------------------------------------------
 // Bestelformulier
@@ -63,7 +67,7 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       v: { ...o, boxes: line.qty || '', price: o.is_sample || line.qty == null ? '' : priceValue(line.unit_price_cents), kroket_boxes: have.kroket?.qty || '', kroket_price: o.is_sample || !have.kroket ? '' : priceValue(have.kroket.unit), sample: o.is_sample, date: o.delivery_date || '', ...splitWindow(o.delivery_window) }
     };
   }
-  const standard = await defaultPrice(env);
+  const std = await settingsRow(env);
   if (requestId) {
     const [q] = await select(env, 'business_requests', `select=*&id=eq.${requestId}`);
     if (!q || q.order_number) return null;
@@ -74,18 +78,18 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       v: {
         weekly: /^elke week/i.test(q.wanted_day || '') ? 'on' : '',
         client_request_id: q.id, request_id: q.id, customer_id: c?.id || '', company: q.company || q.name, email: q.email, business_type: q.business_type,
-        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standard), kroket_boxes: q.kroket_boxes || '', kroket_price: priceValue(KROKET_PRICE_CENTS), street: q.street, postcode: q.postcode, city: q.city,
+        boxes: q.boxes || (q.kroket_boxes ? '' : 1), price: priceValue(c?.box_price_cents ?? standardFor(std, c)), kroket_boxes: q.kroket_boxes || '', kroket_price: priceValue(KROKET_PRICE_CENTS), street: q.street, postcode: q.postcode, city: q.city,
         contact_name: q.name, phone: q.phone, note: ''
       }
     };
   }
-  const base = { client_request_id: crypto.randomUUID(), boxes: boxes || 1, price: priceValue(standard), kroket_price: priceValue(KROKET_PRICE_CENTS) };
+  const base = { client_request_id: crypto.randomUUID(), boxes: boxes || 1, price: priceValue(std.box_price_cents), kroket_price: priceValue(KROKET_PRICE_CENTS) };
   if (customerId) {
     const [c] = await select(env, 'customers', `select=*&id=eq.${customerId}`);
     if (!c) return null;
     return {
       newCustomer: false, intro: esc(c.company),
-      v: { ...base, customer_id: c.id, price: priceValue(c.box_price_cents ?? standard), street: c.street, postcode: c.postcode, city: c.city, contact_name: c.contact_name, phone: c.phone }
+      v: { ...base, customer_id: c.id, price: priceValue(c.box_price_cents ?? standardFor(std, c)), street: c.street, postcode: c.postcode, city: c.city, contact_name: c.contact_name, phone: c.phone }
     };
   }
   return { newCustomer: true, intro: 'Voor een bedrijf dat nog geen klant is. Kies bij een bestaande klant op de klantpagina "Nieuwe bestelling".', v: base };
@@ -153,12 +157,12 @@ export async function customersPage(env, request, user, url) {
   const { csrf, counts } = await chrome(env, request);
   let customers;
   let orders;
-  let price;
+  let prices;
   try {
-    [customers, orders, price] = await Promise.all([
+    [customers, orders, prices] = await Promise.all([
       select(env, 'customers', 'select=*&order=company.asc&limit=1000'),
       select(env, 'orders', 'select=customer_id,status,created_at,order_lines(qty)&channel=eq.zakelijk&status=neq.geannuleerd&order=created_at.desc&limit=5000'),
-      defaultPrice(env)
+      settingsRow(env)
     ]);
   } catch (_) {
     return failedPage(user, csrf, counts, 'customers');
@@ -173,35 +177,38 @@ export async function customersPage(env, request, user, url) {
 
   const rows = customers.map((c) => {
     const s = stats.get(c.id) || { boxes: 0, orders: 0, last: null };
-    return `<tr><td class="c-main"><a class="row-link" href="/admin/customers/${esc(c.id)}">${esc(c.company)}</a><span class="cell-sub">${esc([c.contact_name, c.city].filter(Boolean).join(' · '))}</span></td>
+    return `<tr><td class="c-main"><a class="row-link" href="/admin/customers/${esc(c.id)}">${esc(c.company)}</a><span class="cell-sub">${esc([c.customer_type === 'particulier' && 'Particulier', c.contact_name, c.city].filter(Boolean).join(' · '))}</span></td>
 <td class="c-status">${c.weekly_boxes ? `<span class="badge badge--c-ret">${boxesText(c.weekly_boxes)} per week</span>` : ''}</td>
 <td class="num tnum c-wide" data-label="Dozen:">${s.boxes}</td>
 <td class="c-wide${s.last ? '' : ' c-empty'}" data-label="Laatste bestelling:">${s.last ? esc(fmtDateTime(s.last)) : '–'}</td>
 <td class="c-wide${c.next_action_date ? '' : ' c-empty'}" data-label="Volgende actie:">${c.next_action_date ? `${esc(fmtDeliveryShort(c.next_action_date))}${c.next_action ? `<span class="cell-sub">${esc(c.next_action)}</span>` : ''}` : '–'}</td></tr>`;
   }).join('');
 
-  const body = `<div class="page-head"><div><h1>Klanten</h1><p>De ondernemingen die bij jullie bestellen.</p></div><a class="btn btn--primary" href="/admin/customers/new" data-fab><span class="only-m">${ICON.plus}</span>Nieuwe klant</a></div>
+  const body = `<div class="page-head"><div><h1>Klanten</h1><p>De bedrijven en particulieren die bij jullie bestellen.</p></div><a class="btn btn--primary" href="/admin/customers/new" data-fab><span class="only-m">${ICON.plus}</span>Nieuwe klant</a></div>
 ${msg ? flash(msg[1], msg[0]) : ''}
 ${customers.length
     ? `<div class="card table-wrap"><table class="table"><thead><tr><th scope="col">Klant</th><th scope="col">Vaste bestelling</th><th scope="col" class="num">Dozen totaal</th><th scope="col">Laatste bestelling</th><th scope="col">Volgende actie</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : '<div class="card empty"><h2>Nog geen klanten</h2><p>Keur een bestelaanvraag goed of voeg zelf een klant toe.</p></div>'}
-<section class="card card__pad card--narrow card--apart"><h2>Standaardprijs per doos</h2>
-<form method="post" action="/admin/settings/price" data-once class="toolbar toolbar--flat">${csrfField(csrf)}<label class="sr" for="price">Prijs per doos exclusief btw</label><input class="input" id="price" name="price" inputmode="decimal" maxlength="12" placeholder="45,00" value="${esc(priceValue(price))}"><button class="btn" type="submit">Opslaan</button></form>
-<p class="note">Exclusief btw, niet zichtbaar op de website. Per klant kun je een eigen prijs instellen. Bestaande bestellingen veranderen niet.</p></section>`;
+<section class="card card__pad card--narrow card--apart stack"><h2>Standaardprijs per doos</h2>
+<form method="post" action="/admin/settings/price" data-once class="field">${csrfField(csrf)}<label for="price">Zakelijk, exclusief btw</label><div class="toolbar toolbar--flat"><input class="input" id="price" name="price" inputmode="decimal" maxlength="12" placeholder="45,00" value="${esc(priceValue(prices.box_price_cents))}"><button class="btn" type="submit">Opslaan</button></div></form>
+<form method="post" action="/admin/settings/price" data-once class="field">${csrfField(csrf)}<input type="hidden" name="kind" value="particulier"><label for="price_private">Particulier, exclusief btw</label><div class="toolbar toolbar--flat"><input class="input" id="price_private" name="price" inputmode="decimal" maxlength="12" placeholder="27,52" value="${esc(priceValue(prices.private_box_price_cents))}"><button class="btn" type="submit">Opslaan</button></div>${prices.private_box_price_cents != null ? `<p class="hint">Dat is ${esc(eur(inclVat(prices.private_box_price_cents)))} inclusief btw.</p>` : ''}</form>
+<p class="note">Niet zichtbaar op de website. Per klant kun je een eigen prijs instellen. Bestaande bestellingen veranderen niet.</p></section>`;
   return layout('Klanten', body, { user, csrf, active: 'customers', counts, up: ['/admin/more', 'Meer'] });
 }
 
-const customerFields = (v) => `${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
+const customerFields = (v) => `<div class="stack cform">
+<fieldset class="seg"><legend class="sr">Soort klant</legend>${[['zakelijk', 'Zakelijk'], ['particulier', 'Particulier']].map(([k, t]) => `<label><input type="radio" name="customer_type" value="${k}"${(v.customer_type || 'zakelijk') === k ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>
+${input('company', '<span data-biz>Bedrijfsnaam</span><span data-priv>Naam</span>', v, 'maxlength="120" required')}
 <div class="form-grid">${input('contact_name', 'Contactpersoon', v, 'maxlength="120"')}${typeSelect(v)}
 ${input('email', 'E-mailadres', v, 'type="email" maxlength="200" required')}${input('phone', 'Telefoon', v, 'type="tel" maxlength="40"')}</div>
 <h2>Bezorgadres</h2>${addressFields(v, '')}
 <h2>Facturen en prijs</h2>
-<div class="form-grid">${input('invoice_email', 'E-mail voor facturen', v, 'type="email" maxlength="200"', 'Leeg = het gewone e-mailadres.')}${input('kvk', 'KvK-nummer', v, 'maxlength="20" inputmode="numeric"')}</div>
-${input('invoice_address', 'Factuuradres', v, 'maxlength="300"', 'Leeg = het bezorgadres.')}
-${input('price', 'Eigen prijs per doos (excl. btw)', v, 'inputmode="decimal" maxlength="12"', 'Leeg = de standaardprijs.')}
+<div class="form-grid">${input('invoice_email', 'E-mail voor facturen', v, 'type="email" maxlength="200"', 'Leeg = het gewone e-mailadres.')}${input('kvk', 'KvK-nummer', v, 'maxlength="20" inputmode="numeric"', '', ' data-biz')}</div>
+${input('invoice_address', 'Factuuradres', v, 'maxlength="300"', 'Leeg = het bezorgadres.', ' data-biz')}
+${input('price', 'Eigen prijs per doos (excl. btw)', v, 'inputmode="decimal" maxlength="12"', 'Leeg = de standaardprijs van dit soort klant.')}
 <h2>Opvolgen</h2>
 <div class="form-grid">${input('next_action', 'Volgende actie', v, 'maxlength="200" placeholder="Bellen over de eerste week"')}${input('next_action_date', 'Op', v, 'type="date"', 'Staat vanaf die dag op Home.')}</div>
-${textarea('note', 'Notities', v, 2000)}`;
+${textarea('note', 'Notities', v, 2000)}</div>`;
 
 const formValues = (c) => ({ ...c, price: priceValue(c.box_price_cents) });
 
@@ -246,13 +253,13 @@ ${c.weekly_boxes ? `<p>${boxesText(c.weekly_boxes)} per week. Volgende die wordt
 ${c.weekly_boxes ? `<form method="post" action="/admin/customers/${esc(c.id)}/weekly" data-once class="stack--top">${csrfField(csrf)}<input type="hidden" name="stop" value="1"><button class="linklike" type="submit">Vaste bestelling stoppen</button></form>` : ''}
 <p class="note">De bestelling staat een week vooruit klaar. Eén week anders? Wijzig dan die ene bestelling.</p></section>`;
 
-  const body = `<div class="page-head"><div><h1>${esc(c.company)}</h1><p>${esc([c.business_type, c.city].filter(Boolean).join(' · '))}${open ? ` · openstaand ${esc(eur(open))}` : ''}</p></div>
+  const body = `<div class="page-head"><div><h1>${esc(c.company)}</h1><p>${esc([c.customer_type === 'particulier' ? 'Particulier' : c.business_type, c.city].filter(Boolean).join(' · '))}${open ? ` · openstaand ${esc(eur(open))}` : ''}</p></div>
 <div class="actions dock">${c.phone ? `<a class="btn" href="tel:${esc(c.phone)}">Bellen</a>` : ''}<a class="btn" href="mailto:${esc(c.email)}">Mailen</a><a class="btn btn--primary" href="/admin/orders/new?klant=${esc(c.id)}${last ? `&amp;dozen=${boxesOf(last)}` : ''}">Nieuwe bestelling</a></div></div>
 ${error ? flash(error, 'err') : ''}${msg ? flash(msg[1], msg[0]) : ''}
 <div class="detail"><div class="stack">
 ${orders.length ? `<section class="card table-wrap"><table class="table table--mini"><thead><tr><th scope="col">Bestelling</th><th scope="col">Status</th><th scope="col">Bezorging</th><th scope="col" class="num">Totaal</th></tr></thead><tbody>${rows}</tbody></table></section>` : '<div class="card empty"><h2>Nog geen bestellingen</h2></div>'}
 <section class="card card__pad"><h2>Gegevens</h2>${customerFormHtml(csrf, `/admin/customers/${esc(c.id)}`, v || formValues(c), 'Wijzigingen opslaan')}</section>
-</div><div class="stack">${weekly}</div></div>`;
+</div><div class="stack">${c.customer_type === 'particulier' ? '' : weekly}</div></div>`;
   return layout(c.company, body, { user, csrf, active: 'customers', counts, back: ['/admin/customers', 'Alle klanten'], status: error ? 400 : 200 });
 }
 
@@ -293,7 +300,7 @@ export async function postPrice(env, request, form) {
   const price = parsePrice(form.get('price'));
   if (Number.isNaN(price)) return redirect(withMsg('/admin/customers', 'prijs_fout'));
   try {
-    await update(env, 'settings', 'id=eq.1', { box_price_cents: price });
+    await update(env, 'settings', 'id=eq.1', { [form.get('kind') === 'particulier' ? 'private_box_price_cents' : 'box_price_cents']: price });
   } catch (_) {
     return redirect(withMsg('/admin/customers', 'mislukt'));
   }

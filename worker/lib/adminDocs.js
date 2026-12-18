@@ -62,12 +62,18 @@ ${rows.length ? `<div class="card table-wrap"><table class="table"><thead><tr><t
 }
 
 // ------------------------------------------------------------------------------------------ één offerte of factuur
+// 06 12345678 of +31 6 12345678 → 31612345678 (wa.me wil cijfers met landnummer); onbekend of leeg → '' (WhatsApp vraagt dan om een contact).
+export const waNumber = (p) => {
+  let n = String(p || '').replace(/[^\d+]/g, '');
+  if (n.startsWith('+')) n = n.slice(1); else if (n.startsWith('00')) n = n.slice(2); else if (n.startsWith('0')) n = `31${n.slice(1)}`;
+  return /^\d{9,15}$/.test(n) ? n : '';
+};
 async function docPage(env, request, user, id, kind, url) {
   const table = kind === 'quote' ? 'quotes' : 'invoices';
   const { csrf, counts } = await chrome(env, request);
   const back = [`/admin/facturen${kind === 'quote' ? '?soort=offertes' : ''}`, 'Alle facturen'];
   let d;
-  try { [d] = await select(env, table, `select=*,orders(order_number,customer_name,invoice_number)&id=eq.${id}`); } catch (_) { return errPage(user, csrf, counts); }
+  try { [d] = await select(env, table, `select=*,orders(order_number,customer_name,invoice_number,phone)&id=eq.${id}`); } catch (_) { return errPage(user, csrf, counts); }
   if (!d) return layout('Niet gevonden', '<div class="card empty"><h2>Niet gevonden</h2></div>', { user, csrf, active: 'invoices', counts, back, status: 404 });
 
   const msg = MESSAGES[url.searchParams.get('m')] || null;
@@ -95,11 +101,21 @@ async function docPage(env, request, user, id, kind, url) {
     if (d.status === 'concept') actions.push(audit.blockers.length ? '<span class="btn btn--primary" aria-disabled="true">Eerst de blokkades oplossen</span>' : form('send', 'Gecontroleerd: versturen naar klant', 'btn btn--primary'));
     if (d.status === 'verstuurd') actions.push(form('paid', 'Markeer als betaald', 'btn btn--primary'), form('send', 'Opnieuw versturen'));
   }
+  // Betaallink om direct te delen (kopiëren, WhatsApp, deelmenu van de telefoon): de klant betaalt sneller dan via de mail.
+  let payCard = '';
+  if (kind === 'invoice' && d.status === 'verstuurd') {
+    const payUrl = `${siteOrigin(env)}/factuur/${d.token}/betaal`;
+    const first = String(s.customer.contact || '').split(' ')[0];
+    const text = `Hoi${first ? ` ${first}` : ''}, hierbij de betaallink voor factuur ${d.number} van BUYT (${eur(s.total_cents)} incl. btw): ${payUrl}`;
+    payCard = `<section class="card card__pad paylink-card" data-text="${esc(text)}"><h2>Betaallink</h2><p class="hint hint--gap">Stuur de klant de link, dan kan hij meteen betalen. De factuurmail en de betaalbevestiging gaan gewoon mee.</p>
+<input class="input paylink" readonly value="${esc(payUrl)}" aria-label="Betaallink" autocomplete="off">
+<div class="actions actions--top"><button class="btn btn--sm btn--primary" type="button" data-copy>Kopieer link</button><a class="btn btn--sm" href="https://wa.me/${waNumber(d.orders?.phone)}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn btn--sm" type="button" data-share hidden>Delen</button></div></section>`;
+  }
   const rows = s.lines.map((l) => `<tr><td><strong class="tnum">${l.qty}×</strong> ${esc(l.desc)}<span class="cell-sub">${esc(l.sub)}${l.batch ? ` · batch ${esc(l.batch)}` : ''}</span></td><td class="r tnum">${l.amount_cents == null ? 'n.t.b.' : esc(eur(l.amount_cents))}</td></tr>`).join('');
   const body = `<div class="page-head"><div><h1>${kind === 'quote' ? 'Offerte' : 'Factuur'} ${esc(d.number)} ${docBadge(d.status, kind === 'invoice' && d.status === 'verstuurd' && d.due_on < amsterdamToday())}</h1><p>${esc(s.customer.company)} · opgemaakt op ${esc(fmtDateTime(d.created_at))}</p></div>${actions.length ? `<div class="actions dock">${actions.join('')}</div>` : ''}</div>
 ${msg ? flash(msg[1], msg[0]) : ''}
 ${audit ? auditPanel(audit, s) : ''}
-<div class="detail"><div class="stack"><section class="card card__pad"><h2>Inhoud</h2><table class="lines"><tbody>${rows}</tbody></table>
+<div class="detail"><div class="stack">${payCard}<section class="card card__pad"><h2>Inhoud</h2><table class="lines"><tbody>${rows}</tbody></table>
 <div class="total"><span>Subtotaal excl. btw</span><span class="tnum">${esc(eur(s.subtotal_cents))}</span></div><div class="total"><span>Btw 9%</span><span class="tnum">${esc(eur(s.vat_cents))}</span></div><div class="total"><span>Totaal incl. btw</span><span class="tnum">${esc(eur(s.total_cents))}</span></div>
 <div class="actions actions--top"><a class="btn btn--sm" href="${act}/kopie" target="_blank" rel="noopener">Bekijk kopie</a>${d.status !== 'concept' && d.status !== 'vervallen' ? `<a class="btn btn--sm" href="/admin/documenten/${kind === 'quote' ? 'offertes' : 'facturen'}/${esc(d.number)}.pdf">Download PDF</a>` : ''}${kind === 'invoice' && d.status === 'betaald' ? `<a class="btn btn--sm" href="/admin/documenten/facturen/${esc(d.number)}-betaald.pdf">Download PDF (betaald)</a>` : ''}${orderNo ? `<a class="btn btn--sm" href="/admin/orders/${orderNo}">Naar bestelling BUYT-${orderNo}</a>` : ''}</div></section></div>
 <div class="stack"><section class="card card__pad"><h2>Gegevens</h2><dl class="dl">
@@ -169,6 +185,7 @@ export async function postQuoteCreate(env, request, user, number, form) {
   try {
     const { o, c } = await orderOf(env, number);
     if (!o || o.is_sample || o.status === 'geannuleerd') return redirect(withMsg(back, 'geen_wijziging'));
+    if (c?.customer_type === 'particulier') return redirect(withMsg(back, 'geen_offerte_particulier'));
     const [req] = await select(env, 'business_requests', `select=created_at&order_number=eq.${number}`);
     let snapshot;
     try { snapshot = quoteSnapshot(o, c, { delivery: form.get('delivery_form') ? form.get('delivery') === 'on' : true, today: amsterdamToday(), requestedOn: req ? amsterdamToday(new Date(req.created_at)) : '' }); } catch (_) { return redirect(withMsg(back, 'geen_prijs')); }

@@ -90,24 +90,27 @@ export function parseCustomerForm(form) {
   const price = parsePrice(f('price', 20));
   const postcode = f('postcode', 20);
   const date = f('next_action_date', 10);
+  const priv = form.get('customer_type') === 'particulier';
   const value = {
+    customer_type: priv ? 'particulier' : 'zakelijk',
     company: f('company', 120),
     contact_name: f('contact_name', 120),
     email: f('email'),
     phone: f('phone', 40),
-    business_type: f('business_type', 60),
+    // Een particulier heeft geen type onderneming, KvK of apart factuuradres.
+    business_type: priv ? '' : f('business_type', 60),
     street: f('street', 160),
     postcode: postcode ? normPostcode(postcode) : '',
     city: f('city', 100),
     invoice_email: f('invoice_email'),
-    invoice_address: f('invoice_address', 300),
-    kvk: f('kvk', 20),
+    invoice_address: priv ? '' : f('invoice_address', 300),
+    kvk: priv ? '' : f('kvk', 20),
     box_price_cents: price,
     note: f('note', 2000),
     next_action: f('next_action', 200),
     next_action_date: date || null
   };
-  if (!value.company || !EMAIL.test(value.email)) return { ok: false, error: 'Vul een bedrijfsnaam en een geldig e-mailadres in.' };
+  if (!value.company || !EMAIL.test(value.email)) return { ok: false, error: priv ? 'Vul een naam en een geldig e-mailadres in.' : 'Vul een bedrijfsnaam en een geldig e-mailadres in.' };
   if (value.invoice_email && !EMAIL.test(value.invoice_email)) return { ok: false, error: 'Het e-mailadres voor facturen klopt niet.' };
   if (value.postcode === null) return { ok: false, error: 'De postcode klopt niet. Schrijf hem als 1012 LG.' };
   if (Number.isNaN(price)) return { ok: false, error: 'De prijs klopt niet. Schrijf hem bijvoorbeeld als 45,50.' };

@@ -54,6 +54,7 @@ export const MESSAGES = {
   factuur_betaald: ['ok', 'Factuur staat op betaald; de voorraad is bijgewerkt en de klant krijgt een bevestiging.'],
   factuur_bestaat: ['err', 'Er is al een factuur voor deze bestelling.'],
   mail_mislukt: ['err', 'De mail kon niet worden verstuurd. Er is niets gewijzigd; probeer het opnieuw.'],
+  geen_offerte_particulier: ['err', 'Een particuliere klant krijgt geen offerte, alleen een factuur.'],
   geen_prijs: ['err', 'Vul eerst de prijs per doos in via Wijzigen.'],
   voorraad_in: ['ok', 'Inkoop opgeslagen; de voorraad is bijgewerkt.'],
   voorraad_uit: ['ok', 'Afgeboekt; de voorraad is bijgewerkt.'],
@@ -330,7 +331,7 @@ export async function orderDetailPage(env, request, user, number, url) {
     const rows = await select(env, 'orders', `select=*,order_lines(*)&order_number=eq.${number}`);
     o = rows[0];
     if (o) events = await select(env, 'order_events', `select=*&order_id=eq.${o.id}&order=at.desc,id.desc`);
-    if (o?.customer_id) [customer] = await select(env, 'customers', `select=id,company,invoice_email,invoice_address,kvk&id=eq.${o.customer_id}`);
+    if (o?.customer_id) [customer] = await select(env, 'customers', `select=id,company,invoice_email,invoice_address,kvk,customer_type&id=eq.${o.customer_id}`);
     // Offertes en facturen horen bij migratie 0015; ontbreken ze nog, dan werkt de rest van de pagina gewoon.
     if (o?.channel === 'zakelijk') {
       quotes = await select(env, 'quotes', `select=id,number,status,snapshot&order_id=eq.${o.id}&order=created_at.desc`).catch(() => []);
@@ -436,7 +437,7 @@ ${invoiceForm('sent', `<div class="form-grid"><div class="field"><label for="num
 <section class="card card__pad"><h2>Bestelling</h2><table class="lines"><tbody>${orderLines.map((l) => { const p = PRODUCTS[productOfLine(l)]; return `<tr><td><strong class="tnum">${l.qty}×</strong> ${esc(p.label)}<span class="cell-sub">${p.perBox ? `doos van ${p.perBox} stuks · ${(l.qty * p.perBox).toLocaleString('nl-NL')} stuks` : 'doos'}</span></td><td class="r tnum">${l.unit_price_cents == null ? 'prijs volgt' : `${esc(eur(l.unit_price_cents))} per doos`}</td></tr>`; }).join('')}</tbody></table>
 <div class="total"><span>Totaal excl. btw</span><span class="tnum">${esc(o.has_unpriced ? 'Volgt' : eur(o.total_estimate_cents))}</span></div>
 <div class="actions actions--top">${closed ? '' : `<a class="btn btn--sm" href="${action}/edit">Wijzigen</a>`}${o.customer_id ? `<a class="btn btn--sm" href="/admin/orders/new?klant=${esc(o.customer_id)}&amp;dozen=${boxes}">Herhaal bestelling</a>` : ''}<a class="btn btn--sm" href="${confirm}">Bevestig per e-mail</a></div></section>
-${state === 'nvt' || !state ? `<section class="card card__pad"><h2>Factuur</h2>${invoice}</section>` : docCards(o, quotes, invoices, csrfField(csrf), { legacy: invoice, today, price })}
+${state === 'nvt' || !state ? `<section class="card card__pad"><h2>Factuur</h2>${invoice}</section>` : docCards(o, quotes, invoices, csrfField(csrf), { legacy: invoice, today, price, isPrivate: customer?.customer_type === 'particulier' })}
 <section class="card card__pad"><h2>Klant en bezorging</h2><dl class="dl">
 <dt>Bedrijf</dt><dd>${o.customer_id ? `<a href="/admin/customers/${esc(o.customer_id)}">${esc(o.customer_name)}</a>` : esc(o.customer_name)}</dd>
 ${o.contact_name ? `<dt>Contact</dt><dd>${esc(o.contact_name)}</dd>` : ''}

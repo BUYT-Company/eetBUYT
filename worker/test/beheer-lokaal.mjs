@@ -20,7 +20,7 @@ const customers = COMPANIES.map(([company, city, contact_name], i) => ({
   id: uuid(i + 1), company, city, contact_name, email: `info${i}@example.com`, phone: '+31 20 000 00 0' + i, business_type: ['Café', 'Restaurant', 'Hotel', 'Catering', 'Evenement'][i],
   street: `Teststraat ${i + 10}`, postcode: '1012 AB', invoice_email: '', invoice_address: '', kvk: '', box_price_cents: null, note: '',
   next_action: i === 1 ? 'Bellen over de eerste week' : '', next_action_date: i === 1 ? day(-2) : null,
-  weekly_boxes: i === 0 ? 4 : null, weekly_next: i === 0 ? day(9) : null, weekly_window: i === 0 ? '10:00-12:00' : ''
+  customer_type: i === 4 ? 'particulier' : 'zakelijk', weekly_boxes: i === 0 ? 4 : null, weekly_next: i === 0 ? day(9) : null, weekly_window: i === 0 ? '10:00-12:00' : ''
 }));
 const STATUSES = ['nieuw', 'nieuw', 'klaargemaakt', 'klaargemaakt', 'onderweg', 'bezorgd', 'bezorgd', 'bezorgd', 'geannuleerd', 'nieuw', 'bezorgd', 'bezorgd'];
 const orders = STATUSES.map((status, i) => {
@@ -45,9 +45,15 @@ const business_requests = [
 ];
 const db = {
   quotes: [], invoices: [], stock_movements: [{ id: uuid(901), product: 'kroket', at: new Date(Date.now() - 9 * 86400000).toISOString(), kind: 'inkoop', boxes: 32, batch: 'KR-2612-K', supplier_ref: 'KR-2026-0412', cost_cents: 128000, note: '', invoice_id: null, actor: 'Skip' }, { id: uuid(900), product: 'bitterbal', at: new Date(Date.now() - 9 * 86400000).toISOString(), kind: 'inkoop', boxes: 140, batch: 'KR-2612-A', supplier_ref: 'KR-2026-0412', cost_cents: 243000, note: '', invoice_id: null, actor: 'Skip' }],
-  customers, orders, business_requests, settings: [{ id: 1, box_price_cents: 4500 }], delivery_shares: [{ id: uuid(300), delivery_date: day(0), created_by: 'Skip', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 6e7).toISOString(), revoked_at: null, opened_count: 2 }],
+  customers, orders, business_requests, settings: [{ id: 1, box_price_cents: 4500, private_box_price_cents: 2752 }], delivery_shares: [{ id: uuid(300), delivery_date: day(0), created_by: 'Skip', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 6e7).toISOString(), revoked_at: null, opened_count: 2 }],
   order_events: [{ id: 1, at: new Date().toISOString(), type: 'note', actor: 'Skip', source: 'handmatig', note: 'Klant belde: graag een uur later.' }, { id: 2, at: new Date().toISOString(), type: 'status', from_status: 'nieuw', to_status: 'klaargemaakt', actor: 'Skip', source: 'handmatig', note: '' }]
 };
+// Een verstuurde factuur van de particuliere klant, om de betaallink te bekijken.
+{
+  const o = orders.find((x) => x.customer_id === uuid(5));
+  const lines = [{ product: 'bitterbal', desc: 'Ganzenbitterbal', sub: 'Doos van 54', batch: 'KR-2612-A', qty: 1, unit_cents: 2752, amount_cents: 2752 }];
+  db.invoices.push({ id: uuid(700), number: '2026-0099', order_id: o.id, quote_id: null, token: 'testtoken0123456789abcdef', status: 'verstuurd', snapshot: { kind: 'factuur', number: '2026-0099', date: day(0), delivered_on: day(0), due_on: day(7), customer: { company: o.customer_name, contact: o.contact_name, email: o.email, street: o.street, postcode: o.postcode, city: o.city, private: true }, order_number: o.order_number, boxes: 1, lines, subtotal_cents: 2752, vat_cents: 248, total_cents: 3000 }, html: '', boxes: 1, total_cents: 3000, issued_on: day(0), due_on: day(7), created_at: new Date().toISOString(), sent_at: new Date().toISOString(), mollie_payment_id: null, mollie_status: null, paid_at: null, paid_method: null, paid_mail_sent_at: null });
+}
 const test = (value, op, want) => ({ in: want.slice(1, -1).split(',').includes(String(value)),  eq: String(value) === want, neq: String(value) !== want, gte: value != null && value >= want, lte: value != null && value <= want, lt: value != null && value < want, is: want === 'null' ? value == null : String(value) === want, in: want.slice(1, -1).split(',').includes(String(value)), ilike: String(value).includes(want) }[op]);
 const query = (table, params) => db[table].filter((row) => [...params].every(([k, v]) => {
   if (!(k in row)) return true;

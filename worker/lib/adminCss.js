@@ -100,6 +100,18 @@ textarea { min-height: 88px; resize: vertical; }
 .error { color: var(--danger); font-size: .875rem; font-weight: 500; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 0; }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); }
+/* Soort klant: zakelijk of particulier. De velden die alleen bij een bedrijf horen verdwijnen zonder JavaScript (:has). */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0; min-width: 0; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; }
+.seg label { position: relative; margin: 0; font-weight: 600; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: grid; place-items: center; min-height: 44px; border-radius: 10px; color: var(--muted); transition: background-color .15s ease, color .15s ease, transform .1s ease; }
+.seg input:checked + span { background: var(--green); color: #fff; }
+.seg input:active + span { transform: scale(.98); }
+.seg input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+.cform:has(input[name="customer_type"][value="particulier"]:checked) [data-biz], .cform:not(:has(input[name="customer_type"][value="particulier"]:checked)) [data-priv] { display: none; }
+@media (prefers-reduced-motion: reduce) { .seg span { transition: none; } .seg input:active + span { transform: none; } }
+.paylink { text-overflow: ellipsis; }
+.btn[hidden] { display: none; }
 
 /* Kaarten en lijsten */
 .card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
