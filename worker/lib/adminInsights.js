@@ -44,7 +44,9 @@ export async function loadInsights(env, today = amsterdamToday()) {
 }
 
 const STATUS_TEXT = { op: ['Op', 'hoog'], kritiek: ['Bijna op', 'hoog'], let_op: ['Let op', 'midden'], ok: ['Genoeg', 'ok'], geen_data: ['Nog geen verkoop', 'ok'] };
-const spark = (series) => { const max = Math.max(1, ...series); return `<svg class="spark" viewBox="0 0 ${series.length * 10} 28" role="img" aria-label="Verbruik per week, laatste ${series.length} weken: ${series.join(', ')} dozen">${series.map((v, i) => `<rect x="${i * 10 + 1}" y="${28 - Math.round((v / max) * 26) - 1}" width="8" height="${Math.round((v / max) * 26) + 1}" rx="1.5"/>`).join('')}</svg>`; };
+// Elke week is een kolom die de gedeelde grafiektip van adminJs.js opent (data-d, data-v): hover, tik of toetsenbord.
+const weekLabel = (ago) => (ago === 0 ? 'Deze week' : ago === 1 ? 'Vorige week' : `${ago} weken geleden`);
+const spark = (series) => { const max = Math.max(1, ...series); const n = series.length; return `<svg class="spark" viewBox="0 0 ${n * 10} 28" role="group" aria-label="Verbruik per week, laatste ${n} weken">${series.map((v, i) => { const h = Math.round((v / max) * 26) + 1; const t = `${v} ${v === 1 ? 'doos' : 'dozen'}`; return `<g class="chart__col" tabindex="0" role="img" aria-label="${weekLabel(n - 1 - i)}: ${t}" data-d="${weekLabel(n - 1 - i)}" data-v="${t}"><rect class="chart__hit" x="${i * 10}" y="0" width="10" height="28"/><rect class="chart__bar" x="${i * 10 + 1}" y="${28 - h}" width="8" height="${h}" rx="1.5"/></g>`; }).join('')}</svg>`; };
 
 export async function insightsPage(env, request, user) {
   const { csrf, counts } = await chrome(env, request);
