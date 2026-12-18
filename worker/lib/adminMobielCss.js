@@ -35,7 +35,7 @@ export default `
   .is-scrolled .top { visibility: visible; border-bottom-color: var(--line); }
   .is-scrolled .top__title { opacity: 1; transform: none; }
   .loadbar { position: fixed; z-index: 70; inset: var(--safe-t) 0 auto 0; height: 3px; background: var(--green); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; }
-  .is-loading .loadbar { opacity: 1; transform: scaleX(.9); transition: transform 6s cubic-bezier(.1, .8, .2, 1); }
+  .is-loading .loadbar { opacity: 1; transform: scaleX(.9); transition: transform 6s cubic-bezier(.1, .8, .2, 1), opacity .15s linear .2s; }
 
   .main { padding: calc(var(--safe-t) + 20px) max(var(--gut), env(safe-area-inset-right, 0px)) calc(var(--bottom) + 28px) max(var(--gut), env(safe-area-inset-left, 0px)); max-width: 720px; margin-inline: auto; }
   .has-back .main { padding-top: calc(var(--safe-t) + var(--bar) + 4px); }
@@ -246,6 +246,14 @@ export default `
 
   .auth { padding: calc(var(--safe-t) + 24px) 20px calc(var(--safe-b) + 24px); }
   .auth .btn { min-height: 52px; }
+
+  /* Beweging: filters en tabs reageren bij het indrukken, de zwevende knop blijft staan tussen schermen */
+  .filters a, .tabs a { transition: background-color .12s var(--ease-out), color .12s var(--ease-out), border-color .12s var(--ease-out), transform .12s var(--ease-out); }
+  .filters a:active { transform: scale(.96); background: var(--green-50); }
+  .tabs a:active { background: var(--green-50); }
+  .tabbar a { transition: color .15s var(--ease-out); }
+  .tabbar svg { transition: transform .16s var(--ease-out), fill .15s var(--ease-out); }
+  .page-head > .btn--primary[data-fab] { view-transition-name: fab; }
 }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px); } }

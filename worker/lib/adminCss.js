@@ -105,11 +105,15 @@ textarea { min-height: 88px; resize: vertical; }
 .seg label { position: relative; margin: 0; font-weight: 600; }
 .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .seg span { display: grid; place-items: center; min-height: 44px; border-radius: 10px; color: var(--muted); transition: background-color .15s ease, color .15s ease, transform .1s ease; }
-.seg input:checked + span { background: var(--green); color: #fff; }
+.seg { position: relative; }
+.seg::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 10px; background: var(--green); transition: transform .24s var(--ease-in-out); }
+.seg:has(label:last-of-type input:checked)::before { transform: translateX(calc(100% + 4px)); }
+.seg label { z-index: 1; }
+.seg input:checked + span { color: #fff; }
 .seg input:active + span { transform: scale(.98); }
 .seg input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
 .cform:has(input[name="customer_type"][value="particulier"]:checked) [data-biz], .cform:not(:has(input[name="customer_type"][value="particulier"]:checked)) [data-priv] { display: none; }
-@media (prefers-reduced-motion: reduce) { .seg span { transition: none; } .seg input:active + span { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .seg span, .seg::before { transition: none; } .seg input:active + span { transform: none; } }
 .paylink { text-overflow: ellipsis; }
 .btn[hidden] { display: none; }
 
@@ -467,6 +471,29 @@ pre.code { background: var(--wash); border-radius: 12px; padding: 12px 14px; fon
 details.more--inline { margin-top: 14px; }
 details.more--inline .more__body { padding: 0 16px 16px; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Beweging (18 dec 2026): kort en rustig. Alleen transform en opacity, kleur bij hover. Het beheer gebruik je tientallen keren per dag,
+   dus niets dat de blik vasthoudt: 120 tot 240 ms, ease-out voor binnenkomen en indrukken, ease-in-out voor wat over het scherm beweegt. */
+:root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1); interpolate-size: allow-keywords; }
+.btn { transition: background-color .15s var(--ease-out), border-color .15s var(--ease-out), color .15s var(--ease-out), opacity .15s var(--ease-out), transform .12s var(--ease-out); }
+.btn:active { transform: scale(.97); }
+.nav a, .filters a, .tabs a, .todo a, .table td, details.more summary { transition: background-color .15s var(--ease-out), color .15s var(--ease-out), border-color .15s var(--ease-out); }
+.input, select, textarea { transition: border-color .15s var(--ease-out), background-color .15s var(--ease-out); }
+/* Uitklappers (Concept verwijderen, Meer opties): zacht open en dicht waar de browser het kan, anders direct */
+details.more::details-content { block-size: 0; overflow: clip; transition: block-size .2s var(--ease-out), content-visibility .2s allow-discrete; }
+details.more[open]::details-content { block-size: auto; }
+/* Melding na het opslaan: zacht van boven */
+@keyframes flash-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes fade-in { from { opacity: 0; } }
+.flash { animation: flash-in .24s var(--ease-out); }
+/* Laadstreepje bovenaan, pas na 200 ms zichtbaar zodat een snelle pagina niet flitst */
+.loadbar { position: fixed; z-index: 70; inset: 0 0 auto 0; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; transition: opacity .15s linear; }
+.is-loading .loadbar { opacity: 1; transform: scaleX(.9); transition: transform 6s cubic-bezier(.1, .8, .2, 1), opacity .15s linear .2s; }
+/* Van pagina naar pagina op de laptop: korte overgang; de zijbalk blijft staan, alleen de markering wisselt */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: .14s; }
+  .side { view-transition-name: side; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .flash { animation-name: fade-in; } }
 @media print { .side, .top, .tabbar { display: none; } .main { margin: 0; padding: 0; } }
 `;

@@ -31,6 +31,8 @@ BUYT brengt de wilde gans terug op het bord ("van polder naar bord"). Sinds dece
 
 **Elke aanpassing aan het beheerportaal (besluit eigenaar, 17 dec 2026):** altijd met de design-skills (`/impeccable`, ui-ux, `mobile-native`, de `animate`-skill voor beweging en elke andere skill die van toepassing is) en op desktop én telefoon (375 px) bekijken, ook zonder dat erom gevraagd wordt.
 
+**Beweging in het beheer (18 dec 2026):** tokens `--ease-out` en `--ease-in-out` in `adminCss.js`; alleen `transform` en `opacity` (kleur bij hover), 120 tot 240 ms, nooit `transition: all`, hover achter `(hover: hover) and (pointer: fine)`, en elke beweging krijgt een `prefers-reduced-motion`-variant. Schermovergangen: telefoon schuift (push en pop, `adminMobielCss.js`), laptop een korte crossfade van 140 ms met een vaste zijbalk. Data en grafieken bewegen niet voor de sier.
+
 **Elke designwijziging aan de website zelf (besluit eigenaar, 17 dec 2026):** dezelfde regel. Roep altijd de skills aan vóór je bouwt, niet achteraf: `/impeccable`, `mobile-native` (aanraakgedrag, iOS-zoom, scrollen), `animate` bij beweging, ui-ux en elke andere skill die van toepassing is. Bekijk het resultaat op drie schermmaten (desktop, tablet, 375 px), ook zonder dat erom gevraagd wordt. Houd radiussen concentrisch en pas nieuwe telefoonregels toe in `public/css/mobiel.css`.
 
 ## Merk (bindend)
