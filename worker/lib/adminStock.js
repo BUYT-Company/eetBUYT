@@ -67,6 +67,8 @@ ${productInputs}
 <div class="form-grid"><div class="field"><label for="product">Product</label><select id="product" name="product">${PRODUCT_KEYS.map((k) => `<option value="${k}"${which === 'uit' && v.product === k ? ' selected' : ''}>${esc(PRODUCTS[k].label)}</option>`).join('')}</select></div>
 <div class="field"><label for="kind">Reden</label><select id="kind" name="kind">${OUT_KINDS.map((k) => `<option value="${k}"${which === 'uit' && v.kind === k ? ' selected' : ''}>${esc(KIND_LABEL[k])}</option>`).join('')}</select></div></div>
 ${field('boxes', 'Aantal dozen', which === 'uit' ? v : {}, 'inputmode="numeric" maxlength="7" required', 'Bij een telling mag je +3 of −2 invullen.')}
+${field('batch', 'Batchnummer (optioneel)', which === 'uit' ? v : {}, 'maxlength="60" list="batch-list" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="KR-2612-A"', 'Kies de batch waar de dozen uit komen. Laat leeg als het niet bij één batch hoort.')}
+<datalist id="batch-list">${batches.filter((b) => b.batch && b.level > 0).map((b) => `<option value="${esc(b.batch)}">${esc(PRODUCTS[b.k].label)} · ${b.level} ${b.level === 1 ? 'doos' : 'dozen'} over</option>`).join('')}</datalist>
 ${field('note', 'Waarvoor', which === 'uit' ? v : {}, 'maxlength="300" required placeholder="Proeverij bij Café Voorbeeld"')}
 <button class="btn" type="submit">Afboeken</button></form></section></div>
 <div class="stack">
@@ -108,6 +110,14 @@ export async function postAfboeken(env, request, user, url, form) {
   if (!(await checkPost(request, env, form))) return redirect('/admin/voorraad');
   const parsed = parseAfboeken(form);
   if (!parsed.ok) return stockPage(env, request, user, url, { v: Object.fromEntries(form), error: parsed.error, which: 'uit' });
+  // Een batch moet bij dit product bestaan (voorkomt tikfouten); de schrijfwijze van de inkoop wint.
+  if (parsed.value.batch) {
+    let moves;
+    try { moves = await select(env, 'stock_movements', 'select=product,boxes,batch,kind,at&limit=5000'); } catch (_) { return redirect(withMsg('/admin/voorraad', 'mislukt')); }
+    const known = batchLevels(moves, parsed.value.product).find((b) => b.batch && b.batch.toLowerCase() === parsed.value.batch.toLowerCase());
+    if (!known) return stockPage(env, request, user, url, { v: Object.fromEntries(form), error: `Batch ${parsed.value.batch} staat niet bij ${PRODUCTS[parsed.value.product].label}. Kies een batch uit de lijst of laat het veld leeg.`, which: 'uit' });
+    parsed.value.batch = known.batch;
+  }
   try { await insert(env, 'stock_movements', { ...parsed.value, actor: user }); } catch (_) { return redirect(withMsg('/admin/voorraad', 'mislukt')); }
   return redirect(withMsg('/admin/voorraad', 'voorraad_uit'));
 }

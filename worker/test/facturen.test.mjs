@@ -231,3 +231,9 @@ test('WhatsApp-nummer: 06, +31 en 0031 worden 31…, rommel wordt leeg', async (
   assert.equal(waNumber(''), '');
   assert.equal(waNumber('abc'), '');
 });
+
+test('afboeken: batchnummer is optioneel en gaat mee naar de mutatie', () => {
+  const f = (o) => new URLSearchParams({ product: 'bitterbal', kind: 'proef', boxes: '2', note: 'Proeverij', ...o });
+  assert.equal(parseAfboeken(f({ batch: ' KR-2612-A ' })).value.batch, 'KR-2612-A');
+  assert.equal(parseAfboeken(f({})).value.batch, '');
+});
