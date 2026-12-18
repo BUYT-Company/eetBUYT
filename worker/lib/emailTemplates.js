@@ -160,13 +160,14 @@ const SOCIALS = [
 
 function footer(origin, number) {
   const socials = SOCIALS.map(([key, href, name]) => `<td style="padding:0 6px;"><a href="${href}" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="38" height="38" align="center" valign="middle" style="width:38px;height:38px;border-radius:20px;border:1px solid #6B8576;"><img src="${origin}/assets/email/social-${key}.png" width="20" height="20" alt="${name}" style="display:block;border:0;margin:0 auto;"></td></tr></table></a></td>`).join('');
-  const link = (href, text) => `<a href="${href}" style="color:${COLOR.cream};">${text}</a>`;
+  // -webkit-text-fill-color: de donkere modus van Gmail zet 'color' om naar donker, dit blijft licht (zelfde kleur als voorheen).
+  const link = (href, text) => `<a href="${href}" style="color:${COLOR.cream};-webkit-text-fill-color:${COLOR.cream};">${text}</a>`;
   return `<td align="center" bgcolor="${COLOR.ink}" background="${origin}/assets/email/polder-achtergrond.png" style="background-color:${COLOR.ink};background-image:url('${origin}/assets/email/polder-achtergrond.png');background-position:center bottom;background-size:cover;background-repeat:no-repeat;padding:36px 36px 32px;">
 <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center">${img(origin, 'logo-cream', 76, 72, 'margin:0 auto;')}</td></tr></table>
-<div style="margin-top:14px;font-size:1rem;font-weight:700;color:${COLOR.cream};">Daar word je wild van!</div>
+<div style="margin-top:14px;font-size:1rem;font-weight:700;color:${COLOR.cream};">${img(origin, 'tekst-slogan-room', 207, 20, 'margin:0 auto;').replace('alt=""', 'alt="Daar word je wild van!"')}</div>
 <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:14px auto 0;"><tr>${socials}</tr></table>
-<div style="margin-top:14px;font-size:.8rem;line-height:1.6;color:#D6DCCF;">BUYT &middot; KvK 42196561</div>
-<div style="margin-top:6px;font-size:.75rem;line-height:1.6;color:#C3CCBF;">${number ? `Deze mail hoort bij bestelling ${number}.<br>` : ''}${link(`${origin}/voorwaarden`, 'Algemene voorwaarden')} &nbsp;&middot;&nbsp; ${link(`${origin}/privacy`, 'Privacy')}</div>
+<div style="margin-top:14px;font-size:.8rem;line-height:1.6;color:#D6DCCF;-webkit-text-fill-color:#D6DCCF;">BUYT &middot; KvK 42196561</div>
+<div style="margin-top:6px;font-size:.75rem;line-height:1.6;color:#C3CCBF;-webkit-text-fill-color:#C3CCBF;">${number ? `Deze mail hoort bij bestelling ${number}.<br>` : ''}${link(`${origin}/voorwaarden`, 'Algemene voorwaarden')} &nbsp;&middot;&nbsp; ${link(`${origin}/privacy`, 'Privacy')}</div>
 </td>`;
 }
 
@@ -194,7 +195,7 @@ function shell({ origin, preheader, bodyHtml, number }) {
 <tr><td bgcolor="${COLOR.green}" style="background:${COLOR.green};padding:28px 36px ${HEADER_ILLUSTRATION ? '0' : '20px'};">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td valign="middle">${img(origin, 'logo-cream', 88, 84)}</td>
-<td valign="middle" style="padding-left:14px;font:800 2rem/1 ${FONT_DISPLAY};letter-spacing:-.04em;color:${COLOR.cream};">BUYT</td>
+<td valign="middle" style="padding-left:14px;font:800 2rem/1 ${FONT_DISPLAY};letter-spacing:-.04em;color:${COLOR.cream};">${img(origin, 'tekst-buyt-room', 85, 32).replace('alt=""', 'alt="BUYT"')}</td>
 </tr></table>
 </td></tr>
 ${illustration}
