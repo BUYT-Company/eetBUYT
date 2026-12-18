@@ -15,6 +15,7 @@ const TYPES = ['Restaurant', 'Café', 'Hotel', 'Catering', 'Evenement', 'Anders'
 const input = (name, label, v, attrs = '', hint = '', extra = '') => `<div class="field"${extra}><label for="${name}">${label}</label><input class="input" id="${name}" name="${name}" value="${esc(v[name] ?? '')}" ${attrs}>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`;
 const textarea = (name, label, v, max) => `<div class="field"><label for="${name}">${label}</label><textarea id="${name}" name="${name}" rows="2" maxlength="${max}">${esc(v[name] ?? '')}</textarea></div>`;
 const typeSelect = (v) => `<div class="field" data-biz><label for="business_type">Type onderneming</label><select id="business_type" name="business_type"><option value="">Onbekend</option>${[...new Set([...TYPES, v.business_type].filter(Boolean))].map((t) => `<option${t === v.business_type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+const kindSwitch = (v) => `<fieldset class="seg"><legend class="sr">Soort klant</legend>${[['zakelijk', 'Zakelijk'], ['particulier', 'Particulier']].map(([k, t]) => `<label><input type="radio" name="customer_type" value="${k}"${(v.customer_type || 'zakelijk') === k ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`;
 const timeFields = (v) => `${input('from', 'Tijd van', v, 'type="time"')}${input('to', 'Tijd tot', v, 'type="time"')}`;
 const addressFields = (v, required) => `${input('street', 'Straat en huisnummer', v, `maxlength="160" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="street-list" ${required}`, 'Begin te typen en kies het adres; postcode en plaats worden dan ingevuld.')}
 <div class="form-grid form-grid--pair">${input('postcode', 'Postcode', v, `maxlength="9" ${required}`)}${input('city', 'Plaats', v, `maxlength="100" ${required}`)}</div>`;
@@ -39,12 +40,12 @@ function renderOrderForm({ user, csrf, counts }, { v, number, intro, newCustomer
   const hidden = ['client_request_id', 'request_id', 'customer_id'].map((k) => `<input type="hidden" name="${k}" value="${esc(v[k] ?? '')}">`).join('');
   const body = `<div class="page-head"><div><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ''}</div></div>
 ${error ? flash(error, 'err') : ''}
-<form method="post" action="${action}" data-once class="card card__pad card--narrow stack">${csrfField(csrf)}${hidden}
-${newCustomer ? `<h2>Klant</h2>${input('company', 'Bedrijfsnaam', v, 'maxlength="120" required')}
+<form method="post" action="${action}" data-once class="card card__pad card--narrow stack${newCustomer ? ' cform' : ''}">${csrfField(csrf)}${hidden}
+${newCustomer ? `<h2>Klant</h2>${kindSwitch(v)}${input('company', '<span data-biz>Bedrijfsnaam</span><span data-priv>Naam</span>', v, 'maxlength="120" required')}
 <div class="form-grid">${input('email', 'E-mailadres', v, 'type="email" maxlength="200" required')}${typeSelect(v)}</div>` : ''}
 <h2>Bestelling</h2>
-${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input type="hidden" name="price" value="${esc(v.price)}"><input type="hidden" name="kroket_boxes" value="${esc(v.kroket_boxes)}"><input type="hidden" name="kroket_price" value="${esc(v.kroket_price)}">${v.sample ? '<input type="hidden" name="sample" value="on">' : ''}<p class="hint">De factuur is al verstuurd, dus aantal en prijs liggen vast. Klopt de factuur niet, wis dan eerst de factuurgegevens.</p>` : `<div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('price', 'Prijs per doos bitterballen (excl. btw)', v, 'inputmode="decimal" maxlength="12" placeholder="45,00"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
-<div class="form-grid">${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', 'Leeg of 0 = geen kroketten.')}${input('kroket_price', 'Prijs per doos kroketten (excl. btw)', v, 'inputmode="decimal" maxlength="12"', 'Leeg laten als de prijs nog niet vaststaat.')}</div>
+${locked ? `<input type="hidden" name="boxes" value="${esc(v.boxes)}"><input type="hidden" name="price" value="${esc(v.price)}"><input type="hidden" name="kroket_boxes" value="${esc(v.kroket_boxes)}"><input type="hidden" name="kroket_price" value="${esc(v.kroket_price)}">${v.sample ? '<input type="hidden" name="sample" value="on">' : ''}<p class="hint">De factuur is al verstuurd, dus aantal en prijs liggen vast. Klopt de factuur niet, wis dan eerst de factuurgegevens.</p>` : `<div class="form-grid">${input('boxes', 'Dozen bitterballen', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', '1 doos = 54 bitterballen')}${input('price', 'Prijs per doos bitterballen (excl. btw)', v, `inputmode="decimal" maxlength="12" placeholder="45,00"${newCustomer && v.price_biz != null ? ` data-biz-price="${esc(v.price_biz)}" data-priv-price="${esc(v.price_priv)}"` : ''}`, 'Leeg laten als de prijs nog niet vaststaat.')}</div>
+<div class="form-grid">${input('kroket_boxes', 'Dozen kroketten', v, 'type="number" min="0" max="2000" inputmode="numeric" data-step', 'Leeg of 0 = geen kroketten.')}${input('kroket_price', 'Prijs per doos kroketten (excl. btw)', v, `inputmode="decimal" maxlength="12"${newCustomer && v.kroket_price_biz != null ? ` data-biz-price="${esc(v.kroket_price_biz)}" data-priv-price="${esc(v.kroket_price_priv)}"` : ''}`, 'Leeg laten als de prijs nog niet vaststaat.')}</div>
 <label class="check"><input type="checkbox" name="sample"${v.sample ? ' checked' : ''}> Proefdoos: gratis, geen factuur</label>`}
 <h2>Bezorging</h2>
 <div class="form-grid form-grid--3">${input('date', 'Bezorgdag', v, 'type="date"', 'Leeg = nog in te plannen. Een dag in het verleden mag, voor een bestelling die al geleverd is.')}${timeFields(v)}</div>
@@ -94,7 +95,13 @@ async function orderFormData(env, { number, requestId, customerId, boxes }) {
       v: { ...base, kroket_price: priceValue(kroketFor(std, c)), customer_id: c.id, price: priceValue(c.box_price_cents ?? standardFor(std, c)), street: c.street, postcode: c.postcode, city: c.city, contact_name: c.contact_name, phone: c.phone }
     };
   }
-  return { newCustomer: true, intro: 'Voor een bedrijf dat nog geen klant is. Kies bij een bestaande klant op de klantpagina "Nieuwe bestelling".', v: base };
+  const priv = { customer_type: 'particulier' };
+  const priceBiz = priceValue(std.box_price_cents);
+  const priceKrBiz = priceValue(KROKET_PRICE_CENTS);
+  return {
+    newCustomer: true, intro: 'Voor een bedrijf of particulier die nog geen klant is. Kies bij een bestaande klant op de klantpagina "Nieuwe bestelling".',
+    v: { ...base, price_biz: priceBiz, price_priv: priceValue(std.private_box_price_cents ?? std.box_price_cents), kroket_price_biz: priceKrBiz, kroket_price_priv: priceValue(kroketFor(std, priv)) }
+  };
 }
 
 export async function orderFormPage(env, request, user, url, number = null) {
@@ -128,6 +135,7 @@ export async function postOrder(env, request, user, form, number = null) {
   const weekly = !number && form.get('weekly') === 'on' && !parsed.value.is_sample;
   if (weekly && !(parsed.value.delivery_date && parsed.value.boxes > 0)) return retry('Kies een bezorgdag en vul dozen bitterballen in om een vaste weekbestelling in te stellen.');
 
+  const startedAt = new Date(Date.now() - 5000).toISOString();
   let saved;
   try {
     saved = await rpc(env, 'save_b2b_order', {
@@ -138,6 +146,14 @@ export async function postOrder(env, request, user, form, number = null) {
     if (code === 'request_done') return retry('Deze aanvraag is al goedgekeurd.');
     if (code === 'locked') return retry('Deze bestelling is al bezorgd of geannuleerd en kan niet meer worden gewijzigd.');
     return retry('Het opslaan is niet gelukt. Probeer het opnieuw.');
+  }
+  // De opslagfunctie kent alleen bedrijven: een nieuwe particulier krijgt zijn soort er daarna op.
+  if (newCustomer && parsed.value.customer_type === 'particulier') {
+    try {
+      const [o] = await select(env, 'orders', `select=customer_id&order_number=eq.${saved}`);
+      // Alleen een zojuist aangemaakte klant: hoort het e-mailadres bij een bestaande klant, dan blijft die zoals hij is.
+      await update(env, 'customers', `id=eq.${o.customer_id}&created_at=gte.${startedAt}`, { customer_type: 'particulier' });
+    } catch (_) { /* de bestelling staat er; soort aanpassen kan op de klantpagina */ }
   }
   if (weekly) {
     try {

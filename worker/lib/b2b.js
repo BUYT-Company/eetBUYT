@@ -79,8 +79,10 @@ export function parseOrderForm(form, { newCustomer = false } = {}) {
   if (window === null) return { ok: false, error: 'Vul bij de bezorgtijd zowel een begin als een later eind in, of laat beide leeg.' };
   if (!value.street || !value.postcode || !value.city) return { ok: false, error: 'Vul het bezorgadres volledig in, met een postcode als 1012 LG.' };
   if (newCustomer) {
-    value.customer = { company: f('company', 120), contact_name: value.contact_name, email: f('email'), phone: value.phone, business_type: f('business_type', 60) };
-    if (!value.customer.company || !EMAIL.test(value.customer.email)) return { ok: false, error: 'Vul een bedrijfsnaam en een geldig e-mailadres in.' };
+    const priv = form.get('customer_type') === 'particulier';
+    value.customer = { company: f('company', 120), contact_name: value.contact_name, email: f('email'), phone: value.phone, business_type: priv ? '' : f('business_type', 60) };
+    value.customer_type = priv ? 'particulier' : 'zakelijk';
+    if (!value.customer.company || !EMAIL.test(value.customer.email)) return { ok: false, error: priv ? 'Vul een naam en een geldig e-mailadres in.' : 'Vul een bedrijfsnaam en een geldig e-mailadres in.' };
   }
   return { ok: true, value };
 }

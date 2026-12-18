@@ -41,6 +41,16 @@ export default `
     loading();
   });
   document.addEventListener('submit', (e) => { if (!e.defaultPrevented) loading(); });
+  // Nieuwe bestelling: bij Zakelijk/Particulier wisselt de standaardprijs mee, maar alleen als de prijs nog niet met de hand is aangepast.
+  document.addEventListener('change', (e) => {
+    const r = e.target;
+    if (!r.matches || !r.matches('input[name="customer_type"]') || !r.form) return;
+    const from = r.value === 'particulier' ? 'biz' : 'priv';
+    const to = r.value === 'particulier' ? 'priv' : 'biz';
+    r.form.querySelectorAll('input[data-biz-price]').forEach((i) => {
+      if (i.value === i.dataset[from + 'Price']) i.value = i.dataset[to + 'Price'];
+    });
+  });
   window.addEventListener('pageshow', (e) => {
     html.classList.remove('is-loading');
     if (!e.persisted) return;
