@@ -269,7 +269,84 @@ export default `
       });
       document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !wrap.contains(e.target)) close(false); });
     });
+
+    // Keuzelijst in huisstijl bij elke <select> (alleen met muis; de telefoon houdt de eigen keuzewieltjes). De echte select blijft
+    // in het formulier staan (onzichtbaar, met zijn waarde); de lijst wordt bij het openen opgebouwd, dus gekoppelde lijsten kloppen.
+    document.querySelectorAll('select:not([multiple])').forEach((select) => {
+      const wrap = mk('span', 'dd');
+      select.parentNode.insertBefore(wrap, select);
+      const btn = mk('button', 'input dd__btn'); btn.type = 'button'; btn.id = select.id; btn.disabled = select.disabled;
+      btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+      const label = mk('span', 'dd__label'); btn.appendChild(label);
+      const list = mk('ul', 'dd__list'); list.hidden = true; list.setAttribute('role', 'listbox');
+      select.removeAttribute('id'); select.classList.add('dd__native'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true');
+      wrap.append(btn, select, list);
+      const refresh = () => { const o = select.options[select.selectedIndex]; label.textContent = o ? o.textContent : ''; label.classList.toggle('is-empty', !o || !o.value); };
+      const rows = () => Array.from(list.children);
+      const mark = (i) => {
+        const r = rows(); if (!r.length) return;
+        const n = Math.max(0, Math.min(r.length - 1, i));
+        r.forEach((x, k) => x.classList.toggle('is-hl', k === n));
+        btn.setAttribute('aria-activedescendant', r[n].id); r[n].scrollIntoView({ block: 'nearest' });
+      };
+      const marked = () => rows().findIndex((x) => x.classList.contains('is-hl'));
+      const open = () => {
+        list.textContent = '';
+        Array.from(select.options).filter((o) => (!o.hidden && !o.disabled) || o.selected).forEach((o, n) => {
+          const li = mk('li', 'dd__opt' + (o.selected ? ' is-sel' : ''), o.textContent);
+          li.id = (btn.id || 'dd') + '-o' + n; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(o.selected)); li._o = o;
+          list.appendChild(li);
+        });
+        list.hidden = false; btn.setAttribute('aria-expanded', 'true');
+        mark(Math.max(0, rows().findIndex((x) => x._o.selected)));
+      };
+      const close = (back) => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-activedescendant'); if (back) btn.focus(); };
+      const pick = (o) => { if (select.selectedIndex !== o.index) { select.selectedIndex = o.index; select.dispatchEvent(new Event('change', { bubbles: true })); } refresh(); close(true); };
+      let typed = ''; let typedAt = 0;
+      btn.addEventListener('click', () => { if (list.hidden) open(); else close(false); });
+      btn.addEventListener('keydown', (e) => {
+        const isOpen = !list.hidden;
+        if (e.key === 'Escape' && isOpen) { e.preventDefault(); close(true); return; }
+        if (e.key === 'Tab') { if (isOpen) close(false); return; }
+        if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(e.key)) {
+          e.preventDefault();
+          if (!isOpen) { open(); return; }
+          if (e.key === 'ArrowDown') mark(marked() + 1);
+          else if (e.key === 'ArrowUp') mark(marked() - 1);
+          else if (e.key === 'Home') mark(0);
+          else if (e.key === 'End') mark(rows().length - 1);
+          else { const r = rows()[marked()]; if (r) pick(r._o); }
+          return;
+        }
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { // typen springt naar de eerste optie die zo begint
+          if (list.hidden) open();
+          const now = Date.now(); typed = (now - typedAt > 700 ? '' : typed) + e.key.toLowerCase(); typedAt = now;
+          const hit = rows().findIndex((x) => x.textContent.toLowerCase().startsWith(typed)); if (hit >= 0) mark(hit);
+        }
+      });
+      list.addEventListener('pointerdown', (e) => e.preventDefault()); // de focus blijft op de knop
+      list.addEventListener('pointermove', (e) => { const r = e.target.closest ? e.target.closest('.dd__opt') : null; if (r) mark(rows().indexOf(r)); });
+      list.addEventListener('click', (e) => { const r = e.target.closest ? e.target.closest('.dd__opt') : null; if (r) pick(r._o); });
+      document.addEventListener('pointerdown', (e) => { if (!list.hidden && !wrap.contains(e.target)) close(false); });
+      select.addEventListener('change', refresh);
+      refresh();
+    });
   }
+
+  // Gekoppelde keuzelijst: opties met data-product horen bij één waarde van het veld dat in data-follows staat
+  // (bij afboeken: alleen de batches van het gekozen product). Zonder JavaScript staan alle batches in de lijst, met productnaam.
+  document.querySelectorAll('select[data-follows]').forEach((dep) => {
+    const src = dep.form && dep.form.querySelector('select[name="' + dep.dataset.follows + '"]');
+    if (!src) return;
+    const apply = () => {
+      let drop = false;
+      Array.from(dep.options).forEach((o) => { const off = Boolean(o.dataset.product) && o.dataset.product !== src.value; o.hidden = off; o.disabled = off; if (off && o.selected) drop = true; });
+      if (drop) dep.selectedIndex = 0;
+      dep.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    src.addEventListener('change', apply);
+    apply();
+  });
 
   // Adres zoeken: bij het typen van straat en huisnummer suggesties van PDOK (via /admin/adres), kiezen vult postcode en plaats in.
   const street = document.getElementById('street');
