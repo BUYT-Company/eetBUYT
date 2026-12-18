@@ -162,7 +162,7 @@ export async function businessPage(env, request, user, url) {
   const kindsHtml = Object.entries(BIZ_KINDS).map(([k, label]) => `<a href="/admin/business?tab=${tab}${k === 'alle' ? '' : `&amp;soort=${k}`}"${k === kind ? ' aria-current="true"' : ''}>${label}</a>`).join('');
   const shown = ofKind.filter((q) => inTab(q, tab));
 
-  let body = '<div class="page-head"><div><h1>Zakelijk</h1><p>Wat er via de website binnenkomt: bestellingen, samenwerken en vragen.</p></div><div class="actions dock"><a class="btn btn--primary" href="/admin/business/new">Aanvraag toevoegen</a></div></div>';
+  let body = `<div class="page-head"><div><h1>Zakelijk</h1><p>Wat er via de website binnenkomt: bestellingen, samenwerken en vragen.</p></div><a class="btn btn--primary" href="/admin/business/new" data-fab><span class="only-m">${ICON.plus}</span>Aanvraag toevoegen</a></div>`;
   if (msg) body += flash(msg[1], msg[0]);
   body += `<nav class="tabs" aria-label="Verloop">${tabsHtml}</nav><div class="filters" role="group" aria-label="Soort">${kindsHtml}</div>`;
   if (failed) body += '<p class="card card__pad error" role="alert">Kon de aanvragen niet ophalen. Probeer het later opnieuw.</p>';
