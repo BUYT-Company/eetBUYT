@@ -161,7 +161,7 @@ const SOCIALS = [
 function footer(origin, number) {
   const socials = SOCIALS.map(([key, href, name]) => `<td style="padding:0 6px;"><a href="${href}" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="38" height="38" align="center" valign="middle" style="width:38px;height:38px;border-radius:20px;border:1px solid #6B8576;"><img src="${origin}/assets/email/social-${key}.png" width="20" height="20" alt="${name}" style="display:block;border:0;margin:0 auto;"></td></tr></table></a></td>`).join('');
   const link = (href, text) => `<a href="${href}" style="color:${COLOR.cream};">${text}</a>`;
-  return `<td align="center" bgcolor="${COLOR.ink}" background="${origin}/assets/email/polder-achtergrond.png" style="background:${COLOR.ink} url('${origin}/assets/email/polder-achtergrond.png') center bottom / cover no-repeat;padding:36px 36px 32px;">
+  return `<td align="center" bgcolor="${COLOR.ink}" background="${origin}/assets/email/polder-achtergrond.png" style="background-color:${COLOR.ink};background-image:url('${origin}/assets/email/polder-achtergrond.png');background-position:center bottom;background-size:cover;background-repeat:no-repeat;padding:36px 36px 32px;">
 <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center">${img(origin, 'logo-cream', 76, 72, 'margin:0 auto;')}</td></tr></table>
 <div style="margin-top:14px;font-size:1rem;font-weight:700;color:${COLOR.cream};">Daar word je wild van!</div>
 <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:14px auto 0;"><tr>${socials}</tr></table>
@@ -170,6 +170,8 @@ function footer(origin, number) {
 </td>`;
 }
 
+// De kartelranden zijn PNG's met doorzichtige 'lucht' (wit resp. groen weggehaald) op een witte cel: een mailapp met donkere modus
+// maakt die cel zelf donker, zodat het wit niet als strook blijft staan. In lichte modus ziet het er pixel voor pixel hetzelfde uit.
 // Omhulsel om elke mail: groene kop met logo (en later de illustratie), kartelrand, wit vlak, kartelrand, donkergroene voet.
 function shell({ origin, preheader, bodyHtml, number }) {
   const illustration = HEADER_ILLUSTRATION
@@ -196,11 +198,11 @@ function shell({ origin, preheader, bodyHtml, number }) {
 </tr></table>
 </td></tr>
 ${illustration}
-<tr><td style="padding:0;line-height:0;font-size:0;background:${COLOR.green};">${zigzag('zigzag-groen')}</td></tr>
+<tr><td bgcolor="#FFFFFF" style="padding:0;line-height:0;font-size:0;background-color:#FFFFFF;">${zigzag('zigzag-groen-transp')}</td></tr>
 <tr><td style="padding:20px 36px 40px;font-family:${FONT_BODY};color:${COLOR.ink};">
 ${bodyHtml}
 </td></tr>
-<tr><td style="padding:0;line-height:0;font-size:0;background:#FFFFFF;">${zigzag('zigzag-wit')}</td></tr>
+<tr><td bgcolor="#FFFFFF" style="padding:0;line-height:0;font-size:0;background-color:#FFFFFF;">${zigzag('zigzag-wit-transp')}</td></tr>
 <tr>${footer(origin, number)}</tr>
 </table>
 </td></tr>
