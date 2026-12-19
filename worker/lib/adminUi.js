@@ -116,10 +116,10 @@ function headers(extraScript = '', maps = false) {
 }
 
 // De app-onderdelen horen bij het beheer, niet bij de gedeelde bezorglijst (die heeft een ander merk in de titel).
-const APP_HEAD = '<link rel="manifest" href="/admin/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/beheer-512.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BUYT Beheer">';
+const APP_HEAD = '<link rel="manifest" href="/admin/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/assets/beheer-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BUYT Beheer">';
 // Het script laadt vóór de eerste weergave (blocking=render), anders mist de schermovergang zijn richting.
 const script = `<script src="/admin/admin.js?v=${JS_V}" defer blocking="render"></script>`;
-const head = (title, brand = 'BUYT Beheer') => `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><meta name="theme-color" content="#F1F5F2"><title>${esc(title)} · ${esc(brand)}</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=${CSS_V}">${brand === 'BUYT Beheer' ? APP_HEAD : ''}${script}</head>`;
+const head = (title, brand = 'BUYT Beheer') => `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><meta name="theme-color" content="#F1F5F2"><title>${esc(title)} · ${esc(brand)}</title><link rel="icon" href="${brand === 'BUYT Beheer' ? '/assets/beheer-180.png" type="image/png' : '/assets/favicon.svg" type="image/svg+xml'}"><link rel="stylesheet" href="/admin/admin.css?v=${CSS_V}">${brand === 'BUYT Beheer' ? APP_HEAD : ''}${script}</head>`;
 
 // Pagina zonder navigatie (inloggen).
 export function bare(title, body, { qr = false, brand = 'BUYT Beheer' } = {}) {
