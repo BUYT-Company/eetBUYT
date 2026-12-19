@@ -123,7 +123,7 @@ function loginPage(next, errorMsg, status = 200) {
   <a class="auth__logo" href="/"><img src="/assets/logo-still.svg" alt="" width="44" height="41"><span>BUYT</span></a>
   <h1>Inloggen</h1>
   <p class="auth__lead">Beheer voor het BUYT-team.</p>
-  <form method="post" action="/admin/login">
+  <form method="post" action="/admin/login" data-once>
     <input type="hidden" name="next" value="${esc(next)}">
     <div class="field">
       <label for="pw">Wachtwoord</label>

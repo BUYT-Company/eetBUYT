@@ -109,6 +109,8 @@ export default `
     const clean = () => {
       const v = input.value.replace(/\\D/g, '').slice(0, 6);
       if (v !== input.value) input.value = v;
+      // Zesde cijfer: meteen inloggen. Alleen als de rest ook is ingevuld; data-once houdt een tweede verzending (zelfde code) tegen.
+      if (v.length === 6 && input.form && input.form.checkValidity()) input.form.requestSubmit();
     };
     input.addEventListener('input', clean);
     input.addEventListener('paste', () => setTimeout(clean, 0));
