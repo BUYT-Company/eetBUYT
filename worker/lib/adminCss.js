@@ -327,6 +327,7 @@ code { background: var(--wash); padding: 1px 6px; border-radius: 6px; font-size:
 
 /* Bestelling: detail */
 .detail { display: grid; gap: 16px; align-items: start; }
+.kpis + * { margin-top: 16px; } /* zelfde ruimte onder de cijferstrook als tussen de kaarten */
 @media (min-width: 1000px) { .detail { grid-template-columns: minmax(0, 1fr) 340px; } }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .lines { width: 100%; border-collapse: collapse; }
