@@ -6,6 +6,9 @@
   "name": "buyt-website",
   "main": "worker/index.js",
   "compatibility_date": "2026-09-01",
+  // Alleen eetbuyt.nl en www.eetbuyt.nl (Custom Domains in het dashboard); de workers.dev- en preview-adressen staan uit.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     // Alleen public/ wordt geserveerd: worker/, supabase/, docs/ en de configbestanden
     // staan hier fysiek buiten, in plaats van te vertrouwen op .assetsignore (zie ontwerp §4/§16).
